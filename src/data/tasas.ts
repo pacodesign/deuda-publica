@@ -74,3 +74,17 @@ export function tasaVigenteEnCorte(credito: Credito, corte: string): TasaEnCorte
 export function serieTasaIntegrada(credito: Credito, desde: string, hasta: string): TasaEnCorte[] {
   return monthRange(desde, hasta).map((mk) => tasaVigenteEnCorte(credito, mk))
 }
+
+export interface HistorialEnPeriodo {
+  /** Versiones con vigencia iniciada hasta el corte (las posteriores no se muestran). */
+  versiones: VersionSobretasa[]
+  vigente: VersionSobretasa
+  /** Cuántas modificaciones ocurren después del corte seleccionado. */
+  posteriores: number
+}
+
+/** Historial de sobretasa tal como se conocía al corte: sin revelar cambios posteriores. */
+export function historialHastaCorte(historial: VersionSobretasa[], corte: string): HistorialEnPeriodo {
+  const versiones = historial.filter((v, i) => i === 0 || monthKey(v.desde) <= corte)
+  return { versiones, vigente: versionVigente(historial, corte), posteriores: historial.length - versiones.length }
+}

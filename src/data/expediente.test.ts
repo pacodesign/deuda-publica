@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { creditoPorId } from './queries'
-import { disposicionesConRegistro, expedienteDe } from './expediente'
-import { construirHistorialSobretasa, sobretasaVigente, tasaVigenteEnCorte, tiieDelMes } from './tasas'
+import { PENDIENTE, camposExpediente, disposicionesConRegistro, documentosDe, expedienteDe, type ContextoExpediente } from './expediente'
+import { construirHistorialSobretasa, historialHastaCorte, sobretasaVigente, tasaVigenteEnCorte, tiieDelMes } from './tasas'
 import { FICHAS_TECNICAS } from './fichasTecnicas'
 
 describe('historial de sobretasa', () => {
@@ -72,5 +72,98 @@ describe('fichas técnicas', () => {
       expect(f.estado).toMatch(/pendiente de validación/)
     }
     expect(new Set(FICHAS_TECNICAS.map((f) => f.id)).size).toBe(FICHAS_TECNICAS.length)
+  })
+})
+
+
+const CTX: ContextoExpediente = {
+  corte: '2026-08',
+  saldoAlCorte: 1,
+  capitalAmortizadoAlCorte: 1,
+  tasaAlCorte: { referencia: 7.25, sobretasa: 0.45, integrada: 7.7, vigenteDesde: '2019-03-15' },
+  formatoMoneda: (v) => `$${v}`,
+  formatoFecha: (iso) => iso,
+  formatoTasa: (v) => `${v.toFixed(2)} %`,
+}
+
+describe('expediente integral', () => {
+  const bbva = creditoPorId('bbva-806')!
+  const campos = camposExpediente(bbva, CTX)
+
+  it('cubre las secciones pedidas por Geovanni', () => {
+    const secciones = new Set(campos.map((c) => c.seccion))
+    expect([...secciones]).toEqual(['Identificación', 'Montos y fechas', 'Amortización', 'Tasas', 'Registros', 'Condiciones contractuales'])
+    for (const id of ['acreedor', 'cuenta', 'monto-contratado', 'fecha-contratacion', 'primera-disposicion', 'vencimiento', 'tasa-vigente', 'rpu', 'fuente-pago', 'esquema']) {
+      expect(campos.find((c) => c.id === id)).toBeDefined()
+    }
+  })
+
+  it('lo que no tiene fuente queda pendiente (valor nulo) con lo que falta para completarlo', () => {
+    const pendientes = campos.filter((c) => c.origen === 'pendiente')
+    expect(pendientes.length).toBeGreaterThanOrEqual(15)
+    for (const c of pendientes) {
+      expect(c.valor).toBeNull()
+      expect(c.trazabilidad.length).toBeGreaterThan(5)
+    }
+    expect(campos.find((c) => c.id === 'cuenta')!.valor).toBeNull()
+    expect(PENDIENTE).toBe('Pendiente de información')
+  })
+
+  it('cada dato con valor declara su origen y trazabilidad', () => {
+    for (const c of campos.filter((x) => x.valor !== null)) {
+      expect(['archivo-fuente', 'prototipo', 'derivado']).toContain(c.origen)
+      expect(c.trazabilidad).toBeTruthy()
+    }
+    expect(campos.find((c) => c.id === 'disposiciones')).toMatchObject({ origen: 'archivo-fuente' })
+    expect(campos.find((c) => c.id === 'monto-contratado')!.trazabilidad).toMatch(/confirmar contra el contrato/)
+  })
+
+  it('sin corte: saldo, amortizado y tasa vigente quedan pendientes', () => {
+    const c = camposExpediente(bbva, { ...CTX, corte: null, saldoAlCorte: null, capitalAmortizadoAlCorte: null, tasaAlCorte: null })
+    for (const id of ['saldo', 'amortizado', 'tasa-vigente']) expect(c.find((x) => x.id === id)!.valor).toBeNull()
+  })
+})
+
+describe('documentos vinculados al crédito', () => {
+  it('ids únicos ligados al crédito; sin ligas inventadas', () => {
+    const bx = creditoPorId('bx-537')!
+    const docs = documentosDe(bx, 'Crédito BX.xlsm')
+    expect(new Set(docs.map((d) => d.id)).size).toBe(docs.length)
+    for (const d of docs) {
+      expect(d.creditoId).toBe('bx-537')
+      expect(d.id.startsWith('bx-537:')).toBe(true)
+      if (d.estado === 'pendiente') expect(d.rutaInterna).toBeNull()
+    }
+    // un convenio por cada cambio de sobretasa, ligado a su fecha
+    expect(docs.filter((d) => d.id.startsWith('bx-537:convenio-2'))).toHaveLength(1)
+    // las rutas internas solo apuntan a disposiciones existentes del crédito
+    const rutas = docs.filter((d) => d.rutaInterna).map((d) => d.rutaInterna)
+    expect(rutas).toEqual(bx.disposiciones.map((x) => `/deuda/bx-537/${x.id}`))
+    expect(docs.find((d) => d.grupo === 'Archivos de origen')).toMatchObject({ estado: 'referencia-origen', rutaInterna: null })
+  })
+})
+
+describe('historial de sobretasa en el periodo', () => {
+  it('oculta modificaciones posteriores al corte y reporta cuántas hay', () => {
+    const bx = creditoPorId('bx-537')!
+    const antes = historialHastaCorte(bx.historialSobretasa, '2025-06')
+    expect(antes.versiones).toHaveLength(1)
+    expect(antes.posteriores).toBe(1)
+    expect(antes.vigente.sobretasa).toBe(0.55)
+    const despues = historialHastaCorte(bx.historialSobretasa, '2025-07')
+    expect(despues.versiones).toHaveLength(2)
+    expect(despues.vigente.sobretasa).toBe(0.7)
+    expect(despues.posteriores).toBe(0)
+  })
+})
+
+describe('amortizado al corte concilia con el saldo', () => {
+  it('BBVA a agosto 2026: dispuesto − saldo = amortizado; amortizado + saldo = dispuesto', async () => {
+    const { saldoCreditoEnCorte } = await import('./generate')
+    const bbva = creditoPorId('bbva-806')!
+    const saldo = saldoCreditoEnCorte(bbva, '2026-08')
+    const dispuesto = bbva.disposiciones.reduce((s, d) => s + d.montoDispuesto, 0)
+    const c = camposExpediente(bbva, { ...CTX, saldoAlCorte: saldo, capitalAmortizadoAlCorte: dispuesto - saldo, formatoMoneda: (v) => v.toFixed(2) })
+    expect(Number(c.find((x) => x.id === 'amortizado')!.valor) + Number(c.find((x) => x.id === 'saldo')!.valor)).toBeCloseTo(dispuesto, 2)
   })
 })

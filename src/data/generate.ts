@@ -17,7 +17,7 @@ import { addMonths, monthDiff, monthKey, monthRange, monthLabel, lastDayOfMonth 
 const HORIZONTE_INICIO_KEY = monthKey(HORIZONTE_INICIO)
 const HORIZONTE_FIN_KEY = monthKey(HORIZONTE_FIN)
 
-function archivoOrigenPara(acreedor: string): string {
+export function archivoOrigenPara(acreedor: string): string {
   const map: Record<string, string> = {
     BBVA: 'Crédito BBVA.xlsm',
     Banamex: 'Crédito BX.xlsm',
