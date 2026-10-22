@@ -14,7 +14,7 @@ const NAV_ITEMS = [
 
 export function Sidebar() {
   return (
-    <aside className="hidden md:flex w-60 shrink-0 flex-col border-r border-ink-200 bg-white">
+    <aside data-no-imprimir className="hidden md:flex w-60 shrink-0 flex-col border-r border-ink-200 bg-white">
       <div className="flex items-center gap-2.5 px-5 py-5 border-b border-ink-100">
         <div className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-800 text-white font-mono text-sm font-semibold">
           DP

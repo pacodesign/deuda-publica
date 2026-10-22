@@ -11,7 +11,7 @@ export function Header() {
   const title = getModuleTitle(location.pathname)
 
   return (
-    <header className="flex items-center justify-between border-b border-ink-200 bg-white px-6 py-3.5">
+    <header data-no-imprimir className="flex items-center justify-between border-b border-ink-200 bg-white px-6 py-3.5">
       <div>
         <h1 className="text-base font-semibold text-ink-900">{title}</h1>
         <p className="text-xs text-ink-500">
@@ -23,7 +23,7 @@ export function Header() {
       <div className="flex items-center gap-4">
         {seleccionReporte.length > 0 && (
           <Link
-            to="/reportes"
+            to="/reportes/ejecutivo"
             className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-800 ring-1 ring-inset ring-brand-100 hover:bg-brand-100"
             title={seleccionReporte.map((e) => `${e.titulo} · ${e.etiquetaPeriodo}`).join('\n')}
           >

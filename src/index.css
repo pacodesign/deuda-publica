@@ -24,3 +24,63 @@ body {
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Documento imprimible (PDF vía impresión del navegador). */
+.marca-agua {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.marca-agua span {
+  transform: rotate(-30deg);
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(159, 34, 65, 0.07);
+  white-space: nowrap;
+}
+
+@media print {
+  html, body, #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  [data-no-imprimir] {
+    display: none !important;
+  }
+  .documento-imprimible {
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+  /* fixed repite la marca de agua en cada página impresa */
+  .marca-agua {
+    position: fixed;
+  }
+  .no-cortar {
+    break-inside: avoid;
+  }
+  /* El Formato 02 tiene 12 columnas: se compacta para caber en carta horizontal. */
+  .tabla-f02 {
+    font-size: 7.5px !important;
+  }
+  .tabla-f02 th,
+  .tabla-f02 td {
+    padding: 2px 3px !important;
+  }
+  .tabla-f02 thead {
+    display: table-header-group;
+  }
+  .tabla-f02 tr {
+    break-inside: avoid;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
