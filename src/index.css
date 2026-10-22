@@ -70,6 +70,16 @@ body {
   .tabla-bloque {
     font-size: 8px !important;
   }
+  .tabla-bloque thead,
+  .tabla-f02 thead {
+    display: table-header-group;
+  }
+  .tabla-bloque tr {
+    break-inside: avoid;
+  }
+  .titulo-seccion {
+    break-after: avoid;
+  }
   .tabla-bloque th,
   .tabla-bloque td {
     padding: 2px 3px !important;

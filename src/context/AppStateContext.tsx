@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useSearchParams } from 'react-router-dom'
 import { CORTE_ACTUAL } from '@/data'
 import { parsePeriodo, periodoMes, serializarPeriodo, type Periodo } from '@/utils/periodos'
+import { FIRMANTES_INICIALES, type Firmante } from '@/data/reportes/plantilla'
 
 interface AppStateValue {
   usuario: { nombre: string; rol: string }
@@ -19,6 +20,21 @@ interface AppStateValue {
   quitarDeReporte: (id: string) => void
   moverEnReporte: (id: string, direccion: -1 | 1) => void
   cambiarVistaEnReporte: (id: string, vista: VistaElemento) => void
+  /** Firmantes configurables de los reportes (preferencia de este navegador). */
+  firmantes: Firmante[]
+  setFirmantes: (f: Firmante[]) => void
+}
+
+const CLAVE_FIRMANTES = 'deuda-proto:reportes:firmantes:v1'
+
+function cargarFirmantes(): Firmante[] {
+  try {
+    const crudo = window.localStorage.getItem(CLAVE_FIRMANTES)
+    const f = crudo ? (JSON.parse(crudo) as Firmante[]) : null
+    return Array.isArray(f) && f.every((x) => typeof x.cargo === 'string') ? f : FIRMANTES_INICIALES
+  } catch {
+    return FIRMANTES_INICIALES
+  }
 }
 
 export type VistaElemento = 'grafica' | 'tabla' | 'ambas'
@@ -69,6 +85,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   )
 
   const [seleccionReporte, setSeleccionReporte] = useState<ElementoReporte[]>([])
+  const [firmantes, setFirmantesEstado] = useState<Firmante[]>(cargarFirmantes)
+  const setFirmantes = useCallback((f: Firmante[]) => {
+    setFirmantesEstado(f)
+    try {
+      window.localStorage.setItem(CLAVE_FIRMANTES, JSON.stringify(f))
+    } catch {
+      // sin almacenamiento: la configuración dura la sesión
+    }
+  }, [])
 
   const alternarEnReporte = useCallback((elemento: Omit<ElementoReporte, 'id' | 'vista'>) => {
     const id = idElemento(elemento.graficaId, elemento.periodo)
@@ -120,8 +145,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       quitarDeReporte,
       moverEnReporte,
       cambiarVistaEnReporte,
+      firmantes,
+      setFirmantes,
     }),
     [
+      firmantes,
+      setFirmantes,
       usuario,
       periodo,
       setPeriodo,
