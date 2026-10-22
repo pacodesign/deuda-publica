@@ -1,12 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { ChartFrame } from '@/components/charts/ChartFrame'
-import { GraficaDeBloque, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
+import { DonaAcreedores, DonaBanca, GraficaDeBloque, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { useAppState } from '@/context/AppStateContext'
 import { DISPONIBILIDAD } from '@/data'
-import { construirBloque, type BloqueReporte } from '@/data/reportes/bloques'
+import { SUFIJO_CIRCULAR, construirBloque, variante, type BloqueReporte } from '@/data/reportes/bloques'
 import { resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
 
 const FICHA_DE_BLOQUE: Record<string, string> = {
@@ -16,11 +16,23 @@ const FICHA_DE_BLOQUE: Record<string, string> = {
   'comparativo-saldo-anio-anterior': 'variacion-saldo-dic',
 }
 
+type TipoGrafica = 'barras' | 'circular'
+const PREFERENCIA = 'deuda-proto:composicion:tipo-grafica'
+
+function leerPreferencia(): TipoGrafica {
+  try {
+    return window.localStorage.getItem(PREFERENCIA) === 'circular' ? 'circular' : 'barras'
+  } catch {
+    return 'barras'
+  }
+}
+
 function Bloque({ bloque, periodoId, ayuda }: { bloque: BloqueReporte; periodoId: string; ayuda?: string }) {
+  const v = variante(bloque.id)
   return (
     <ChartFrame
       graficaId={bloque.id}
-      fichaId={FICHA_DE_BLOQUE[bloque.id]}
+      fichaId={FICHA_DE_BLOQUE[v.base]}
       titulo={bloque.titulo}
       subtitulo={bloque.subtitulo}
       periodo={periodoId}
@@ -29,19 +41,36 @@ function Bloque({ bloque, periodoId, ayuda }: { bloque: BloqueReporte; periodoId
       ayuda={ayuda}
       tabla={<TablaBloqueVista tabla={bloque.tabla} />}
     >
-      <GraficaDeBloque id={bloque.id} corte={bloque.corte} />
+      {!v.circular ? (
+        <GraficaDeBloque id={bloque.id} corte={bloque.corte} />
+      ) : v.base === 'composicion-banca' ? (
+        <DonaBanca corte={bloque.corte} />
+      ) : (
+        <DonaAcreedores key={bloque.corte} corte={bloque.corte} interactiva />
+      )}
     </ChartFrame>
   )
 }
 
 export default function Composicion() {
   const { periodo } = useAppState()
+  const [tipo, setTipoEstado] = useState<TipoGrafica>(leerPreferencia)
+  const setTipo = (t: TipoGrafica) => {
+    setTipoEstado(t)
+    try {
+      window.localStorage.setItem(PREFERENCIA, t)
+    } catch {
+      // preferencia solo de este navegador; si no se puede guardar, se usa en la sesión
+    }
+  }
   const resuelto = useMemo(() => resolverPeriodo(periodo, DISPONIBILIDAD), [periodo])
   const periodoId = serializarPeriodo(periodo)
   const bloques = useMemo(() => {
     const ids = ['composicion-banca', 'composicion-financiamiento', 'composicion-acreedor', 'comparativo-saldo-anio-anterior']
-    return Object.fromEntries(ids.map((id) => [id, construirBloque(id, periodo)])) as Record<string, BloqueReporte | null>
-  }, [periodo])
+    const conTipo = (id: string) =>
+      tipo === 'circular' && (id === 'composicion-banca' || id === 'composicion-acreedor') ? `${id}${SUFIJO_CIRCULAR}` : id
+    return Object.fromEntries(ids.map((id) => [id, construirBloque(conTipo(id), periodo)])) as Record<string, BloqueReporte | null>
+  }, [periodo, tipo])
 
   const encabezado = (
     <div className="flex flex-col gap-3">
@@ -49,7 +78,33 @@ export default function Composicion() {
         Composición del saldo insoluto al cierre del periodo. Cada gráfica se puede ver como tabla, descargar como imagen o
         agregar a la previsualización del reporte.
       </p>
-      <PeriodoSelector mostrarComparacion={false} />
+      <div className="flex flex-wrap items-end gap-4">
+        <PeriodoSelector mostrarComparacion={false} />
+        <div className="flex flex-col gap-1 text-xs">
+          <span className="font-medium text-ink-600" id="tipo-grafica">
+            Tipo de gráfica (banca y acreedores)
+          </span>
+          <div role="radiogroup" aria-labelledby="tipo-grafica" className="flex w-fit gap-1 rounded-md bg-ink-100 p-0.5">
+            {(
+              [
+                ['barras', 'Barras'],
+                ['circular', 'Circular'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={tipo === id}
+                onClick={() => setTipo(id)}
+                className={`rounded px-3 py-1.5 text-xs font-medium ${tipo === id ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
       <PeriodoEstadoNotice resuelto={resuelto} />
     </div>
   )
@@ -76,7 +131,15 @@ export default function Composicion() {
         <Bloque bloque={bloques['composicion-financiamiento']!} periodoId={periodoId} />
       </div>
 
-      <Bloque bloque={bloques['composicion-acreedor']!} periodoId={periodoId} ayuda="Pasa el cursor o enfoca un segmento para ver el crédito." />
+      <Bloque
+        bloque={bloques['composicion-acreedor']!}
+        periodoId={periodoId}
+        ayuda={
+          tipo === 'circular'
+            ? 'Haz clic en un acreedor o en «Ver créditos» para ver el desglose de sus créditos.'
+            : 'Pasa el cursor o enfoca un segmento para ver el crédito.'
+        }
+      />
 
       {comparativo ? (
         <Bloque bloque={comparativo} periodoId={periodoId} />

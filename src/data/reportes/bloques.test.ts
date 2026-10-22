@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BLOQUES_DISPONIBLES, construirBloque } from './bloques'
+import { BLOQUES_DISPONIBLES, construirBloque, tieneGraficaBloque, variante } from './bloques'
 import { totalSaldoEnCorte } from '../queries'
 import { periodoMes, periodoTrimestre } from '@/utils/periodos'
 
@@ -66,5 +66,41 @@ describe('bloques de costo financiero', () => {
     expect(bcc.celdas[8]).toBe('No aplica')
     const san = b.tabla.filas.find((f) => f.celdas[0] === 'Santander 800')!
     expect(String(san.celdas[10])).toMatch(/0.40 → 0.32/)
+  })
+})
+
+describe('variante circular (dona) de composición', () => {
+  it('misma tabla que las barras, id con la variante y título marcado', () => {
+    const p = periodoMes('2026-08')
+    for (const base of ['composicion-banca', 'composicion-acreedor']) {
+      const barras = construirBloque(base, p)!
+      const dona = construirBloque(`${base}|dona`, p)!
+      expect(dona.id).toBe(`${base}|dona`)
+      expect(dona.titulo).toMatch(/gráfica circular/)
+      expect(dona.tabla).toEqual(barras.tabla)
+      if (base === 'composicion-acreedor') expect(dona.subtitulo).toMatch(/cada segmento es un acreedor/)
+      expect(tieneGraficaBloque(dona.id)).toBe(true)
+    }
+    expect(variante('composicion-financiamiento|dona')).toEqual({ base: 'composicion-financiamiento|dona', circular: false })
+  })
+
+  it('segmentos concilian: % del total suma 100 y % del acreedor suma 100 dentro de cada acreedor', () => {
+    const b = construirBloque('composicion-acreedor|dona', periodoMes('2026-08'))!
+    const col = (h: string) => b.tabla.columnas.findIndex((c) => c.header === h)
+    const acreedores = b.tabla.filas.filter((f) => f.nivel !== 1)
+    expect(acreedores.reduce((s, f) => s + (f.celdas[col('% del total')] as number), 0)).toBeCloseTo(100, 6)
+    expect(acreedores.reduce((s, f) => s + (f.celdas[col('Saldo (MXN)')] as number), 0)).toBeCloseTo(totalSaldoEnCorte('2026-08'), 2)
+    let i = 0
+    while (i < b.tabla.filas.length) {
+      const hijos: number[] = []
+      let j = i + 1
+      while (j < b.tabla.filas.length && b.tabla.filas[j].nivel === 1) hijos.push(b.tabla.filas[j++].celdas[col('% del acreedor')] as number)
+      if (hijos.length) expect(hijos.reduce((s, x) => s + x, 0)).toBeCloseTo(100, 6)
+      i = j
+    }
+  })
+
+  it('periodo sin corte: sin bloque', () => {
+    expect(construirBloque('composicion-banca|dona', periodoMes('2026-10'))).toBeNull()
   })
 })

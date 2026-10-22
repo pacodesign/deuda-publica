@@ -2,12 +2,14 @@
  * Gráficas de los bloques reportables. Se usan en la pantalla Composición y en la
  * vista previa del reporte ejecutivo, así ambas muestran exactamente lo mismo.
  */
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { HBarChart, type FilaBarra } from '@/components/charts/HBarChart'
 import { DotStripChart } from '@/components/charts/DotStripChart'
 import { CostoFlujosChart, TasasCarteraChart } from '@/components/charts/CostoCharts'
 import { ProyeccionChart } from '@/components/charts/ProyeccionChart'
-import { COLOR_CATEGORIA, SERIE_1, SERIE_2 } from '@/components/charts/paleta'
+import { COLOR_CATEGORIA, SERIE_1, SERIE_2, colorEntidad } from '@/components/charts/paleta'
+import { DonutChart, type SegmentoDona } from '@/components/charts/DonutChart'
+import { variante } from '@/data/reportes/bloques'
 import type { ElementoLeyenda } from '@/components/charts/ChartFrame'
 import {
   composicionPorCategoria,
@@ -69,7 +71,109 @@ export function GraficaComparativo({ id, medicion }: { id: string; medicion: str
   )
 }
 
+// ---- Gráficas circulares (A02): mismas funciones de composición que las barras ----
+
+function segmentosBanca(corte: string): SegmentoDona[] {
+  return composicionPorCategoria(corte).map((i) => ({
+    id: i.clave,
+    label: i.clave,
+    valor: i.saldo,
+    porcentaje: i.porcentaje,
+    color: COLOR_CATEGORIA[i.clave as keyof typeof COLOR_CATEGORIA],
+  }))
+}
+
+function segmentosAcreedores(acreedores: AcreedorConCreditos[]): SegmentoDona[] {
+  const universo = acreedores.map((a) => a.acreedor)
+  return acreedores.map((a) => ({
+    id: a.acreedor,
+    label: a.acreedor,
+    valor: a.saldo,
+    porcentaje: a.porcentaje,
+    color: colorEntidad(a.acreedor, universo),
+    nota: a.saldo <= 0 ? 'liquidado' : a.creditos.length > 1 ? `${a.creditos.length} créditos` : undefined,
+  }))
+}
+
+/** Créditos de un acreedor con su % respecto al saldo del acreedor. */
+function segmentosCreditos(a: AcreedorConCreditos): SegmentoDona[] {
+  const universo = a.creditos.map((c) => c.nombre)
+  return a.creditos.map((c) => ({
+    id: c.id,
+    label: c.nombre,
+    valor: c.saldo,
+    porcentaje: c.porcentajeDelAcreedor,
+    color: colorEntidad(c.nombre, universo),
+    nota: c.liquidado ? 'liquidado' : undefined,
+  }))
+}
+
+export function DonaBanca({ corte }: { corte: string }) {
+  const segmentos = segmentosBanca(corte)
+  return <DonutChart segmentos={segmentos} total={segmentos.reduce((s, x) => s + x.valor, 0)} etiquetaCentro="Saldo insoluto total" />
+}
+
+/**
+ * Dona por acreedor. Interactiva: clic en un acreedor (o "Ver créditos") muestra la dona de sus
+ * créditos con % sobre el acreedor. En reporte: la dona principal y el desglose de cada acreedor
+ * con varios créditos.
+ */
+export function DonaAcreedores({ corte, interactiva }: { corte: string; interactiva: boolean }) {
+  const acreedores = composicionAcreedorConCreditos(corte)
+  const [abierto, setAbierto] = useState<string | null>(null)
+  const total = acreedores.reduce((s, a) => s + a.saldo, 0)
+  const seleccionado = acreedores.find((a) => a.acreedor === abierto && a.saldo > 0)
+
+  if (interactiva && seleccionado) {
+    return (
+      <div>
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs" data-export-ignore>
+          <button type="button" onClick={() => setAbierto(null)} className="font-medium text-brand-800 hover:underline">
+            ← Todos los acreedores
+          </button>
+          <span className="text-ink-400">/</span>
+          <span className="font-medium text-ink-800">{seleccionado.acreedor}</span>
+        </div>
+        <p className="mb-2 text-xs text-ink-600">
+          {seleccionado.acreedor}: {formatCurrency(seleccionado.saldo)} ({pct(seleccionado.porcentaje)} del saldo total). Porcentajes sobre el saldo del acreedor.
+        </p>
+        <DonutChart segmentos={segmentosCreditos(seleccionado)} total={seleccionado.saldo} etiquetaCentro={`Saldo de ${seleccionado.acreedor}`} />
+      </div>
+    )
+  }
+
+  const conVarios = acreedores.filter((a) => a.saldo > 0 && a.creditos.length > 1)
+  return (
+    <div className="space-y-5">
+      <DonutChart
+        segmentos={segmentosAcreedores(acreedores)}
+        total={total}
+        etiquetaCentro="Saldo insoluto total"
+        onSeleccionar={interactiva ? setAbierto : undefined}
+        seleccionables={acreedores.filter((a) => a.saldo > 0).map((a) => a.acreedor)}
+      />
+      {!interactiva && conVarios.length > 0 && (
+        <div>
+          <p className="mb-2 text-xs font-medium text-ink-600">Desglose de créditos dentro de cada acreedor (% sobre el acreedor)</p>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {conVarios.map((a) => (
+              <div key={a.acreedor} className="no-cortar rounded-md border border-ink-100 p-3">
+                <p className="mb-2 text-xs font-semibold text-ink-800">
+                  {a.acreedor} · {pct(a.porcentaje)} del total
+                </p>
+                <DonutChart segmentos={segmentosCreditos(a)} total={a.saldo} etiquetaCentro={a.acreedor} alto={150} compacta />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function leyendaDeBloque(id: string, corte: string): ElementoLeyenda[] | undefined {
+  // Las donas llevan su propia leyenda con valores.
+  if (variante(id).circular) return undefined
   if (leerIdBloqueComparativo(id)) {
     return [
       { color: SERIE_1, label: ENTIDAD_PROPIA },
@@ -113,6 +217,8 @@ export function GraficaCostoCartera({ filas }: { filas: FilaCostoPeriodo[] }) {
 }
 
 export function GraficaDeBloque({ id, corte }: { id: string; corte: string }): ReactNode {
+  const v = variante(id)
+  if (v.circular) return v.base === 'composicion-banca' ? <DonaBanca corte={corte} /> : <DonaAcreedores corte={corte} interactiva={false} />
   if (id === 'costo-cartera-trimestre' || id === 'costo-cartera-anio') {
     const filas = serieCosto(id === 'costo-cartera-anio' ? 'anio' : 'trimestre').filter((f) => f.corteCierre <= corte)
     return <GraficaCostoCartera filas={filas} />

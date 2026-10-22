@@ -88,6 +88,8 @@ export const BLOQUES_DISPONIBLES: DefinicionBloque[] = [
   { id: 'composicion-banca', titulo: 'Participación por tipo de banca', tieneGrafica: true },
   { id: 'composicion-financiamiento', titulo: 'Participación por tipo de financiamiento', tieneGrafica: true },
   { id: 'composicion-acreedor', titulo: 'Participación por acreedor y crédito', tieneGrafica: true },
+  { id: 'composicion-banca|dona', titulo: 'Participación por tipo de banca · circular', tieneGrafica: true },
+  { id: 'composicion-acreedor|dona', titulo: 'Participación por acreedor y crédito · circular', tieneGrafica: true },
   { id: 'comparativo-saldo-anio-anterior', titulo: 'Saldo a diciembre anterior vs saldo al corte', tieneGrafica: true },
   { id: 'sda-indicadores', titulo: 'Sistema de Alertas · indicadores de Campeche', tieneGrafica: false },
   { id: 'costo-cartera-trimestre', titulo: 'Costo financiero de la cartera · trimestral', tieneGrafica: true },
@@ -291,9 +293,22 @@ function bloqueProyeccion(s: SupuestosProyeccion): BloqueReporte {
   }
 }
 
+/** Variante circular (dona) de un bloque de composición: misma tabla, otra gráfica. */
+export const SUFIJO_CIRCULAR = '|dona'
+const BASES_CIRCULARES = ['composicion-banca', 'composicion-acreedor']
+export function variante(id: string): { base: string; circular: boolean } {
+  return id.endsWith(SUFIJO_CIRCULAR) && BASES_CIRCULARES.includes(id.slice(0, -SUFIJO_CIRCULAR.length))
+    ? { base: id.slice(0, -SUFIJO_CIRCULAR.length), circular: true }
+    : { base: id, circular: false }
+}
+
 /** Si el bloque tiene gráfica (incluye los comparativos con cualquier selección de entidades). */
 export function tieneGraficaBloque(id: string): boolean {
-  return leerIdBloqueComparativo(id) !== null || leerIdBloqueProyeccion(id) !== null || (BLOQUES_DISPONIBLES.find((b) => b.id === id)?.tieneGrafica ?? false)
+  return (
+    leerIdBloqueComparativo(id) !== null ||
+    leerIdBloqueProyeccion(id) !== null ||
+    (BLOQUES_DISPONIBLES.find((b) => b.id === variante(id).base)?.tieneGrafica ?? false)
+  )
 }
 
 /** Comparativo de un indicador entre las 31 entidades medidas, con la selección destacada. */
@@ -422,6 +437,13 @@ function tablaDesglose(encabezado: string, items: DesgloseItem[], total: number)
 
 /** Construye un bloque para un periodo; null si el periodo no tiene corte o el bloque no aplica. */
 export function construirBloque(id: string, periodo: Periodo): BloqueReporte | null {
+  const v = variante(id)
+  if (v.circular) {
+    const b = construirBloque(v.base, periodo)
+    if (!b) return null
+    const subtitulo = v.base === 'composicion-acreedor' ? b.subtitulo.replace('cada segmento es un crédito', 'cada segmento es un acreedor; desglose por crédito') : b.subtitulo
+    return { ...b, id, titulo: `${b.titulo} · gráfica circular`, subtitulo }
+  }
   if (id === 'sda-indicadores') return bloqueSistemaAlertas(periodo)
   if (id === 'costo-cartera-trimestre') return bloqueCostoCartera('trimestre', periodo)
   if (id === 'costo-cartera-anio') return bloqueCostoCartera('anio', periodo)
@@ -491,18 +513,19 @@ export function construirBloque(id: string, periodo: Periodo): BloqueReporte | n
             { header: 'Tipo de banca', tipo: 'texto' },
             { header: 'Saldo (MXN)', tipo: 'moneda' },
             { header: '% del total', tipo: 'porcentaje' },
+            { header: '% del acreedor', tipo: 'porcentaje' },
             { header: 'Estado', tipo: 'texto' },
           ],
           filas: acreedores.flatMap((a) => [
-            { celdas: [a.acreedor, a.categoria, a.saldo, a.porcentaje, a.saldo <= 0 ? 'Liquidado' : ''] },
+            { celdas: [a.acreedor, a.categoria, a.saldo, a.porcentaje, a.saldo > 0 ? 100 : 0, a.saldo <= 0 ? 'Liquidado' : ''] as Celda[] },
             ...(a.creditos.length > 1
               ? a.creditos.map((c) => ({
-                  celdas: [c.nombre, '', c.saldo, c.porcentaje, c.liquidado ? 'Liquidado' : ''] as Celda[],
+                  celdas: [c.nombre, '', c.saldo, c.porcentaje, c.porcentajeDelAcreedor, c.liquidado ? 'Liquidado' : ''] as Celda[],
                   nivel: 1 as const,
                 }))
               : []),
           ]),
-          total: ['Total', '', total, 100, ''],
+          total: ['Total', '', total, 100, '', ''],
         },
         notas: notaParcial,
       }
