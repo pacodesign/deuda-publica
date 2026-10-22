@@ -121,3 +121,67 @@ npm run dev
 
 - La selección "Para reporte" se guarda solo durante la sesión; la previsualización y exportación PDF/Excel que la usa se construye en **A04**.
 - Las gráficas existentes de evolución del saldo y de resultados de consulta aún no tienen descarga; pueden migrar al mismo marco en A04 si se requieren en el reporte.
+
+---
+
+## Anexo · 22 oct 2026 · Gráficas circulares (dona) en Composición
+
+| Campo | Valor |
+|---|---|
+| Solicitud | Ajuste a A02: gráficas de pastel/dona interactivas con profundización de acreedor a crédito |
+| Rama | `feat/deuda-iteracion-C` (rama actual; hereda A y B) |
+| Commits | `acb3132` … `ea0cb7c` |
+| Estado | Implementado en rama · QA técnico automatizado OK · pendiente de validar con Geovanni |
+
+### Qué se añadió
+- **Selector "Tipo de gráfica: Barras | Circular"** en Composición, para banca y acreedores. Las barras siguen siendo la vista por defecto y alternativa. La elección se recuerda solo en el navegador.
+- **Dona por tipo de banca:** saldo insoluto al corte de banca comercial y de desarrollo; saldo y % del total en tooltip y leyenda; total al centro.
+- **Dona por acreedor:** un segmento por acreedor con saldo y % del total, y número de créditos en la leyenda.
+- **Profundización de acreedor a crédito:** clic en el segmento o en "Ver créditos →" (accesible con teclado) abre la dona de los créditos de ese acreedor, con **% sobre el saldo del acreedor**. "← Todos los acreedores" regresa. Al cambiar de corte se vuelve a la vista general.
+- **Créditos liquidados:** aparecen en la leyenda en $0.00 y 0 %, sin dibujar segmento.
+- **Exportación:** PNG/SVG de la vista visible (general o desglose); **Agregar al reporte** agrega la variante circular. En el reporte ejecutivo, la dona por acreedor sale con el **desglose de cada acreedor con varios créditos**.
+- **Excel del reporte ejecutivo:** cada gráfica visible en la vista previa (circular o de barras) se inserta como **imagen** debajo de su tabla; las cifras siguen en celdas numéricas.
+- **Tabla de acreedores:** nueva columna **"% del acreedor"** (pantalla, PDF y Excel).
+
+### Reglas
+- Siempre **saldo insoluto al corte** del periodo compartido (último cierre disponible si el periodo es parcial); nunca pagos acumulados.
+- **Sin cálculos duplicados:** las donas usan las mismas funciones de composición que las barras (`composicionPorCategoria`, `composicionAcreedorConCreditos`). El % de cada crédito sobre su acreedor se calcula una sola vez en la capa de datos.
+- **Sin componentes duplicados:** la dona es una **variante del mismo bloque reportable** (`composicion-banca|dona`, `composicion-acreedor|dona`). Comparte tabla, PDF y Excel con las barras.
+- **Color estable por entidad:** paleta categórica de 6 tonos validada (luminosidad, croma, daltonismo, incluido el par que cierra el círculo). Dos tonos quedan bajo 3:1 de contraste, por eso cada dona lleva leyenda con valores y vista de tabla.
+- Periodo sin cortes: "Sin información para este periodo". Pie de cada gráfica: "Demostración · datos no oficiales".
+
+### Advertencia de diseño
+La guía de visualización desaconseja un pastel de **2 segmentos** (tipo de banca) y las donas para **comparar valores cercanos** (por ejemplo, Banobras 30.8 % contra Santander 26.6 %): las barras se leen con más precisión. Por eso las barras siguen disponibles; conviene validar con Geovanni cuál usar en sus presentaciones.
+
+### Archivos
+| Archivo | Cambio |
+|---|---|
+| `src/components/charts/DonutChart.tsx` | **Nuevo.** Dona con tooltip, leyenda de valores, total al centro y selección para profundizar. |
+| `src/components/charts/paleta.ts` | Paleta categórica validada y color estable por entidad. |
+| `src/data/composicion.ts` (+ prueba) | % de cada crédito sobre su acreedor. |
+| `src/data/reportes/bloques.ts` (+ prueba) | Variante circular de los bloques; columna "% del acreedor". |
+| `src/components/reportes/GraficaDeBloque.tsx` | Donas de banca y de acreedores (interactiva y de reporte). |
+| `src/pages/Composicion.tsx` | Selector Barras / Circular. |
+| `src/utils/excel.ts` (+ prueba), `src/utils/exportarGrafica.ts`, `src/pages/reportes/ReporteEjecutivo.tsx` | Imágenes de gráficas en el Excel del reporte ejecutivo; opciones de captura compartidas. |
+
+### Pruebas y verificación
+| Verificación | Resultado |
+|---|---|
+| `npm test` (Vitest) | 130 de 130 pasan (9 nuevas) |
+| `npm run build` | OK |
+| Prueba automatizada en navegador | Cambio a circular; tooltip "Banobras $350,000,000.00 · 30.8 %"; desglose de Banamex (80.2 % + 18.5 % + 1.3 % = 100 %) desde la leyenda y desde clic en el segmento; regreso; PNG del desglose; agregar ambas donas al reporte; periodo sin cortes; PDF de 3 páginas con donas, desglose y tabla; Excel con 1 imagen por bloque; sin errores en consola |
+
+**Casos cubiertos por pruebas nuevas:**
+- % de cada crédito sobre su acreedor suma 100 y concilia con el % del total (dos cortes).
+- Crédito liquidado: 0 % del acreedor.
+- La variante circular usa la misma tabla que las barras, conserva su id y marca el título; el subtítulo de acreedores se ajusta.
+- Segmentos conciliados: % del total suma 100; saldos suman el saldo total; % del acreedor suma 100 por acreedor.
+- Periodo sin corte: sin bloque.
+- Excel: la imagen se inserta bajo la tabla y las cifras siguen siendo numéricas.
+
+### Cómo verlo
+http://localhost:5173/#/composicion?periodo=2026-08 → **Tipo de gráfica: Circular** → en "Participación por acreedor y crédito", pulsa **Ver créditos →** de Banamex.
+
+### Pendiente de validar con Geovanni
+1. ¿Dona o barras para cada gráfica en sus presentaciones?
+2. ¿Le sirve el desglose de créditos con % sobre el acreedor, o prefiere % sobre el total?
