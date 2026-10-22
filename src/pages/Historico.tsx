@@ -15,6 +15,7 @@ export default function Historico() {
 
   const foto = useMemo(() => fotografiaEnCorte(corteId), [corteId])
   const corte = CORTES.find((c) => c.id === corteId)!
+  const inicioDatos = CORTES[0].label.toLowerCase()
 
   const items = desglose === 'Banco' ? foto.porBanco : desglose === 'Crédito' ? foto.porCredito : foto.porTipo
 
@@ -41,9 +42,18 @@ export default function Historico() {
       </InlineNotice>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Saldo total" value={formatCurrency(foto.saldoTotal)} hint={`Al ${corte.label.toLowerCase()}`} />
-        <StatCard label="Capital acumulado" value={formatCurrency(foto.capitalAcumulado)} hint="Pagado desde enero 2024" tone="positive" />
-        <StatCard label="Intereses acumulados" value={formatCurrency(foto.interesesAcumulado)} hint="Pagados desde enero 2024" />
+        <StatCard label="Saldo insoluto al cierre" value={formatCurrency(foto.saldoTotal)} hint={`Existencia al cierre de ${corte.label.toLowerCase()}`} />
+        <StatCard
+          label="Capital pagado acumulado"
+          value={formatCurrency(foto.capitalAcumulado)}
+          hint={`Suma de pagos desde ${inicioDatos} (inicio de los datos del prototipo) a ${corte.label.toLowerCase()}`}
+          tone="positive"
+        />
+        <StatCard
+          label="Intereses pagados acumulados"
+          value={formatCurrency(foto.interesesAcumulado)}
+          hint={`Suma de pagos desde ${inicioDatos} (inicio de los datos del prototipo) a ${corte.label.toLowerCase()}`}
+        />
       </div>
 
       <Card>

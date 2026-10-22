@@ -45,7 +45,9 @@ export function Sidebar() {
       </nav>
 
       <div className="px-4 py-4 border-t border-ink-100 text-[11px] leading-relaxed text-ink-400">
-        Datos simulados para fines de validación de experiencia.
+        <span className="font-semibold uppercase tracking-wide text-ink-500">Demostración</span>
+        <br />
+        Datos no oficiales, simulados para validar la experiencia.
       </div>
     </aside>
   )
