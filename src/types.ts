@@ -26,6 +26,15 @@ export interface Disposicion {
   esCuponCero?: boolean
 }
 
+/** Versión de la sobretasa con su periodo de vigencia (diccionario: valido_desde / valido_hasta). */
+export interface VersionSobretasa {
+  desde: string // ISO date
+  hasta: string | null // ISO date; null si sigue vigente
+  sobretasa: number // puntos porcentuales
+  nota: string
+  esDemo: boolean // cambio ilustrativo del prototipo, no tomado de un contrato
+}
+
 export interface Credito {
   id: string
   nombre: string // "BBVA 806"
@@ -37,7 +46,8 @@ export interface Credito {
   fechaContratacion: string
   fechaVencimiento: string
   tasaReferenciaNombre: string // "TIIE 28"
-  sobretasa: number // %
+  sobretasa: number // % pactada en el contrato (primera versión del historial)
+  historialSobretasa: VersionSobretasa[]
   disposiciones: Disposicion[]
 }
 

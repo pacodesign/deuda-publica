@@ -3,10 +3,10 @@
  * Todo se calcula una sola vez al cargar el módulo, así que cualquier
  * pantalla que lea de aquí ve exactamente los mismos números.
  */
-import type { Credito, Disposicion, Pago, Corte, EstatusCredito } from '@/types'
+import type { Credito, Disposicion, Pago, Corte, EstatusCredito, VersionSobretasa } from '@/types'
+import { construirHistorialSobretasa, sobretasaVigente, tiieDelMes } from './tasas'
 import {
   CREDITOS_SEED,
-  TIIE_MENSUAL,
   HORIZONTE_INICIO,
   HORIZONTE_FIN,
   type CreditoSeed,
@@ -29,17 +29,11 @@ function archivoOrigenPara(acreedor: string): string {
   return map[acreedor] ?? `Crédito ${acreedor}.xlsx`
 }
 
-function tiieDelMes(mk: string): number {
-  if (TIIE_MENSUAL[mk] !== undefined) return TIIE_MENSUAL[mk]
-  // Fuera de la tabla mock: sostiene el último valor conocido.
-  const keys = Object.keys(TIIE_MENSUAL).sort()
-  return TIIE_MENSUAL[keys[keys.length - 1]]
-}
-
 function construirDisposicion(
   seed: CreditoSeed,
   dSeed: DisposicionSeed,
   disposicionIndex: number,
+  historialSobretasa: VersionSobretasa[],
 ): Disposicion {
   const disposicionId = `${seed.id}-d${disposicionIndex + 1}`
   const planStart = monthKey(dSeed.fechaDisposicion)
@@ -78,7 +72,9 @@ function construirDisposicion(
       const capital = esUltimoPeriodoDelPlan ? saldo : capitalPorPeriodo
       const saldoAntes = saldo
       const tiie = tiieDelMes(mk)
-      const tasaIntegrada = tiie + seed.sobretasa
+      // Sobretasa vigente en el mes del pago, no la actual para todo el historial.
+      const sobretasa = sobretasaVigente(historialSobretasa, mk)
+      const tasaIntegrada = tiie + sobretasa
       const intereses = saldoAntes * (tasaIntegrada / 100) / 12
       const saldoPosterior = Math.max(saldoAntes - capital, 0)
       saldo = saldoPosterior
@@ -90,7 +86,7 @@ function construirDisposicion(
         intereses: Math.round(intereses * 100) / 100,
         saldoPosterior: Math.round(saldoPosterior * 100) / 100,
         tiieAplicada: tiie,
-        sobretasa: seed.sobretasa,
+        sobretasa,
         tasaIntegrada: Math.round(tasaIntegrada * 10000) / 10000,
         archivoOrigen: archivoOrigenPara(seed.acreedor),
         hojaOrigen: dSeed.numero,
@@ -113,6 +109,7 @@ function construirDisposicion(
 }
 
 function construirCredito(seed: CreditoSeed): Credito {
+  const historialSobretasa = construirHistorialSobretasa(seed.fechaContratacion, seed.sobretasa, seed.cambiosSobretasa)
   return {
     id: seed.id,
     nombre: seed.nombre,
@@ -125,7 +122,8 @@ function construirCredito(seed: CreditoSeed): Credito {
     fechaVencimiento: seed.fechaVencimiento,
     tasaReferenciaNombre: seed.tasaReferenciaNombre,
     sobretasa: seed.sobretasa,
-    disposiciones: seed.disposiciones.map((d, i) => construirDisposicion(seed, d, i)),
+    historialSobretasa,
+    disposiciones: seed.disposiciones.map((d, i) => construirDisposicion(seed, d, i, historialSobretasa)),
   }
 }
 
