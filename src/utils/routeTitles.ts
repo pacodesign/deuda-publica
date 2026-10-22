@@ -1,5 +1,6 @@
 const ROUTE_TITLES: Array<{ test: RegExp; title: string }> = [
   { test: /^\/$/, title: 'Inicio' },
+  { test: /^\/composicion/, title: 'Composición de la deuda' },
   { test: /^\/deuda\/?$/, title: 'Explorador de deuda' },
   { test: /^\/deuda\/[^/]+\/[^/]+/, title: 'Detalle de disposición' },
   { test: /^\/deuda\/[^/]+/, title: 'Detalle de crédito' },

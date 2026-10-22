@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AppStateProvider } from '@/context/AppStateContext'
 import Inicio from '@/pages/Inicio'
+import Composicion from '@/pages/Composicion'
 import ExploradorDeuda from '@/pages/deuda/ExploradorDeuda'
 import DetalleCredito from '@/pages/deuda/DetalleCredito'
 import DetalleDisposicion from '@/pages/deuda/DetalleDisposicion'
@@ -17,6 +18,7 @@ export default function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<Inicio />} />
+          <Route path="/composicion" element={<Composicion />} />
           <Route path="/deuda" element={<ExploradorDeuda />} />
           <Route path="/deuda/:creditoId" element={<DetalleCredito />} />
           <Route path="/deuda/:creditoId/:disposicionId" element={<DetalleDisposicion />} />

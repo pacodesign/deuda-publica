@@ -133,7 +133,15 @@ export default function Inicio() {
             </Card>
 
             <Card className="xl:col-span-2">
-              <CardHeader title="Composición de la deuda" subtitle={`Por tipo de acreedor · saldo al cierre de ${mesMin(corteSaldo)}`} />
+              <CardHeader
+              title="Composición de la deuda"
+              subtitle={`Por tipo de acreedor · saldo al cierre de ${mesMin(corteSaldo)}`}
+              action={
+                <Link to="/composicion" className="whitespace-nowrap text-xs font-medium text-brand-800 hover:underline">
+                  Ver composición y exportar
+                </Link>
+              }
+            />
               <RankedBarList items={porCategoria} />
               <div className="my-4 border-t border-ink-100" />
               <div className="mb-2 text-xs font-medium text-ink-500">Desglose por acreedor</div>

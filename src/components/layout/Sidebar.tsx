@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom'
-import { IconHome, IconLayers, IconCoins, IconClock, IconFileText, IconUpload } from '@/components/icons'
+import { IconHome, IconChart, IconLayers, IconCoins, IconClock, IconFileText, IconUpload } from '@/components/icons'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Inicio', icon: IconHome, end: true },
+  { to: '/composicion', label: 'Composición', icon: IconChart },
   { to: '/deuda', label: 'Deuda', icon: IconLayers },
   { to: '/pagos', label: 'Pagos', icon: IconCoins },
   { to: '/historico', label: 'Histórico', icon: IconClock },
