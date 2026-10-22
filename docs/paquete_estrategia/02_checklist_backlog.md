@@ -8,7 +8,7 @@ Cada elemento requiere evidencia (PR/commit, demo/captura, caso de prueba, quié
 ## Tablero de trabajo
 | ID | Entregable | Iteración | Estado inicial | Validación de aceptación | Evidencia / enlace | Decisión / bloqueo |
 |---|---|---|---|---|---|---|
-| A01 | Filtros de fechas y semántica saldos/flujos | A | Propuesto | Geovanni; Q3, rangos y números | — | — |
+| A01 | Filtros de fechas y semántica saldos/flujos | A | Implementado en rama (QA técnico automatizado OK; falta revisión interna) | Geovanni; Q3, rangos y números | Rama `feat/deuda-iteracion-A`, commits `61d216c`…`5c5b078`; 21 pruebas Vitest + build OK; capturas Q3 parcial/completo, sin corte, comparativo, móvil (2026-10-21) | Validar con Geovanni: periodo parcial muestra flujos disponibles y saldo al último cierre; comparación nominal (sin INPC); rango por mes; cortes publicados = meses cargados. Detalle de crédito y reportes aún usan corte actual (A03/A04) |
 | A02 | Gráficas composición/exportación | A | Propuesto | Geovanni; porcentajes, desagregación créditos, PNG | — | — |
 | A03 | Expediente, documentos, tasas y fichas | A | Propuesto | Geovanni; tasa histórica y múltiples disposiciones | — | — |
 | A04 | Previsualización PDF/Excel institucional | A | Propuesto | SAFIN; cifras iguales, formato 02, identidad aprobada | — | — |
