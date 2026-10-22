@@ -1,83 +1,147 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { StatCard } from '@/components/ui/StatCard'
-import { Select } from '@/components/ui/Select'
 import { RankedBarList } from '@/components/ui/RankedBarList'
 import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
-import { SimulatedDataNotice } from '@/components/ui/States'
+import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
+import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { IconLayers, IconCoins, IconFileText } from '@/components/icons'
-import {
-  CORTES,
-  CORTE_ACTUAL,
-  totalSaldoEnCorte,
-  capitalPagadoEnEjercicio,
-  interesesPagadosEnEjercicio,
-  creditosActivosEnCorte,
-  composicionPorCategoria,
-  composicionPorAcreedor,
-  evolucionSaldoTotal,
-} from '@/data'
+import { useAppState } from '@/context/AppStateContext'
+import { CORTES, resumenPeriodo, composicionPorCategoria, composicionPorAcreedor, evolucionSaldoTotal } from '@/data'
 import { formatCurrency } from '@/utils/format'
-import { addMonths } from '@/utils/dates'
+import { addMonths, monthLabel } from '@/utils/dates'
+
+/** Variación nominal frente a una referencia; sin colores de juicio (subir o bajar no es bueno o malo por sí mismo). */
+function Variacion({ actual, referencia, etiqueta }: { actual: number; referencia: number | null; etiqueta: string }) {
+  if (referencia === null) return <span className="text-ink-400">{etiqueta}: sin corte comparable</span>
+  const diff = actual - referencia
+  const pct = referencia !== 0 ? (diff / referencia) * 100 : null
+  const signo = diff > 0 ? '+' : diff < 0 ? '−' : ''
+  return (
+    <span>
+      {etiqueta}:{' '}
+      <span className="whitespace-nowrap font-medium tabular-nums text-ink-800">
+        {signo}
+        {formatCurrency(Math.abs(diff))}
+      </span>
+      {pct !== null && (
+        <span className="whitespace-nowrap tabular-nums">
+          {' '}
+          ({signo}
+          {Math.abs(pct).toFixed(1)} %)
+        </span>
+      )}
+    </span>
+  )
+}
+
+const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
 
 export default function Inicio() {
-  const [corteId, setCorteId] = useState(CORTE_ACTUAL)
+  const { periodo, compararAnioAnterior } = useAppState()
+  const resumen = useMemo(() => resumenPeriodo(periodo), [periodo])
+  const { resuelto, comparativo } = resumen
+  const corteSaldo = resuelto.corteSaldo
 
-  const saldoTotal = useMemo(() => totalSaldoEnCorte(corteId), [corteId])
-  const capitalEjercicio = useMemo(() => capitalPagadoEnEjercicio(corteId), [corteId])
-  const interesesEjercicio = useMemo(() => interesesPagadosEnEjercicio(corteId), [corteId])
-  const creditosActivos = useMemo(() => creditosActivosEnCorte(corteId), [corteId])
-  const porCategoria = useMemo(() => composicionPorCategoria(corteId), [corteId])
-  const porAcreedor = useMemo(() => composicionPorAcreedor(corteId), [corteId])
+  const porCategoria = useMemo(() => (corteSaldo ? composicionPorCategoria(corteSaldo) : []), [corteSaldo])
+  const porAcreedor = useMemo(() => (corteSaldo ? composicionPorAcreedor(corteSaldo) : []), [corteSaldo])
   const evolucion = useMemo(() => {
-    const desde = addMonths(corteId, -23)
+    if (!corteSaldo) return []
+    const desde = addMonths(corteSaldo, -23)
     const inicioReal = desde < CORTES[0].id ? CORTES[0].id : desde
-    return evolucionSaldoTotal(inicioReal, corteId)
-  }, [corteId])
+    return evolucionSaldoTotal(inicioReal, corteSaldo)
+  }, [corteSaldo])
 
-  const corte = CORTES.find((c) => c.id === corteId)!
+  const etiquetaFlujos =
+    resuelto.mesesFlujo.length === 1
+      ? mesMin(resuelto.mesesFlujo[0])
+      : `${mesMin(resuelto.mesesFlujo[0] ?? periodo.inicio)} a ${mesMin(resuelto.mesesFlujo[resuelto.mesesFlujo.length - 1] ?? periodo.fin)}`
+  const flujosRef = comparativo.flujosReferencia
+  const etiquetaFlujosRef = flujosRef
+    ? `vs ${flujosRef.meses.length === 1 ? mesMin(flujosRef.meses[0]) : `${mesMin(flujosRef.meses[0])} a ${mesMin(flujosRef.meses[flujosRef.meses.length - 1])}`}`
+    : 'vs año anterior'
+  const saldoRef = comparativo.saldoReferencia
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs text-ink-500">
-            ¿Cuál es el estado actual de la deuda y desde qué corte estoy viendo la información?
-          </p>
-        </div>
-        <div className="w-48">
-          <Select label="Corte de información" value={corteId} onChange={(e) => setCorteId(e.target.value)}>
-            {[...CORTES].reverse().map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </Select>
-        </div>
+      <div className="flex flex-col gap-3">
+        <p className="text-xs text-ink-500">
+          ¿Cuál es el estado de la deuda y desde qué corte estoy viendo la información?
+        </p>
+        <PeriodoSelector />
+        <PeriodoEstadoNotice resuelto={resuelto} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Saldo total de deuda" value={formatCurrency(saldoTotal)} hint={`Al corte de ${corte.label.toLowerCase()}`} />
-        <StatCard label="Capital pagado en el ejercicio" value={formatCurrency(capitalEjercicio)} tone="positive" hint={`Enero–${corte.label}`} />
-        <StatCard label="Intereses pagados en el ejercicio" value={formatCurrency(interesesEjercicio)} hint={`Enero–${corte.label}`} />
-        <StatCard label="Créditos activos" value={String(creditosActivos)} hint="Vigentes o próximos a vencer" />
-      </div>
+      {resuelto.estado === 'no-disponible' || corteSaldo === null || resumen.saldoAlCierre === null ? (
+        <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <section aria-labelledby="titulo-existencias">
+              <h2 id="titulo-existencias" className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                Existencias al cierre · no se suman entre periodos
+              </h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <StatCard
+                  label="Saldo insoluto al cierre"
+                  value={formatCurrency(resumen.saldoAlCierre)}
+                  hint={`${resuelto.saldoEsCierreDelPeriodo ? 'Cierre' : 'Último cierre disponible'}: ${mesMin(corteSaldo)}`}
+                  detail={
+                    compararAnioAnterior ? (
+                      <Variacion actual={resumen.saldoAlCierre} referencia={saldoRef?.saldo ?? null} etiqueta={saldoRef ? `vs ${mesMin(saldoRef.corte)}` : 'vs diciembre anterior'} />
+                    ) : undefined
+                  }
+                />
+                <StatCard label="Créditos activos" value={String(resumen.creditosActivos ?? 0)} hint={`Vigentes o próximos a vencer · ${mesMin(corteSaldo)}`} />
+              </div>
+            </section>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
-        <Card className="xl:col-span-3">
-          <CardHeader title="Evolución del saldo" subtitle="Saldo total de la deuda, últimos 24 cortes" />
-          <SaldoLineChart data={evolucion} />
-        </Card>
+            <section aria-labelledby="titulo-flujos">
+              <h2 id="titulo-flujos" className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+                Flujos del periodo · suma de pagos
+              </h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <StatCard
+                  label="Amortizaciones de capital"
+                  value={formatCurrency(resumen.flujos.capital)}
+                  hint={`Pagado de ${etiquetaFlujos}`}
+                  detail={
+                    compararAnioAnterior ? (
+                      <Variacion actual={resumen.flujos.capital} referencia={flujosRef?.flujos.capital ?? null} etiqueta={etiquetaFlujosRef} />
+                    ) : undefined
+                  }
+                />
+                <StatCard
+                  label="Intereses pagados"
+                  value={formatCurrency(resumen.flujos.intereses)}
+                  hint={`Pagado de ${etiquetaFlujos}`}
+                  detail={
+                    compararAnioAnterior ? (
+                      <Variacion actual={resumen.flujos.intereses} referencia={flujosRef?.flujos.intereses ?? null} etiqueta={etiquetaFlujosRef} />
+                    ) : undefined
+                  }
+                />
+              </div>
+            </section>
+          </div>
 
-        <Card className="xl:col-span-2">
-          <CardHeader title="Composición de la deuda" subtitle="Por tipo de acreedor" />
-          <RankedBarList items={porCategoria} />
-          <div className="my-4 border-t border-ink-100" />
-          <div className="mb-2 text-xs font-medium text-ink-500">Desglose por acreedor</div>
-          <RankedBarList items={porAcreedor} />
-        </Card>
-      </div>
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+            <Card className="xl:col-span-3">
+              <CardHeader title="Evolución del saldo" subtitle={`Saldo total al cierre de cada mes, hasta ${mesMin(corteSaldo)}`} />
+              <SaldoLineChart data={evolucion} />
+            </Card>
+
+            <Card className="xl:col-span-2">
+              <CardHeader title="Composición de la deuda" subtitle={`Por tipo de acreedor · saldo al cierre de ${mesMin(corteSaldo)}`} />
+              <RankedBarList items={porCategoria} />
+              <div className="my-4 border-t border-ink-100" />
+              <div className="mb-2 text-xs font-medium text-ink-500">Desglose por acreedor</div>
+              <RankedBarList items={porAcreedor} />
+            </Card>
+          </div>
+        </>
+      )}
 
       <Card>
         <CardHeader title="Accesos rápidos" />
