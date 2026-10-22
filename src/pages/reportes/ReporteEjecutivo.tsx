@@ -10,7 +10,7 @@ import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
 import { AccionesReporte } from '@/components/reportes/AccionesReporte'
 import { useAppState, type VistaElemento } from '@/context/AppStateContext'
-import { BLOQUES_DISPONIBLES, construirBloque, type BloqueReporte } from '@/data/reportes/bloques'
+import { BLOQUES_DISPONIBLES, construirBloque, tieneGraficaBloque, type BloqueReporte } from '@/data/reportes/bloques'
 import { construirLibroEjecutivo, type MetadatosReporte } from '@/utils/excel'
 import { monthLabel } from '@/utils/dates'
 import { etiquetaPeriodo, parsePeriodo, resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
@@ -35,9 +35,8 @@ export default function ReporteEjecutivo() {
       seleccionReporte.map((e) => {
         const p = parsePeriodo(e.periodo)
         const bloque = p ? construirBloque(e.graficaId, p) : null
-        const def = BLOQUES_DISPONIBLES.find((b) => b.id === e.graficaId)
         const parcial = p ? resolverPeriodo(p, DISPONIBILIDAD).estado === 'parcial' : false
-        return { e, bloque, tieneGrafica: def?.tieneGrafica ?? false, parcial }
+        return { e, bloque, tieneGrafica: tieneGraficaBloque(e.graficaId), parcial }
       }),
     [seleccionReporte],
   )
@@ -50,10 +49,10 @@ export default function ReporteEjecutivo() {
     generado: fechaGeneracionHoy(),
     fuente:
       'Prototipo Deuda Pública SAFIN · archivos por acreedor (datos simulados)' +
-      (bloques.some((b) => b.id === 'sda-indicadores') ? ' · SHCP, Sistema de Alertas (datos oficiales)' : ''),
+      (bloques.some((b) => b.id.startsWith('sda-')) ? ' · SHCP, Sistema de Alertas (datos oficiales)' : ''),
     estado: 'BORRADOR · No validado por SAFIN',
     advertencias: [
-      ...(bloques.some((b) => b.id === 'sda-indicadores')
+      ...(bloques.some((b) => b.id.startsWith('sda-'))
         ? ['El bloque del Sistema de Alertas usa datos oficiales publicados por SHCP; el resto son cifras de demostración, no oficiales.']
         : ['Cifras de demostración, no oficiales.']),
       ...(unicos(elementos.map((x) => x.e.periodo)).length > 1 ? ['El reporte combina elementos de periodos distintos; revisa el periodo de cada uno.'] : []),
@@ -160,7 +159,7 @@ export default function ReporteEjecutivo() {
         <DocumentoImprimible meta={meta}>
           {elementos.map(({ e, bloque, tieneGrafica }) =>
             bloque ? (
-              <section key={e.id} className="no-cortar">
+              <section key={e.id} className={bloque.tabla.filas.length <= 12 ? 'no-cortar' : ''}>
                 <h2 className="text-sm font-semibold text-ink-900">{bloque.titulo}</h2>
                 <p className="mb-3 text-xs text-ink-500">
                   {bloque.subtitulo} · {bloque.etiquetaPeriodo}

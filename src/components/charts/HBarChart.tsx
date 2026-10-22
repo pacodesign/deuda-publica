@@ -96,6 +96,7 @@ export function HBarChart({
       {tooltip && (
         <div
           role="tooltip"
+          data-export-ignore
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel"
           style={{ left: tooltip.x, top: tooltip.y - 8 }}
         >

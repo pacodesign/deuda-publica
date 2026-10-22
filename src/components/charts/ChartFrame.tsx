@@ -106,6 +106,7 @@ export function ChartFrame({
   leyenda,
   tabla,
   nota,
+  origen = { tipo: 'demo' },
   ayuda,
   fichaId,
   children,
@@ -120,6 +121,8 @@ export function ChartFrame({
   tabla: ReactNode
   /** Nota que sí sale en la imagen exportada (pie de gráfica). */
   nota?: string
+  /** Origen de los datos: de demostración (por defecto) u oficial con su fuente. */
+  origen?: { tipo: 'demo' } | { tipo: 'oficial'; fuente: string }
   /** Indicación de uso en pantalla; no se exporta. */
   ayuda?: string
   /** Ficha técnica del indicador que muestra la gráfica (botón ⓘ, no se exporta). */
@@ -214,8 +217,17 @@ export function ChartFrame({
 
         <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-ink-100 pt-2 text-[10.5px] text-ink-500">
           <span>
-            <span className="font-semibold uppercase tracking-wide">Demostración · datos no oficiales</span> · Fuente: prototipo
-            Deuda Pública SAFIN (datos simulados){nota ? ` · ${nota}` : ''}
+            {origen.tipo === 'oficial' ? (
+              <>
+                <span className="font-semibold uppercase tracking-wide">Dato oficial publicado</span> · Fuente: {origen.fuente}
+              </>
+            ) : (
+              <>
+                <span className="font-semibold uppercase tracking-wide">Demostración · datos no oficiales</span> · Fuente: prototipo
+                Deuda Pública SAFIN (datos simulados)
+              </>
+            )}
+            {nota ? ` · ${nota}` : ''}
           </span>
           <span>Generado el {formatDateLong(fechaLocalHoy())}</span>
         </div>

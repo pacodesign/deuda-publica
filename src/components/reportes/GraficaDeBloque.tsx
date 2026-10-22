@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react'
 import { HBarChart, type FilaBarra } from '@/components/charts/HBarChart'
+import { DotStripChart } from '@/components/charts/DotStripChart'
 import { COLOR_CATEGORIA, SERIE_1, SERIE_2 } from '@/components/charts/paleta'
 import type { ElementoLeyenda } from '@/components/charts/ChartFrame'
 import {
@@ -15,6 +16,8 @@ import {
   type AcreedorConCreditos,
   type FilaComparativo,
 } from '@/data'
+import { ENTIDAD_PROPIA, periodoSdaParaCorte } from '@/data/sda'
+import { comparativoIndicador, leerIdBloqueComparativo } from '@/data/sda/comparativo'
 import { formatCurrency, formatMillones } from '@/utils/format'
 import { monthLabel, monthShortLabel } from '@/utils/dates'
 
@@ -43,7 +46,30 @@ function filasSimples(items: DesgloseItem[]): FilaBarra[] {
   }))
 }
 
+/** Franja de puntos de un indicador del Sistema de Alertas; Campeche y la selección destacados. */
+export function GraficaComparativo({ id, medicion }: { id: string; medicion: string }) {
+  const sel = leerIdBloqueComparativo(id)
+  const c = sel ? comparativoIndicador(medicion, sel.numero) : null
+  if (!sel || !c) return null
+  return (
+    <DotStripChart
+      puntos={c.puntos.map((p) => ({ id: p.entidad, etiqueta: p.entidad, valor: p.valor }))}
+      destacados={[{ id: ENTIDAD_PROPIA, color: SERIE_1 }, ...sel.entidades.map((e) => ({ id: e, color: SERIE_2 }))]}
+      mediana={c.mediana}
+      etiquetaMediana="Mediana nacional"
+      formato={(v) => `${v.toFixed(1)} %`}
+    />
+  )
+}
+
 export function leyendaDeBloque(id: string, corte: string): ElementoLeyenda[] | undefined {
+  if (leerIdBloqueComparativo(id)) {
+    return [
+      { color: SERIE_1, label: ENTIDAD_PROPIA },
+      { color: SERIE_2, label: 'Entidades comparadas' },
+      { color: '#B9BBBD', label: 'Resto de las entidades' },
+    ]
+  }
   if (id === 'composicion-acreedor') {
     return [
       { color: COLOR_CATEGORIA['Banca comercial'], label: 'Banca comercial' },
@@ -63,6 +89,10 @@ export function leyendaDeBloque(id: string, corte: string): ElementoLeyenda[] | 
 
 /** Gráfica del bloque al corte dado; null si el bloque no tiene gráfica. */
 export function GraficaDeBloque({ id, corte }: { id: string; corte: string }): ReactNode {
+  if (leerIdBloqueComparativo(id)) {
+    const medicion = periodoSdaParaCorte(corte)
+    return medicion ? <GraficaComparativo id={id} medicion={medicion} /> : null
+  }
   switch (id) {
     case 'composicion-banca':
       return <HBarChart filas={filasSimples(composicionPorCategoria(corte))} />

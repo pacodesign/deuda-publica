@@ -74,7 +74,7 @@ export function DocumentoImprimible({
 
       <footer className="relative mt-8 border-t border-ink-200 pt-2 text-[10px] text-ink-500">
         Documento generado por el prototipo Deuda Pública. BORRADOR: no es un documento oficial ni sustituye la información
-        validada por SAFIN. Cifras de demostración.
+        validada por SAFIN. El origen de las cifras (demostración u oficial) se indica en las advertencias.
       </footer>
     </article>
   )

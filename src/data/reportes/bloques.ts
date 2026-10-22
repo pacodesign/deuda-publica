@@ -26,6 +26,15 @@ import {
   periodoSdaParaCorte,
   reproducirCampeche,
 } from '../sda'
+import {
+  ENTIDADES_INICIALES,
+  comparativoIndicador,
+  explicacionRelativa,
+  idBloqueComparativo,
+  leerIdBloqueComparativo,
+  posicionDe,
+  type NumeroIndicador,
+} from '../sda/comparativo'
 import { resolverPeriodo, type Periodo } from '@/utils/periodos'
 
 export type TipoCelda = 'texto' | 'moneda' | 'porcentaje' | 'decimal'
@@ -71,7 +80,62 @@ export const BLOQUES_DISPONIBLES: DefinicionBloque[] = [
   { id: 'composicion-acreedor', titulo: 'Participación por acreedor y crédito', tieneGrafica: true },
   { id: 'comparativo-saldo-anio-anterior', titulo: 'Saldo a diciembre anterior vs saldo al corte', tieneGrafica: true },
   { id: 'sda-indicadores', titulo: 'Sistema de Alertas · indicadores de Campeche', tieneGrafica: false },
+  ...([1, 2, 3] as NumeroIndicador[]).map((n) => ({
+    id: idBloqueComparativo(n, ENTIDADES_INICIALES),
+    titulo: `Comparativo estatal · Indicador ${n}`,
+    tieneGrafica: true,
+  })),
 ]
+
+/** Si el bloque tiene gráfica (incluye los comparativos con cualquier selección de entidades). */
+export function tieneGraficaBloque(id: string): boolean {
+  return leerIdBloqueComparativo(id) !== null || (BLOQUES_DISPONIBLES.find((b) => b.id === id)?.tieneGrafica ?? false)
+}
+
+/** Comparativo de un indicador entre las 31 entidades medidas, con la selección destacada. */
+function bloqueComparativo(numero: NumeroIndicador, entidades: string[], periodo: Periodo): BloqueReporte | null {
+  const medicion = periodoSdaParaCorte(periodo.fin)
+  if (!medicion) return null
+  const c = comparativoIndicador(medicion, numero)
+  const fuente = fuenteMedicion(medicion)
+  if (!c || !fuente) return null
+  const def = INDICADORES_SDA[numero - 1]
+  const seleccion = (e: string) => (e === ENTIDAD_PROPIA ? 'Entidad propia' : entidades.includes(e) ? 'Comparada' : '')
+  return {
+    id: idBloqueComparativo(numero, entidades),
+    titulo: `Comparativo estatal · Indicador ${numero} (${def.siglas}), ${etiquetaPeriodoSda(medicion)}`,
+    subtitulo: `${def.nombre} · % publicado por SHCP para ${c.total} entidades`,
+    etiquetaPeriodo: `Medición ${etiquetaPeriodoSda(medicion)}`,
+    corte: finTrimestre(medicion),
+    tabla: {
+      columnas: [
+        { header: 'Lugar (menor a mayor)', tipo: 'texto' },
+        { header: 'Entidad', tipo: 'texto' },
+        { header: 'Valor (%)', tipo: 'porcentaje' },
+        { header: 'Rango publicado', tipo: 'texto' },
+        { header: 'Selección', tipo: 'texto' },
+      ],
+      filas: [
+        ...c.puntos.map((p) => ({
+          celdas: [
+            String(posicionDe(c, p.entidad)!.lugar),
+            p.entidad,
+            p.valor,
+            p.rango === null ? '—' : `${ETIQUETA_RANGO[p.rango] ?? '—'} (código ${p.rango})`,
+            seleccion(p.entidad),
+          ] as Celda[],
+        })),
+        ...c.sinDato.map((e) => ({ celdas: ['—', e, null, 'No medida', seleccion(e)] as Celda[] })),
+      ],
+      total: ['', 'Mediana nacional (calculada por el prototipo)', c.mediana, '', ''],
+    },
+    notas: [
+      ...[ENTIDAD_PROPIA, ...entidades].map((e) => explicacionRelativa(c, e)),
+      'El orden es de menor a mayor valor y no implica una calificación.',
+      `Fuente: ${fuente.titulo} (SHCP). Mediana calculada por el prototipo con los valores publicados; las entidades sin dato no se cuentan.`,
+    ],
+  }
+}
 
 /** Fin de trimestre 'YYYY-MM' de una medición 'YYYY-nT'. */
 const finTrimestre = (p: string) => `${p.slice(0, 4)}-${String(Number(p[5]) * 3).padStart(2, '0')}`
@@ -155,6 +219,8 @@ function tablaDesglose(encabezado: string, items: DesgloseItem[], total: number)
 /** Construye un bloque para un periodo; null si el periodo no tiene corte o el bloque no aplica. */
 export function construirBloque(id: string, periodo: Periodo): BloqueReporte | null {
   if (id === 'sda-indicadores') return bloqueSistemaAlertas(periodo)
+  const comparativo = leerIdBloqueComparativo(id)
+  if (comparativo) return bloqueComparativo(comparativo.numero, comparativo.entidades, periodo)
   const resuelto = resolverPeriodo(periodo, DISPONIBILIDAD)
   const corte = resuelto.corteSaldo
   if (!corte) return null

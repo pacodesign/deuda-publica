@@ -39,3 +39,15 @@ describe('bloque Sistema de Alertas', () => {
     expect(construirBloque('sda-indicadores', periodoMes('2025-06'))).toBeNull()
   })
 })
+
+describe('bloque comparativo estatal', () => {
+  it('31 entidades ordenadas, Tlaxcala sin dato y mediana como total', () => {
+    const b = construirBloque('sda-comparativo-ind1|Yucatán|Tabasco', periodoTrimestre(2026, 2))!
+    expect(b.tabla.filas).toHaveLength(32)
+    expect(b.tabla.filas[31].celdas).toEqual(['—', 'Tlaxcala', null, 'No medida', ''])
+    expect(b.tabla.filas.find((f) => f.celdas[1] === 'Campeche')!.celdas[4]).toBe('Entidad propia')
+    expect(b.tabla.filas.find((f) => f.celdas[1] === 'Yucatán')!.celdas[4]).toBe('Comparada')
+    expect(b.tabla.total![1]).toMatch(/Mediana nacional/)
+    expect(b.notas.join(' ')).not.toMatch(/mejor|peor/i)
+  })
+})
