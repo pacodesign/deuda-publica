@@ -153,3 +153,53 @@ npm run dev
 
 - Carga y consulta de documentos (requiere almacenamiento; iteración D).
 - Cálculo de intereses con días / 360 y recálculo independiente (reglas §2 del handover; se puede priorizar en B03).
+
+---
+
+## Anexo · 22 oct 2026 · Expediente integral por financiamiento
+
+| Campo | Valor |
+|---|---|
+| Solicitud | El detalle de cada financiamiento como expediente integral (campos de Geovanni, documentos vinculados, disposiciones, tasa vigente en el periodo) |
+| Rama | `feat/deuda-iteracion-C` (rama actual; hereda A y B) |
+| Commits | `da262f8` … `72d122a` |
+| Estado | Implementado en rama · QA técnico automatizado OK · pendiente de validar con Geovanni |
+
+### Qué cambió
+- **Expediente por secciones:** Identificación, Montos y fechas, Amortización, Tasas, Registros y Condiciones contractuales. Son **36 campos**, incluidos todos los que pidió Geovanni: acreedor, cuenta bancaria, monto contratado, fechas de contratación y disposiciones, amortizaciones, tasas, registros, vencimiento y condiciones contractuales.
+- **Origen y trazabilidad por campo:** cada valor indica si viene del archivo fuente, del prototipo, si es derivado o si no tiene fuente, y qué documento lo completaría.
+- **"Pendiente de información"** en todo lo que no tiene fuente: 19 campos por crédito, entre ellos cuenta bancaria, fuente de pago, condiciones contractuales y fecha de inscripción RPU. Ningún valor inventado.
+- **Disposiciones múltiples:** tabla con disposición, estado, **fecha e importe individuales**, hoja del archivo fuente, **capital amortizado al corte** (monto dispuesto − saldo), saldo y último pago al corte. Las que solo existen en el archivo fuente (BBVA Cuarta a Novena) muestran "Pendiente de información" en fecha e importe.
+- **Historial de sobretasa en el periodo:** solo muestra las versiones vigentes hasta el corte seleccionado. La vigente aparece como "Vigente en el periodo" y las modificaciones posteriores **no se muestran** (se avisa cuántas hay). Cada versión indica su **documento de respaldo** (contrato o convenio modificatorio) como "Pendiente de información".
+- **Documentos del expediente**, agrupados y **vinculados al crédito** con identificador `crédito:documento`:
+  - Contrato, convenios (uno por cada cambio de sobretasa), tabla de amortización contractual, constancia RPU, decreto y fideicomiso: "Pendiente de información", sin ligas.
+  - Pagos registrados por disposición: **"Abrir (demostración)"** al historial de pagos con su origen.
+  - Archivo operativo del área (p. ej. `Crédito BBVA.xlsm`): **referencia de origen**, fuera del prototipo.
+
+### Corrección incluida
+"Capital amortizado al corte" sumaba solo los pagos registrados desde enero de 2024 y no conciliaba con el saldo (BBVA: $233.8 M + $226.5 M ≠ $806 M). Ahora es **monto dispuesto − saldo al corte**, que concilia por construcción.
+
+### Archivos
+| Archivo | Cambio |
+|---|---|
+| `src/data/expediente.ts` (+ prueba) | `camposExpediente` (36 campos con origen y trazabilidad) y `documentosDe` (documentos vinculados). |
+| `src/data/tasas.ts` | `historialHastaCorte`: historial tal como se conocía al corte. |
+| `src/data/generate.ts` | Exporta el nombre del archivo de origen por acreedor. |
+| `src/pages/deuda/DetalleCredito.tsx` | Expediente por secciones, historial por periodo con respaldo, disposiciones ampliadas y documentos por grupo. |
+| `docs/expediente_campos_pendientes.md` | **Nuevo.** Campos y documentos pendientes y la fuente que completa cada uno. |
+
+### Pruebas y verificación
+| Verificación | Resultado |
+|---|---|
+| `npm test` (Vitest) | 137 de 137 pasan (7 nuevas) |
+| `npm run build` | OK |
+| Prueba en navegador | BBVA: 36 campos y 19 pendientes, 9 disposiciones, documentos con "Abrir (demostración)"; BX 537 en junio 2025 muestra solo 0.55 % y avisa 1 modificación posterior; en julio 2025, 0.70 % vigente; sin errores en consola |
+
+**Casos cubiertos por pruebas nuevas:** secciones y campos pedidos; pendientes con valor nulo y fuente faltante; origen y trazabilidad de todo valor; sin corte, saldo, amortizado y tasa quedan pendientes; documentos con ids únicos ligados al crédito, un convenio por cambio de sobretasa y rutas internas solo a disposiciones existentes; historial que oculta cambios posteriores al corte; amortizado + saldo = dispuesto.
+
+### Cómo verlo
+- http://localhost:5173/#/deuda/bbva-806?periodo=2026-08
+- http://localhost:5173/#/deuda/bx-537?periodo=2025-06 y luego `periodo=2025-07`
+
+### Pendiente de validar con Geovanni
+Ver `docs/expediente_campos_pendientes.md`: documentos que SAFIN puede compartir, quién puede ver la cuenta bancaria y qué condiciones contractuales quiere ver primero.
