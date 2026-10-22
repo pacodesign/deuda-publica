@@ -11,7 +11,38 @@ export const MUNICIPIOS_CAMPECHE = [
   'Escárcega', 'Hecelchakán', 'Hopelchén', 'Palizada', 'Seybaplaya', 'Tenabo',
 ]
 
-export type EstadoCaptura = 'sin-iniciar' | 'borrador' | 'enviado'
+export type EstadoCaptura = 'sin-iniciar' | 'borrador' | 'enviado' | 'observado' | 'corregido' | 'validado' | 'congelado'
+
+export type RolMunicipal = 'enlace' | 'safin'
+
+/** Comentario de SAFIN sobre un campo de una obligación o sobre la captura en general. */
+export interface Observacion {
+  id: string
+  obligacionId: string | null
+  campo: string | null
+  texto: string
+  fecha: string
+  /** Versión sobre la que se hizo la observación. */
+  version: number
+  atendida: boolean
+}
+
+/** Copia de lo enviado en cada envío o reenvío (historial simulado). */
+export interface VersionCaptura {
+  numero: number
+  fecha: string
+  declaracion: Declaracion | null
+  obligaciones: Obligacion[]
+}
+
+export interface EventoCaptura {
+  fecha: string
+  rol: RolMunicipal
+  accion: string
+  de: EstadoCaptura
+  a: EstadoCaptura
+  comentario?: string
+}
 
 /**
  * - sin-deuda: el municipio no tiene obligaciones vigentes.
@@ -49,6 +80,9 @@ export interface Captura {
   obligaciones: Obligacion[]
   actualizado: string | null // ISO
   enviado: string | null // ISO
+  versiones: VersionCaptura[]
+  observaciones: Observacion[]
+  eventos: EventoCaptura[]
 }
 
 export interface ErrorCaptura {
@@ -79,7 +113,24 @@ export function nuevaObligacion(id: string): Obligacion {
 }
 
 export function capturaVacia(municipio: string, periodo: string): Captura {
-  return { municipio, periodo, estado: 'sin-iniciar', confirmado: false, declaracion: null, obligaciones: [], actualizado: null, enviado: null }
+  return {
+    municipio,
+    periodo,
+    estado: 'sin-iniciar',
+    confirmado: false,
+    declaracion: null,
+    obligaciones: [],
+    actualizado: null,
+    enviado: null,
+    versiones: [],
+    observaciones: [],
+    eventos: [],
+  }
+}
+
+/** Completa capturas guardadas por versiones anteriores del prototipo (C01) con los campos de C02. */
+export function normalizarCaptura(c: Partial<Captura> & Pick<Captura, 'municipio' | 'periodo'>): Captura {
+  return { ...capturaVacia(c.municipio, c.periodo), ...c, versiones: c.versiones ?? [], observaciones: c.observaciones ?? [], eventos: c.eventos ?? [] }
 }
 
 const n = (v: number | null) => v ?? 0
@@ -226,7 +277,8 @@ export function crearAlmacen(storage?: AlmacenNavegador | null): Almacen {
         const crudo = s?.getItem(CLAVE_ALMACEN)
         if (!crudo) return ESTADO_MUNICIPAL_VACIO
         const e = JSON.parse(crudo) as EstadoMunicipal
-        return Array.isArray(e.periodos) && e.capturas && typeof e.capturas === 'object' ? e : ESTADO_MUNICIPAL_VACIO
+        if (!Array.isArray(e.periodos) || !e.capturas || typeof e.capturas !== 'object') return ESTADO_MUNICIPAL_VACIO
+        return { periodos: e.periodos, capturas: Object.fromEntries(Object.entries(e.capturas).map(([k, c]) => [k, normalizarCaptura(c)])) }
       } catch {
         return ESTADO_MUNICIPAL_VACIO
       }
