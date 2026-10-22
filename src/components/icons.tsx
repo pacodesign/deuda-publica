@@ -179,3 +179,12 @@ export function IconPercent(props: IconProps) {
     </svg>
   )
 }
+
+export function IconTrend(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3 17l6-6 4 4 8-8" />
+      <path d="M15 7h6v6" strokeDasharray="2 2" />
+    </svg>
+  )
+}
