@@ -1,0 +1,75 @@
+import { useMemo, useState } from 'react'
+import { Card, CardHeader } from '@/components/ui/Card'
+import { Select } from '@/components/ui/Select'
+import { StatCard } from '@/components/ui/StatCard'
+import { RankedBarList } from '@/components/ui/RankedBarList'
+import { InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
+import { CORTES, CORTE_ACTUAL, fotografiaEnCorte } from '@/data'
+import { formatCurrency } from '@/utils/format'
+
+type Desglose = 'Banco' | 'Crédito' | 'Tipo de deuda'
+
+export default function Historico() {
+  const [corteId, setCorteId] = useState(CORTE_ACTUAL)
+  const [desglose, setDesglose] = useState<Desglose>('Banco')
+
+  const foto = useMemo(() => fotografiaEnCorte(corteId), [corteId])
+  const corte = CORTES.find((c) => c.id === corteId)!
+
+  const items = desglose === 'Banco' ? foto.porBanco : desglose === 'Crédito' ? foto.porCredito : foto.porTipo
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <p className="max-w-xl text-xs text-ink-500">
+          Consulta el estado de la deuda tal como se veía en una fecha pasada. La información histórica se
+          consulta, no se modifica: cada corte es una fotografía independiente.
+        </p>
+        <div className="w-52">
+          <Select label="Fecha de corte" value={corteId} onChange={(e) => setCorteId(e.target.value)}>
+            {[...CORTES].reverse().map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </div>
+
+      <InlineNotice tone="info">
+        Fotografía al {corte.label}. Una nueva carga no modifica este corte ni los anteriores.
+      </InlineNotice>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Saldo total" value={formatCurrency(foto.saldoTotal)} hint={`Al ${corte.label.toLowerCase()}`} />
+        <StatCard label="Capital acumulado" value={formatCurrency(foto.capitalAcumulado)} hint="Pagado desde enero 2024" tone="positive" />
+        <StatCard label="Intereses acumulados" value={formatCurrency(foto.interesesAcumulado)} hint="Pagados desde enero 2024" />
+      </div>
+
+      <Card>
+        <CardHeader
+          title="Desglose"
+          subtitle={`Saldo al ${corte.label.toLowerCase()}`}
+          action={
+            <div className="flex gap-1 rounded-md bg-ink-100 p-0.5">
+              {(['Banco', 'Crédito', 'Tipo de deuda'] as Desglose[]).map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setDesglose(d)}
+                  className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
+                    desglose === d ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          }
+        />
+        <RankedBarList items={items} />
+      </Card>
+
+      <SimulatedDataNotice />
+    </div>
+  )
+}

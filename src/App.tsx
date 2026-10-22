@@ -1,0 +1,32 @@
+import { Routes, Route } from 'react-router-dom'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { AppStateProvider } from '@/context/AppStateContext'
+import Inicio from '@/pages/Inicio'
+import ExploradorDeuda from '@/pages/deuda/ExploradorDeuda'
+import DetalleCredito from '@/pages/deuda/DetalleCredito'
+import DetalleDisposicion from '@/pages/deuda/DetalleDisposicion'
+import ConsultaPersonalizada from '@/pages/ConsultaPersonalizada'
+import Historico from '@/pages/Historico'
+import CatalogoReportes from '@/pages/reportes/CatalogoReportes'
+import DetalleReporte from '@/pages/reportes/DetalleReporte'
+import Cargas from '@/pages/Cargas'
+
+export default function App() {
+  return (
+    <AppStateProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/deuda" element={<ExploradorDeuda />} />
+          <Route path="/deuda/:creditoId" element={<DetalleCredito />} />
+          <Route path="/deuda/:creditoId/:disposicionId" element={<DetalleDisposicion />} />
+          <Route path="/pagos" element={<ConsultaPersonalizada />} />
+          <Route path="/historico" element={<Historico />} />
+          <Route path="/reportes" element={<CatalogoReportes />} />
+          <Route path="/reportes/:reporteId" element={<DetalleReporte />} />
+          <Route path="/cargas" element={<Cargas />} />
+        </Route>
+      </Routes>
+    </AppStateProvider>
+  )
+}

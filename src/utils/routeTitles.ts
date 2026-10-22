@@ -1,0 +1,16 @@
+const ROUTE_TITLES: Array<{ test: RegExp; title: string }> = [
+  { test: /^\/$/, title: 'Inicio' },
+  { test: /^\/deuda\/?$/, title: 'Explorador de deuda' },
+  { test: /^\/deuda\/[^/]+\/[^/]+/, title: 'Detalle de disposición' },
+  { test: /^\/deuda\/[^/]+/, title: 'Detalle de crédito' },
+  { test: /^\/pagos/, title: 'Pagos y consultas' },
+  { test: /^\/historico/, title: 'Histórico' },
+  { test: /^\/reportes\/[^/]+/, title: 'Detalle de reporte' },
+  { test: /^\/reportes/, title: 'Reportes' },
+  { test: /^\/cargas/, title: 'Cargas' },
+]
+
+export function getModuleTitle(pathname: string): string {
+  const match = ROUTE_TITLES.find((r) => r.test.test(pathname))
+  return match?.title ?? 'Deuda Pública'
+}
