@@ -20,6 +20,14 @@ export function formatCurrencyCompact(value: number): string {
   return currencyCompactFormatter.format(value)
 }
 
+const millonesFormatter = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+/** Pesos expresados en millones, para etiquetas de gráficas: "$1,136.1 M". */
+export function formatMillones(value: number): string {
+  const signo = value < 0 ? '−' : ''
+  return `${signo}$${millonesFormatter.format(Math.abs(value) / 1_000_000)} M`
+}
+
 export function formatPercent(value: number, decimals = 4): string {
   return `${value.toFixed(decimals)} %`
 }

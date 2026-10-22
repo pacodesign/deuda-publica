@@ -11,7 +11,21 @@ interface AppStateValue {
   setPeriodo: (p: Periodo) => void
   compararAnioAnterior: boolean
   setCompararAnioAnterior: (v: boolean) => void
+  /** Gráficas y tablas elegidas para la previsualización ejecutiva (la consume A04). */
+  seleccionReporte: ElementoReporte[]
+  alternarEnReporte: (elemento: Omit<ElementoReporte, 'id'>) => void
+  estaEnReporte: (graficaId: string, periodo: string) => boolean
 }
+
+export interface ElementoReporte {
+  id: string // `${graficaId}|${periodo}`
+  graficaId: string
+  titulo: string
+  periodo: string // periodo serializado, p. ej. '2026-Q3'
+  etiquetaPeriodo: string
+}
+
+const idElemento = (graficaId: string, periodo: string) => `${graficaId}|${periodo}`
 
 const AppStateContext = createContext<AppStateValue | null>(null)
 
@@ -47,6 +61,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [setSearchParams],
   )
 
+  const [seleccionReporte, setSeleccionReporte] = useState<ElementoReporte[]>([])
+
+  const alternarEnReporte = useCallback((elemento: Omit<ElementoReporte, 'id'>) => {
+    const id = idElemento(elemento.graficaId, elemento.periodo)
+    setSeleccionReporte((prev) => (prev.some((e) => e.id === id) ? prev.filter((e) => e.id !== id) : [...prev, { ...elemento, id }]))
+  }, [])
+
+  const estaEnReporte = useCallback(
+    (graficaId: string, p: string) => seleccionReporte.some((e) => e.id === idElemento(graficaId, p)),
+    [seleccionReporte],
+  )
+
   const value = useMemo<AppStateValue>(
     () => ({
       usuario,
@@ -55,8 +81,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setPeriodo,
       compararAnioAnterior,
       setCompararAnioAnterior,
+      seleccionReporte,
+      alternarEnReporte,
+      estaEnReporte,
     }),
-    [usuario, periodo, setPeriodo, compararAnioAnterior],
+    [usuario, periodo, setPeriodo, compararAnioAnterior, seleccionReporte, alternarEnReporte, estaEnReporte],
   )
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
 }
