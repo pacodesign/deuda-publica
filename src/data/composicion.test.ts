@@ -61,3 +61,17 @@ describe('comparativo vs diciembre del año anterior', () => {
     expect(comparativoSaldoAnioAnterior('2024-06')).toBeNull()
   })
 })
+
+describe('desglose dentro del acreedor (gráficas circulares)', () => {
+  it.each(['2024-06', '2026-08'])('el % de cada crédito sobre su acreedor suma 100 y concilia con el % del total (%s)', (corte) => {
+    for (const a of composicionAcreedorConCreditos(corte).filter((x) => x.saldo > 0)) {
+      cerca(suma(a.creditos.map((c) => c.porcentajeDelAcreedor)), 100, 0.001)
+      for (const c of a.creditos) cerca(c.porcentaje, (c.porcentajeDelAcreedor * a.porcentaje) / 100, 0.001)
+    }
+  })
+
+  it('crédito liquidado: 0 % del acreedor', () => {
+    const profise = composicionAcreedorConCreditos('2026-08').find((a) => a.acreedor === 'PROFISE')!
+    expect(profise.creditos.find((c) => c.liquidado)!.porcentajeDelAcreedor).toBe(0)
+  })
+})

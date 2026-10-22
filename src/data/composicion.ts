@@ -27,8 +27,10 @@ export interface CreditoEnComposicion {
   id: string
   nombre: string
   saldo: number
-  /** Porcentaje sobre el saldo total de la deuda (no sobre el acreedor). */
+  /** Porcentaje sobre el saldo total de la deuda. */
   porcentaje: number
+  /** Porcentaje sobre el saldo del acreedor (desglose dentro del acreedor). */
+  porcentajeDelAcreedor: number
   liquidado: boolean
 }
 
@@ -47,13 +49,18 @@ export function composicionAcreedorConCreditos(corteKey: string): AcreedorConCre
   return acreedores
     .map((acreedor) => {
       const delAcreedor = CREDITOS.filter((c) => c.acreedor === acreedor)
-      const creditos = delAcreedor
-        .map((c) => {
-          const saldo = saldoCreditoEnCorte(c, corteKey)
-          return { id: c.id, nombre: c.nombre, saldo, porcentaje: porcentajeDe(saldo, total), liquidado: saldo <= 0 }
-        })
+      const saldos = delAcreedor.map((c) => ({ c, saldo: saldoCreditoEnCorte(c, corteKey) }))
+      const saldo = saldos.reduce((s, x) => s + x.saldo, 0)
+      const creditos = saldos
+        .map(({ c, saldo: s }) => ({
+          id: c.id,
+          nombre: c.nombre,
+          saldo: s,
+          porcentaje: porcentajeDe(s, total),
+          porcentajeDelAcreedor: porcentajeDe(s, saldo),
+          liquidado: s <= 0,
+        }))
         .sort((a, b) => b.saldo - a.saldo)
-      const saldo = creditos.reduce((s, c) => s + c.saldo, 0)
       return { acreedor, categoria: delAcreedor[0].categoria, saldo, porcentaje: porcentajeDe(saldo, total), creditos }
     })
     .sort((a, b) => b.saldo - a.saldo)
