@@ -2,12 +2,20 @@ import type { ReporteDef } from '@/types'
 
 export const REPORTES: ReporteDef[] = [
   {
+    id: 'ejecutivo',
+    nombre: 'Reporte ejecutivo',
+    formato: 'Ejecutivo',
+    periodicidad: 'A demanda',
+    descripcion:
+      'Arma un reporte con las gráficas y tablas que elijas (composición, comparativos, resumen del periodo) y descárgalo en PDF o Excel.',
+  },
+  {
     id: 'formato-02',
-    nombre: 'Disciplina Financiera',
+    nombre: 'Estado de la deuda pública',
     formato: 'Formato 02',
     periodicidad: 'Trimestral',
     descripcion:
-      'Resumen del saldo de la deuda pública y del servicio de la deuda (capital e intereses) del trimestre, para la Ley de Disciplina Financiera.',
+      'Por crédito y clasificación: saldo al 31 de diciembre anterior, endeudamiento, desendeudamiento e intereses acumulados, y saldo al corte. Incluye apartado municipal.',
   },
   {
     id: 'formato-01',

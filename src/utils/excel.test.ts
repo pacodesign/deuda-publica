@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import ExcelJS from 'exceljs'
+import type { Workbook } from 'exceljs'
+import { construirLibroEjecutivo, construirLibroFormato01, construirLibroFormato02, filaExcelF02, type MetadatosReporte } from './excel'
+import { BLOQUES_DISPONIBLES, construirBloque } from '@/data/reportes/bloques'
+import { generarFormato02Institucional } from '@/data/reportes/formato02'
+import { generarFormato01Institucional } from '@/data/reportes/formato01'
+import { periodoMes, periodoTrimestre } from './periodos'
+
+const META: MetadatosReporte = {
+  titulo: 'Prueba',
+  periodo: 'Segundo trimestre 2026',
+  corte: 'junio de 2026',
+  generado: '21 de octubre de 2026',
+  fuente: 'Prototipo',
+  estado: 'BORRADOR · No validado por SAFIN',
+  advertencias: ['Datos de demostración'],
+}
+
+/** Escribe y vuelve a leer el libro, como lo haría quien abre el archivo descargado. */
+async function releer(wb: Workbook): Promise<Workbook> {
+  const otro = new ExcelJS.Workbook()
+  await otro.xlsx.load(await wb.xlsx.writeBuffer())
+  return otro
+}
+
+function valoresFila(ws: ExcelJS.Worksheet, n: number) {
+  return (ws.getRow(n).values as unknown[]).slice(1)
+}
+
+function buscarFila(ws: ExcelJS.Worksheet, col: number, texto: string): number {
+  let encontrada = -1
+  ws.eachRow((r, n) => {
+    if (encontrada < 0 && r.getCell(col).value === texto) encontrada = n
+  })
+  return encontrada
+}
+
+describe('Excel = modelo', () => {
+  it('reporte ejecutivo: portada BORRADOR y una hoja por bloque con números iguales al modelo', async () => {
+    const periodo = periodoTrimestre(2026, 2)
+    const bloques = BLOQUES_DISPONIBLES.map((b) => construirBloque(b.id, periodo)!).filter(Boolean)
+    const wb = await releer(await construirLibroEjecutivo(META, bloques))
+    expect(wb.getWorksheet('Portada')!.getCell('A1').value).toBe('BORRADOR · NO OFICIAL')
+    expect(wb.worksheets).toHaveLength(bloques.length + 1)
+    bloques.forEach((b, i) => {
+      const ws = wb.worksheets[i + 1]
+      const inicio = buscarFila(ws, 1, b.tabla.columnas[0].header) + 1
+      b.tabla.filas.forEach((f, j) => {
+        expect(valoresFila(ws, inicio + j)).toEqual(f.celdas.map((c) => (c === null ? 'Sin dato' : c)))
+      })
+      // los importes son números, no texto
+      const monedaCol = b.tabla.columnas.findIndex((c) => c.tipo === 'moneda') + 1
+      expect(typeof ws.getRow(inicio).getCell(monedaCol).value).toBe('number')
+    })
+  })
+
+  it('Formato 02: cada crédito y el consolidado coinciden con el modelo', async () => {
+    const f = generarFormato02Institucional(periodoTrimestre(2026, 2))!
+    const ws = (await releer(await construirLibroFormato02(META, f))).getWorksheet('Formato 02')!
+    for (const s of f.secciones)
+      for (const sub of s.subsecciones)
+        for (const fila of sub.filas) {
+          const n = buscarFila(ws, 3, fila.credito)
+          expect(n).toBeGreaterThan(0)
+          expect(valoresFila(ws, n)).toEqual(filaExcelF02(fila).map((c) => (c === null ? 'Sin dato' : c)))
+        }
+    const c = buscarFila(ws, 1, 'CONSOLIDADO')
+    expect(ws.getRow(c).getCell(11).value).toBe(f.consolidado.saldoAlCorte)
+    expect(ws.getRow(c).getCell(7).value).toBe(f.consolidado.desendeudamiento)
+    // sin columna de servicio de la deuda
+    let encabezados = ''
+    ws.eachRow((r) => (encabezados += JSON.stringify(r.values)))
+    expect(encabezados).not.toMatch(/[Ss]ervicio de la deuda"/)
+  })
+
+  it('Formato 01: totales iguales al modelo', async () => {
+    const f = generarFormato01Institucional(periodoMes('2026-08'))!
+    const ws = (await releer(await construirLibroFormato01(META, f))).getWorksheet('Formato 01')!
+    const n = buscarFila(ws, 1, 'Total')
+    expect(ws.getRow(n).getCell(5).value).toBe(f.saldoTotal)
+    expect(ws.getRow(n).getCell(6).value).toBe(f.capitalTotal)
+  })
+})
