@@ -3,8 +3,11 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { Select } from '@/components/ui/Select'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { EmptyState, LoadingState, SimulatedDataNotice } from '@/components/ui/States'
+import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { ResultBarChart } from '@/components/charts/ResultBarChart'
+import { useAppState } from '@/context/AppStateContext'
 import {
+  agrupacionesPermitidas,
   ejecutarConsulta,
   ESCENARIOS_RAPIDOS,
   type ConsultaParams,
@@ -15,14 +18,12 @@ import {
   type FilaResultado,
 } from '@/data'
 import { formatCurrency } from '@/utils/format'
-
-const ANIOS = [2024, 2025, 2026]
+import { monthLabel } from '@/utils/dates'
+import type { Periodo } from '@/utils/periodos'
 
 const DEFAULT_PARAMS: ConsultaParams = {
   tipo: 'Pagos',
   mostrar: 'Capital + intereses',
-  anioInicio: 2024,
-  anioFin: 2026,
   agruparPor: 'Banco',
 }
 
@@ -30,12 +31,13 @@ export default function ConsultaPersonalizada() {
   const [params, setParams] = useState<ConsultaParams>(DEFAULT_PARAMS)
   const [resultado, setResultado] = useState<ResultadoConsulta | null>(null)
   const [cargando, setCargando] = useState(false)
+  const { periodo, setPeriodo } = useAppState()
 
-  function correr(p: ConsultaParams) {
+  function correr(p: ConsultaParams, per: Periodo) {
     setCargando(true)
     setResultado(null)
     window.setTimeout(() => {
-      setResultado(ejecutarConsulta(p))
+      setResultado(ejecutarConsulta(p, per))
       setCargando(false)
     }, 300)
   }
@@ -55,11 +57,18 @@ export default function ConsultaPersonalizada() {
 
       <Card>
         <CardHeader title="Generador de consultas" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Select
             label="Quiero consultar"
             value={params.tipo}
-            onChange={(e) => setParams((p) => ({ ...p, tipo: e.target.value as TipoConsulta }))}
+            onChange={(e) => {
+              const tipo = e.target.value as TipoConsulta
+              setParams((p) => ({
+                ...p,
+                tipo,
+                agruparPor: agrupacionesPermitidas(tipo).includes(p.agruparPor) ? p.agruparPor : 'Banco',
+              }))
+            }}
           >
             {(['Pagos', 'Saldos', 'Intereses', 'Amortizaciones'] as TipoConsulta[]).map((t) => (
               <option key={t} value={t}>
@@ -74,61 +83,40 @@ export default function ConsultaPersonalizada() {
             disabled={mostrarDeshabilitado}
             onChange={(e) => setParams((p) => ({ ...p, mostrar: e.target.value as Mostrar }))}
           >
-            {(['Capital', 'Intereses', 'Capital + intereses', 'Saldo'] as Mostrar[]).map((m) => (
+            {(['Capital', 'Intereses', 'Capital + intereses'] as Mostrar[]).map((m) => (
               <option key={m} value={m}>
                 {m}
               </option>
             ))}
           </Select>
 
-          <div className="grid grid-cols-2 gap-2">
-            <Select
-              label="Periodo — de"
-              value={params.anioInicio}
-              onChange={(e) => setParams((p) => ({ ...p, anioInicio: Number(e.target.value) }))}
-            >
-              {ANIOS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label="a"
-              value={params.anioFin}
-              onChange={(e) => setParams((p) => ({ ...p, anioFin: Number(e.target.value) }))}
-            >
-              {ANIOS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </Select>
-          </div>
-
           <Select
             label="Agrupar por"
             value={params.agruparPor}
             onChange={(e) => setParams((p) => ({ ...p, agruparPor: e.target.value as AgruparPor }))}
           >
-            {(['Banco', 'Crédito', 'Tipo de deuda', 'Año', 'Mes'] as AgruparPor[])
-              .filter((o) => params.tipo !== 'Saldos' || (o !== 'Año' && o !== 'Mes'))
-              .map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
+            {agrupacionesPermitidas(params.tipo).map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
           </Select>
+        </div>
+
+        <div className="mt-4 border-t border-ink-100 pt-4">
+          <PeriodoSelector mostrarComparacion={false} />
         </div>
 
         <div className="mt-4 flex items-center justify-between">
           <button
-            onClick={() => correr(params)}
+            onClick={() => correr(params, periodo)}
             className="rounded-md bg-brand-800 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             Consultar
           </button>
-          <span className="text-xs text-ink-400">Datos {params.anioInicio}–{params.anioFin}</span>
+          <span className="text-xs text-ink-400">
+            {params.tipo === 'Saldos' ? 'Saldo al último cierre del periodo' : 'Suma de pagos del periodo'}
+          </span>
         </div>
       </Card>
 
@@ -140,7 +128,8 @@ export default function ConsultaPersonalizada() {
               key={esc.id}
               onClick={() => {
                 setParams(esc.params)
-                correr(esc.params)
+                setPeriodo(esc.periodo)
+                correr(esc.params, esc.periodo)
               }}
               className="rounded-md border border-ink-200 px-4 py-3 text-left text-sm transition-colors hover:border-brand-300 hover:bg-brand-50/60"
             >
@@ -155,7 +144,17 @@ export default function ConsultaPersonalizada() {
 
       {!cargando && resultado && (
         <Card>
-          <CardHeader title="Resultado" subtitle={`Agrupado por ${params.agruparPor.toLowerCase()}`} />
+          <CardHeader
+            title="Resultado"
+            subtitle={`${resultado.resuelto.etiqueta} · agrupado por ${params.agruparPor.toLowerCase()}${
+              resultado.resuelto.corteSaldo && params.tipo === 'Saldos'
+                ? ` · saldo al cierre de ${monthLabel(resultado.resuelto.corteSaldo).toLowerCase()}`
+                : ''
+            }`}
+          />
+          <div className="mb-4">
+            <PeriodoEstadoNotice resuelto={resultado.resuelto} />
+          </div>
           <div className="mb-5 rounded-md bg-brand-50 px-4 py-3">
             <div className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
               Total — {resultado.etiquetaValor}
