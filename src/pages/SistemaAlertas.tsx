@@ -24,6 +24,7 @@ import {
   type ReproduccionIndicador,
 } from '@/data/sda'
 import { formatCurrency, formatDateLong } from '@/utils/format'
+import { ComparativoEstatal } from '@/pages/alertas/ComparativoEstatal'
 import { periodoTrimestre, serializarPeriodo } from '@/utils/periodos'
 
 const pct = (v: number | null) => (v === null ? 'No disponible' : `${v.toFixed(1)} %`)
@@ -34,6 +35,7 @@ const periodoDeMedicion = (p: string) => periodoTrimestre(Number(p.slice(0, 4)),
 
 export default function SistemaAlertas() {
   const [medicion, setMedicion] = useState(PERIODOS_SDA[PERIODOS_SDA.length - 1])
+  const [vista, setVista] = useState<'campeche' | 'comparativo'>('campeche')
   const { alternarEnReporte, estaEnReporte } = useAppState()
   const publicado = estaPublicado(medicion)
   const pub = useMemo(() => medicionPublicada(ENTIDAD_PROPIA, medicion), [medicion])
@@ -74,11 +76,33 @@ export default function SistemaAlertas() {
         </div>
       </div>
 
+      <div role="tablist" aria-label="Vista" className="flex gap-4 border-b border-ink-200">
+        {(
+          [
+            ['campeche', ENTIDAD_PROPIA],
+            ['comparativo', 'Comparativo entre estados'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={vista === id}
+            onClick={() => setVista(id)}
+            className={`-mb-px border-b-2 px-1 pb-2 text-sm font-medium ${vista === id ? 'border-brand-800 text-brand-800' : 'border-transparent text-ink-500 hover:text-ink-700'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {!publicado || !pub || !fuente ? (
         <EmptyState
           title={`${etiquetaPeriodoSda(medicion)} aún no está publicado por SHCP`}
           description="No se muestra ninguna estimación ni semáforo para un periodo sin publicación oficial."
         />
+      ) : vista === 'comparativo' ? (
+        <ComparativoEstatal medicion={medicion} />
       ) : (
         <>
           <InlineNotice tone="info">
