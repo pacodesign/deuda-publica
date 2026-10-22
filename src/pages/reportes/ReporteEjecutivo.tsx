@@ -55,6 +55,9 @@ export default function ReporteEjecutivo() {
       ...(bloques.some((b) => b.id.startsWith('sda-'))
         ? ['El bloque del Sistema de Alertas usa datos oficiales publicados por SHCP; el resto son cifras de demostración, no oficiales.']
         : ['Cifras de demostración, no oficiales.']),
+      ...(bloques.some((b) => b.id.startsWith('proyeccion'))
+        ? ['Incluye una SIMULACIÓN de pagos futuros: escenario hipotético con supuestos declarados, no una obligación contractual.']
+        : []),
       ...(unicos(elementos.map((x) => x.e.periodo)).length > 1 ? ['El reporte combina elementos de periodos distintos; revisa el periodo de cada uno.'] : []),
       ...(elementos.some((x) => x.parcial) ? ['Incluye periodos parciales: el saldo corresponde al último cierre disponible.'] : []),
       ...(elementos.some((x) => !x.bloque) ? ['Algún elemento no tiene datos para su periodo y se omite.'] : []),
@@ -159,13 +162,13 @@ export default function ReporteEjecutivo() {
         <DocumentoImprimible meta={meta}>
           {elementos.map(({ e, bloque, tieneGrafica }) =>
             bloque ? (
-              <section key={e.id} className={bloque.tabla.filas.length <= 12 ? 'no-cortar' : ''}>
+              <section key={e.id} className={bloque.tabla.filas.length <= 12 && (!tieneGrafica || e.vista === 'tabla') ? 'no-cortar' : ''}>
                 <h2 className="text-sm font-semibold text-ink-900">{bloque.titulo}</h2>
                 <p className="mb-3 text-xs text-ink-500">
                   {bloque.subtitulo} · {bloque.etiquetaPeriodo}
                 </p>
                 {tieneGrafica && e.vista !== 'tabla' && (
-                  <div className="mb-4">
+                  <div className="no-cortar mb-4">
                     {leyendaDeBloque(bloque.id, bloque.corte) && (
                       <div className="mb-3">
                         <Leyenda items={leyendaDeBloque(bloque.id, bloque.corte)!} />

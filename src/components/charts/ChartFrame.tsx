@@ -122,7 +122,7 @@ export function ChartFrame({
   /** Nota que sí sale en la imagen exportada (pie de gráfica). */
   nota?: string
   /** Origen de los datos: de demostración (por defecto) u oficial con su fuente. */
-  origen?: { tipo: 'demo' } | { tipo: 'oficial'; fuente: string }
+  origen?: { tipo: 'demo' } | { tipo: 'oficial'; fuente: string } | { tipo: 'simulacion' }
   /** Indicación de uso en pantalla; no se exporta. */
   ayuda?: string
   /** Ficha técnica del indicador que muestra la gráfica (botón ⓘ, no se exporta). */
@@ -217,7 +217,12 @@ export function ChartFrame({
 
         <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-ink-100 pt-2 text-[10.5px] text-ink-500">
           <span>
-            {origen.tipo === 'oficial' ? (
+            {origen.tipo === 'simulacion' ? (
+              <>
+                <span className="font-semibold uppercase tracking-wide">Simulación · escenario hipotético</span> · Con datos de
+                demostración; no es una obligación contractual
+              </>
+            ) : origen.tipo === 'oficial' ? (
               <>
                 <span className="font-semibold uppercase tracking-wide">Dato oficial publicado</span> · Fuente: {origen.fuente}
               </>

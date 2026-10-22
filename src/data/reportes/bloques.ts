@@ -17,6 +17,14 @@ import {
 import { monthLabel } from '@/utils/dates'
 import { costoPorCredito, serieCosto, type Granularidad } from '../costo'
 import {
+  SUPUESTOS_FIJOS,
+  SUPUESTOS_INICIALES,
+  idBloqueProyeccion,
+  leerIdBloqueProyeccion,
+  proyectar,
+  type SupuestosProyeccion,
+} from '../proyeccion'
+import {
   ENTIDAD_PROPIA,
   ETIQUETA_RANGO,
   ETIQUETA_RESULTADO,
@@ -85,6 +93,7 @@ export const BLOQUES_DISPONIBLES: DefinicionBloque[] = [
   { id: 'costo-cartera-trimestre', titulo: 'Costo financiero de la cartera · trimestral', tieneGrafica: true },
   { id: 'costo-cartera-anio', titulo: 'Costo financiero de la cartera · anual', tieneGrafica: true },
   { id: 'costo-creditos', titulo: 'Costo financiero por crédito', tieneGrafica: true },
+  { id: idBloqueProyeccion(SUPUESTOS_INICIALES), titulo: 'Proyección de pagos · SIMULACIÓN (supuestos iniciales)', tieneGrafica: true },
   ...([1, 2, 3] as NumeroIndicador[]).map((n) => ({
     id: idBloqueComparativo(n, ENTIDADES_INICIALES),
     titulo: `Comparativo estatal · Indicador ${n}`,
@@ -223,9 +232,68 @@ function bloqueCostoCreditos(periodo: Periodo): BloqueReporte | null {
   }
 }
 
+export function describirSupuestos(s: SupuestosProyeccion, tiieBase: number): string {
+  const choque = s.choquePb === 0 ? 'sin choque' : `${s.choquePb > 0 ? '+' : ''}${s.choquePb} pb`
+  const horizonte = s.horizonte === 'vencimiento' ? 'hasta el vencimiento de cada crédito' : `${s.horizonte} meses`
+  return `TIIE ${tiieBase.toFixed(2)} % constante, ${choque}; horizonte ${horizonte}`
+}
+
+/** Proyección de pagos con los supuestos codificados en el id. Base: último corte (no depende del periodo). */
+function bloqueProyeccion(s: SupuestosProyeccion): BloqueReporte {
+  const r = proyectar(s)
+  const mesMinP = (mk: string) => monthLabel(mk).toLowerCase()
+  return {
+    id: idBloqueProyeccion(s),
+    titulo: 'Proyección de pagos · SIMULACIÓN',
+    subtitulo: `Escenario hipotético, no obligación contractual · ${describirSupuestos(s, r.tiieBase)}`,
+    etiquetaPeriodo: `${mesMinP(r.mesInicio)} a ${mesMinP(r.mesFin)}`,
+    corte: r.corteBase,
+    tabla: {
+      columnas: [
+        { header: 'Crédito', tipo: 'texto' },
+        { header: 'Saldo al corte base (MXN)', tipo: 'moneda' },
+        { header: 'Capital proyectado (MXN)', tipo: 'moneda' },
+        { header: 'Intereses proyectados (MXN)', tipo: 'moneda' },
+        { header: 'Saldo al final del horizonte (MXN)', tipo: 'moneda' },
+        { header: 'Tasa supuesta (%)', tipo: 'tasa' },
+        { header: 'Sobretasa vigente (pp)', tipo: 'decimal' },
+        { header: 'Último mes proyectado', tipo: 'texto' },
+      ],
+      filas: r.porCredito.map((c) => ({
+        celdas: [
+          c.nombre,
+          c.saldoInicial,
+          c.capital,
+          c.intereses,
+          c.saldoFinal,
+          c.tasaSupuesta,
+          c.sobretasa,
+          c.ultimoMesProyectado ? `${monthLabel(c.ultimoMesProyectado)}${c.liquidaEnHorizonte ? ' (liquida)' : ''}` : '—',
+        ] as Celda[],
+      })),
+      total: [
+        'Total',
+        r.porCredito.reduce((t, c) => t + c.saldoInicial, 0),
+        r.totales.capital,
+        r.totales.intereses,
+        r.porCredito.reduce((t, c) => t + c.saldoFinal, 0),
+        '',
+        '',
+        '',
+      ],
+    },
+    notas: [
+      `SIMULACIÓN: escenario hipotético con datos de demostración. Base: saldos al corte de ${mesMinP(r.corteBase)}. No es una obligación contractual confirmada.`,
+      `Supuestos elegidos: ${describirSupuestos(s, r.tiieBase)}.`,
+      ...SUPUESTOS_FIJOS.map((t) => `Supuesto fijo: ${t}`),
+      ...r.exclusiones.map((e) => `Exclusión o faltante · ${e.credito}: ${e.motivo}`),
+    ],
+  }
+}
+
 /** Si el bloque tiene gráfica (incluye los comparativos con cualquier selección de entidades). */
 export function tieneGraficaBloque(id: string): boolean {
-  return leerIdBloqueComparativo(id) !== null || (BLOQUES_DISPONIBLES.find((b) => b.id === id)?.tieneGrafica ?? false)
+  return leerIdBloqueComparativo(id) !== null || leerIdBloqueProyeccion(id) !== null || (BLOQUES_DISPONIBLES.find((b) => b.id === id)?.tieneGrafica ?? false)
 }
 
 /** Comparativo de un indicador entre las 31 entidades medidas, con la selección destacada. */
@@ -358,6 +426,8 @@ export function construirBloque(id: string, periodo: Periodo): BloqueReporte | n
   if (id === 'costo-cartera-trimestre') return bloqueCostoCartera('trimestre', periodo)
   if (id === 'costo-cartera-anio') return bloqueCostoCartera('anio', periodo)
   if (id === 'costo-creditos') return bloqueCostoCreditos(periodo)
+  const supuestos = leerIdBloqueProyeccion(id)
+  if (supuestos) return bloqueProyeccion(supuestos)
   const comparativo = leerIdBloqueComparativo(id)
   if (comparativo) return bloqueComparativo(comparativo.numero, comparativo.entidades, periodo)
   const resuelto = resolverPeriodo(periodo, DISPONIBILIDAD)

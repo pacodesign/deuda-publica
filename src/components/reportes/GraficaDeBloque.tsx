@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { HBarChart, type FilaBarra } from '@/components/charts/HBarChart'
 import { DotStripChart } from '@/components/charts/DotStripChart'
 import { CostoFlujosChart, TasasCarteraChart } from '@/components/charts/CostoCharts'
+import { ProyeccionChart } from '@/components/charts/ProyeccionChart'
 import { COLOR_CATEGORIA, SERIE_1, SERIE_2 } from '@/components/charts/paleta'
 import type { ElementoLeyenda } from '@/components/charts/ChartFrame'
 import {
@@ -18,6 +19,9 @@ import {
   type FilaComparativo,
   serieCosto,
   type FilaCostoPeriodo,
+  leerIdBloqueProyeccion,
+  observadoUltimosMeses,
+  proyectar,
 } from '@/data'
 import { ENTIDAD_PROPIA, periodoSdaParaCorte } from '@/data/sda'
 import { comparativoIndicador, leerIdBloqueComparativo } from '@/data/sda/comparativo'
@@ -114,6 +118,8 @@ export function GraficaDeBloque({ id, corte }: { id: string; corte: string }): R
     return <GraficaCostoCartera filas={filas} />
   }
   if (id === 'costo-creditos') return null
+  const supuestos = leerIdBloqueProyeccion(id)
+  if (supuestos) return <ProyeccionChart observado={observadoUltimosMeses(12)} proyectado={proyectar(supuestos).porMes} />
   if (leerIdBloqueComparativo(id)) {
     const medicion = periodoSdaParaCorte(corte)
     return medicion ? <GraficaComparativo id={id} medicion={medicion} /> : null
