@@ -9,6 +9,7 @@ const ROUTE_TITLES: Array<{ test: RegExp; title: string }> = [
   { test: /^\/reportes\/[^/]+/, title: 'Detalle de reporte' },
   { test: /^\/reportes/, title: 'Reportes' },
   { test: /^\/cargas/, title: 'Cargas' },
+  { test: /^\/fichas/, title: 'Fichas técnicas' },
 ]
 
 export function getModuleTitle(pathname: string): string {

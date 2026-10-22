@@ -6,6 +6,7 @@ import { RankedBarList } from '@/components/ui/RankedBarList'
 import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
+import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { IconLayers, IconCoins, IconFileText } from '@/components/icons'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, resumenPeriodo, composicionPorCategoria, composicionPorAcreedor, evolucionSaldoTotal } from '@/data'
@@ -85,6 +86,7 @@ export default function Inicio() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <StatCard
                   label="Saldo insoluto al cierre"
+                icon={<FichaBoton fichaId="saldo-insoluto" />}
                   value={formatCurrency(resumen.saldoAlCierre)}
                   hint={`${resuelto.saldoEsCierreDelPeriodo ? 'Cierre' : 'Último cierre disponible'}: ${mesMin(corteSaldo)}`}
                   detail={
@@ -93,7 +95,7 @@ export default function Inicio() {
                     ) : undefined
                   }
                 />
-                <StatCard label="Créditos activos" value={String(resumen.creditosActivos ?? 0)} hint={`Vigentes o próximos a vencer · ${mesMin(corteSaldo)}`} />
+                <StatCard label="Créditos activos" icon={<FichaBoton fichaId="creditos-activos" />} value={String(resumen.creditosActivos ?? 0)} hint={`Vigentes o próximos a vencer · ${mesMin(corteSaldo)}`} />
               </div>
             </section>
 
@@ -104,6 +106,7 @@ export default function Inicio() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <StatCard
                   label="Amortizaciones de capital"
+                icon={<FichaBoton fichaId="amortizaciones-periodo" />}
                   value={formatCurrency(resumen.flujos.capital)}
                   hint={`Pagado de ${etiquetaFlujos}`}
                   detail={
@@ -114,6 +117,7 @@ export default function Inicio() {
                 />
                 <StatCard
                   label="Intereses pagados"
+                icon={<FichaBoton fichaId="intereses-periodo" />}
                   value={formatCurrency(resumen.flujos.intereses)}
                   hint={`Pagado de ${etiquetaFlujos}`}
                   detail={

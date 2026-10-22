@@ -135,6 +135,7 @@ export default function Composicion() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <ChartFrame
           graficaId="composicion-banca"
+          fichaId="participacion"
           titulo="Participación por tipo de banca"
           subtitulo={subtituloSaldo}
           {...comunes}
@@ -145,6 +146,7 @@ export default function Composicion() {
 
         <ChartFrame
           graficaId="composicion-financiamiento"
+          fichaId="participacion"
           titulo="Participación por tipo de financiamiento"
           subtitulo={subtituloSaldo}
           {...comunes}
@@ -156,6 +158,7 @@ export default function Composicion() {
 
       <ChartFrame
         graficaId="composicion-acreedor"
+        fichaId="participacion"
         titulo="Participación por acreedor y crédito"
         subtitulo={`${subtituloSaldo} · cada segmento es un crédito`}
         {...comunes}
@@ -185,6 +188,7 @@ export default function Composicion() {
       {comp ? (
         <ChartFrame
           graficaId="comparativo-saldo-anio-anterior"
+          fichaId="variacion-saldo-dic"
           titulo={`Saldo a ${mesMin(comp.corteAnterior)} vs ${mesMin(comp.corteActual)}`}
           subtitulo="Saldo insoluto en pesos (MXN) · reducción absoluta y porcentual por acreedor"
           {...comunes}

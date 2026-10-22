@@ -3,6 +3,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { AppStateProvider } from '@/context/AppStateContext'
 import Inicio from '@/pages/Inicio'
 import Composicion from '@/pages/Composicion'
+import FichasTecnicas from '@/pages/FichasTecnicas'
 import ExploradorDeuda from '@/pages/deuda/ExploradorDeuda'
 import DetalleCredito from '@/pages/deuda/DetalleCredito'
 import DetalleDisposicion from '@/pages/deuda/DetalleDisposicion'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/reportes" element={<CatalogoReportes />} />
           <Route path="/reportes/:reporteId" element={<DetalleReporte />} />
           <Route path="/cargas" element={<Cargas />} />
+          <Route path="/fichas" element={<FichasTecnicas />} />
         </Route>
       </Routes>
     </AppStateProvider>
