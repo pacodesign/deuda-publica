@@ -158,3 +158,14 @@ export function IconFolder(props: IconProps) {
     </svg>
   )
 }
+
+export function IconChart(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 20h16" />
+      <path d="M4 15h7" />
+      <path d="M4 10h12" />
+      <path d="M4 5h9" />
+    </svg>
+  )
+}
