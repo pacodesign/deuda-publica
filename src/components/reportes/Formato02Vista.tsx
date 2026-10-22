@@ -94,6 +94,23 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
                 </td>
               </tr>
             ))}
+            {f.municipal.consolidado?.filas.map((mun) => (
+              <tr key={mun.municipio} className="border-b border-ink-100 bg-amber-50/40">
+                <td className="px-1.5 py-1 pl-4">{mun.municipio}</td>
+                <td className="px-1.5 py-1 text-ink-500" colSpan={2}>
+                  Captura simulada · {mun.mesesIncluidos.length} de 3 meses{mun.completo ? '' : ' (incompleto)'}
+                </td>
+                <td className="px-1.5 py-1 text-right text-ink-400">Sin dato</td>
+                <td className="px-1.5 py-1 text-right">{m(mun.disposiciones)}</td>
+                <td className="px-1.5 py-1 text-right">{m(mun.amortizaciones)}</td>
+                <td className="px-1.5 py-1 text-right text-ink-400">—</td>
+                <td className="px-1.5 py-1 text-right text-ink-400">—</td>
+                <td className="px-1.5 py-1 text-right">{m(mun.intereses)}</td>
+                <td className="px-1.5 py-1 text-right font-medium">{mun.saldoFinal === null ? 'Sin dato' : m(mun.saldoFinal)}</td>
+                <td />
+                <td />
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

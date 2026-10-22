@@ -10,6 +10,7 @@ import type { Credito } from '@/types'
 import { CREDITOS, PAGOS_FLAT, saldoCreditoEnCorte } from '../generate'
 import { DISPONIBILIDAD, totalSaldoEnCorte } from '../queries'
 import { monthKey } from '@/utils/dates'
+import type { ConsolidadoTrimestral } from '../municipal/consolidado'
 import {
   cierreAnioAnterior,
   convertirPeriodo,
@@ -83,7 +84,8 @@ export interface Formato02 {
   consolidado: TotalesF02
   secciones: SeccionF02[]
   sinInformacion: SeccionSinDatos[]
-  municipal: SeccionSinDatos
+  /** Apartado municipal: pendiente, o el consolidado trimestral VALIDADO de la captura municipal simulada (C02). */
+  municipal: SeccionSinDatos & { consolidado: ConsolidadoTrimestral | null }
   conciliacion: { saldoPlataforma: number; saldoFormato: number; diferencia: number; explicacion: string }
   notas: string[]
 }
@@ -146,8 +148,14 @@ function sumarTotales(ts: TotalesF02[]): TotalesF02 {
 const SIN_CORTO_PLAZO = 'Sin créditos de corto plazo en el prototipo'
 
 /** Genera el Formato 02 para el trimestre del periodo; null si no hay cortes. */
-export function generarFormato02Institucional(periodo: Periodo): Formato02 | null {
+export function generarFormato02Institucional(
+  periodo: Periodo,
+  /** Proveedor del consolidado municipal del trimestre (lo lee la pantalla del navegador); opcional. */
+  municipalDelTrimestre?: (anio: number, trimestre: number) => ConsolidadoTrimestral | null,
+): Formato02 | null {
   const trimestral = periodo.tipo === 'trimestre' ? periodo : convertirPeriodo(periodo, 'trimestre', DISPONIBILIDAD)
+  const municipal = municipalDelTrimestre?.(Number(trimestral.inicio.slice(0, 4)), Math.ceil(Number(trimestral.fin.slice(5)) / 3)) ?? null
+  const conMunicipal = municipal !== null && municipal.filas.length > 0
   const resuelto = resolverPeriodo(trimestral, DISPONIBILIDAD)
   const corte = resuelto.corteSaldo
   if (!corte) return null
@@ -204,7 +212,10 @@ export function generarFormato02Institucional(periodo: Periodo): Formato02 | nul
     ],
     municipal: {
       titulo: 'Deuda de los ayuntamientos sin aval del Poder Ejecutivo del Estado',
-      nota: 'Pendiente de carga. Se alimentará con el flujo de captura municipal (iteración C).',
+      nota: conMunicipal
+        ? `Captura municipal SIMULADA (navegador) · solo validadas o congeladas · ${municipal!.filas.length} municipio(s), ${municipal!.completos} con el trimestre completo. Flujos del trimestre (no acumulados al año); no se suma al consolidado.`
+        : 'Pendiente de carga. Se alimentará con el flujo de captura municipal (iteración C).',
+      consolidado: conMunicipal ? municipal : null,
     },
     conciliacion: {
       saldoPlataforma,

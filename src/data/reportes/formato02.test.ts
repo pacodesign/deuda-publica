@@ -69,3 +69,22 @@ describe('Formato 02', () => {
     expect(f.municipal.nota).toMatch(/Pendiente de carga/)
   })
 })
+
+describe('Formato 02 · apartado municipal (C02)', () => {
+  it('sin capturas validadas sigue "pendiente de carga"', () => {
+    const f = generarFormato02Institucional(periodoTrimestre(2026, 3), () => null)!
+    expect(f.municipal.consolidado).toBeNull()
+    expect(f.municipal.nota).toMatch(/Pendiente de carga/)
+  })
+
+  it('con el escenario validado muestra el consolidado trimestral sin sumarlo al consolidado del Estado', async () => {
+    const { escenarioDemostracion } = await import('../municipal/escenario')
+    const { consolidadoTrimestral } = await import('../municipal/consolidado')
+    const e = escenarioDemostracion()
+    const sin = generarFormato02Institucional(periodoTrimestre(2026, 3))!
+    const con = generarFormato02Institucional(periodoTrimestre(2026, 3), (a, q) => consolidadoTrimestral(e, a, q))!
+    expect(con.municipal.consolidado!.filas.map((f) => f.municipio)).toContain('Campeche')
+    expect(con.municipal.nota).toMatch(/SIMULADA/)
+    expect(con.consolidado).toEqual(sin.consolidado)
+  })
+})

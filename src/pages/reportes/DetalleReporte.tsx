@@ -11,6 +11,8 @@ import { formatearCelda } from '@/components/reportes/TablaBloqueVista'
 import { useAppState } from '@/context/AppStateContext'
 import { REPORTES, FIRMANTES_PREDETERMINADOS, DISPONIBILIDAD } from '@/data'
 import { generarFormato02Institucional } from '@/data/reportes/formato02'
+import { crearAlmacen } from '@/data/municipal'
+import { consolidadoTrimestral } from '@/data/municipal/consolidado'
 import { generarFormato01Institucional } from '@/data/reportes/formato01'
 import { construirLibroFormato01, construirLibroFormato02, type MetadatosReporte } from '@/utils/excel'
 import { nombreArchivo } from '@/utils/exportarGrafica'
@@ -36,7 +38,11 @@ export default function DetalleReporte() {
   const reporte = REPORTES.find((r) => r.id === reporteId)
   const [firmantes, setFirmantes] = useState<Set<string>>(new Set(FIRMANTES_PREDETERMINADOS))
 
-  const f02 = useMemo(() => (reporteId === 'formato-02' ? generarFormato02Institucional(periodo) : null), [reporteId, periodo])
+  const f02 = useMemo(() => {
+    if (reporteId !== 'formato-02') return null
+    const municipal = crearAlmacen().cargar()
+    return generarFormato02Institucional(periodo, (anio, q) => consolidadoTrimestral(municipal, anio, q))
+  }, [reporteId, periodo])
   const f01 = useMemo(() => (reporteId === 'formato-01' ? generarFormato01Institucional(periodo) : null), [reporteId, periodo])
 
   if (!reporte) {

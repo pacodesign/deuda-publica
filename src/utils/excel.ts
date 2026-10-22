@@ -179,6 +179,16 @@ export async function construirLibroFormato02(meta: MetadatosReporte, f: Formato
     ws.addRow([s.titulo.toUpperCase()]).font = { bold: true }
     ws.addRow(['', s.nota])
   }
+  if (f.municipal.consolidado) {
+    // Columnas del formato: desendeudamiento = amortizaciones del trimestre; saldo al corte = cierre del trimestre.
+    for (const m of f.municipal.consolidado.filas) {
+      escribirFila(
+        ws,
+        ['Municipio (captura simulada)', '', m.municipio, '', null, m.disposiciones, m.amortizaciones, null, null, m.intereses, m.saldoFinal, '', ''],
+        TIPOS_F02,
+      )
+    }
+  }
   ws.addRow([])
   ws.addRow(['CONCILIACIÓN']).font = { bold: true }
   escribirFila(ws, ['Saldo total en la plataforma', f.conciliacion.saldoPlataforma], ['texto', 'moneda'])
