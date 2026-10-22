@@ -1,0 +1,2641 @@
+{
+  "fuente": "SHCP · Disciplina Financiera · Sistema de Alertas, Entidades Federativas 2026",
+  "paginaFuente": "https://www.disciplinafinanciera.hacienda.gob.mx/es/DISCIPLINA_FINANCIERA/Entidades_Federativas_2026",
+  "fechaDescarga": "2026-10-21",
+  "resultados": [
+    {
+      "periodo": "2026-1T",
+      "titulo": "Evaluación del nivel de endeudamiento de las Entidades Federativas, 1T-2026",
+      "archivo": "SdA_2026_1T_resultado_entidades.xlsx",
+      "url": "https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/1T/Resultado%20SdA%20Entidades%20Federativas.xlsx",
+      "sha256": "6c2f71000f5a87e280938bfd2ae44a013b0e7568b4a9a60d3be04a66dcb11f40",
+      "entidades": [
+        {
+          "entidad": "Aguascalientes",
+          "resultadoCodigo": 1,
+          "ind1": 26.1,
+          "rango1": 1,
+          "ind2": 3.1,
+          "rango2": 1,
+          "ind3": -2,
+          "rango3": 1
+        },
+        {
+          "entidad": "Baja California",
+          "resultadoCodigo": 1,
+          "ind1": 44.1,
+          "rango1": 1,
+          "ind2": 4.6,
+          "rango2": 1,
+          "ind3": 5.2,
+          "rango3": 1
+        },
+        {
+          "entidad": "Baja California Sur",
+          "resultadoCodigo": 1,
+          "ind1": 15.6,
+          "rango1": 1,
+          "ind2": 2.7,
+          "rango2": 1,
+          "ind3": -9.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Campeche",
+          "resultadoCodigo": 1,
+          "ind1": 18.8,
+          "rango1": 1,
+          "ind2": 2.5,
+          "rango2": 1,
+          "ind3": -26.9,
+          "rango3": 1
+        },
+        {
+          "entidad": "Coahuila",
+          "resultadoCodigo": 1,
+          "ind1": 89.8,
+          "rango1": 1,
+          "ind2": 8.4,
+          "rango2": 2,
+          "ind3": -11.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Colima",
+          "resultadoCodigo": 1,
+          "ind1": 44.5,
+          "rango1": 1,
+          "ind2": 4.9,
+          "rango2": 1,
+          "ind3": -3.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Chiapas",
+          "resultadoCodigo": 1,
+          "ind1": 35.5,
+          "rango1": 1,
+          "ind2": 5.6,
+          "rango2": 1,
+          "ind3": -8.7,
+          "rango3": 1
+        },
+        {
+          "entidad": "Chihuahua",
+          "resultadoCodigo": 1,
+          "ind1": 90.3,
+          "rango1": 1,
+          "ind2": 8.8,
+          "rango2": 2,
+          "ind3": 0.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Ciudad de México",
+          "resultadoCodigo": 1,
+          "ind1": 38.4,
+          "rango1": 1,
+          "ind2": 5,
+          "rango2": 1,
+          "ind3": -17.7,
+          "rango3": 1
+        },
+        {
+          "entidad": "Durango",
+          "resultadoCodigo": 1,
+          "ind1": 51,
+          "rango1": 1,
+          "ind2": 6.8,
+          "rango2": 1,
+          "ind3": -1.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Guanajuato",
+          "resultadoCodigo": 1,
+          "ind1": 18.7,
+          "rango1": 1,
+          "ind2": 4,
+          "rango2": 1,
+          "ind3": -14.2,
+          "rango3": 1
+        },
+        {
+          "entidad": "Guerrero",
+          "resultadoCodigo": 1,
+          "ind1": 13,
+          "rango1": 1,
+          "ind2": 1.5,
+          "rango2": 1,
+          "ind3": 7.7,
+          "rango3": 2
+        },
+        {
+          "entidad": "Hidalgo",
+          "resultadoCodigo": 1,
+          "ind1": 8.8,
+          "rango1": 1,
+          "ind2": 1.9,
+          "rango2": 1,
+          "ind3": -13.6,
+          "rango3": 1
+        },
+        {
+          "entidad": "Jalisco",
+          "resultadoCodigo": 1,
+          "ind1": 27,
+          "rango1": 1,
+          "ind2": 3.4,
+          "rango2": 1,
+          "ind3": -2.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "México",
+          "resultadoCodigo": 1,
+          "ind1": 27.5,
+          "rango1": 1,
+          "ind2": 3,
+          "rango2": 1,
+          "ind3": -4.8,
+          "rango3": 1
+        },
+        {
+          "entidad": "Michoacán",
+          "resultadoCodigo": 1,
+          "ind1": 50,
+          "rango1": 1,
+          "ind2": 4.5,
+          "rango2": 1,
+          "ind3": 1.6,
+          "rango3": 1
+        },
+        {
+          "entidad": "Morelos",
+          "resultadoCodigo": 1,
+          "ind1": 34.5,
+          "rango1": 1,
+          "ind2": 3.6,
+          "rango2": 1,
+          "ind3": -3.4,
+          "rango3": 1
+        },
+        {
+          "entidad": "Nayarit",
+          "resultadoCodigo": 1,
+          "ind1": 46.6,
+          "rango1": 1,
+          "ind2": 5.8,
+          "rango2": 1,
+          "ind3": 4.9,
+          "rango3": 1
+        },
+        {
+          "entidad": "Nuevo León",
+          "resultadoCodigo": 1,
+          "ind1": 93.8,
+          "rango1": 1,
+          "ind2": 8.7,
+          "rango2": 2,
+          "ind3": 2.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Oaxaca",
+          "resultadoCodigo": 1,
+          "ind1": 36.2,
+          "rango1": 1,
+          "ind2": 3.7,
+          "rango2": 1,
+          "ind3": -3.7,
+          "rango3": 1
+        },
+        {
+          "entidad": "Puebla",
+          "resultadoCodigo": 1,
+          "ind1": 11.7,
+          "rango1": 1,
+          "ind2": 2.7,
+          "rango2": 1,
+          "ind3": -7.6,
+          "rango3": 1
+        },
+        {
+          "entidad": "Querétaro",
+          "resultadoCodigo": 1,
+          "ind1": 4.1,
+          "rango1": 1,
+          "ind2": 3.4,
+          "rango2": 1,
+          "ind3": -12.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Quintana Roo",
+          "resultadoCodigo": 1,
+          "ind1": 61.5,
+          "rango1": 1,
+          "ind2": 6.4,
+          "rango2": 1,
+          "ind3": -11.8,
+          "rango3": 1
+        },
+        {
+          "entidad": "San Luis Potosí",
+          "resultadoCodigo": 1,
+          "ind1": 25,
+          "rango1": 1,
+          "ind2": 2.4,
+          "rango2": 1,
+          "ind3": 3.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Sinaloa",
+          "resultadoCodigo": 1,
+          "ind1": 21.9,
+          "rango1": 1,
+          "ind2": 3.3,
+          "rango2": 1,
+          "ind3": -0.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Sonora",
+          "resultadoCodigo": 1,
+          "ind1": 69.5,
+          "rango1": 1,
+          "ind2": 7.4,
+          "rango2": 1,
+          "ind3": 2.9,
+          "rango3": 1
+        },
+        {
+          "entidad": "Tabasco",
+          "resultadoCodigo": 1,
+          "ind1": 16.3,
+          "rango1": 1,
+          "ind2": 2.7,
+          "rango2": 1,
+          "ind3": -0.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Tamaulipas",
+          "resultadoCodigo": 1,
+          "ind1": 37.7,
+          "rango1": 1,
+          "ind2": 4.1,
+          "rango2": 1,
+          "ind3": -11.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Veracruz",
+          "resultadoCodigo": 1,
+          "ind1": 44.7,
+          "rango1": 1,
+          "ind2": 4.8,
+          "rango2": 1,
+          "ind3": -3.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Yucatán",
+          "resultadoCodigo": 1,
+          "ind1": 37.3,
+          "rango1": 1,
+          "ind2": 4.7,
+          "rango2": 1,
+          "ind3": -5.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Zacatecas",
+          "resultadoCodigo": 1,
+          "ind1": 39,
+          "rango1": 1,
+          "ind2": 4.8,
+          "rango2": 1,
+          "ind3": -6.1,
+          "rango3": 1
+        }
+      ],
+      "notas": "1. Tlaxcala no es objeto de la medición del Sistema de Alertas, toda vez que no cuenta con Financiamientos y Obligaciones inscritos en el Registro Público Único. 2. Las cifras utilizadas para el cálculo tomaron en consideración la información y documentación proporcionada por las Entidades Federativas, la información contable publicada por las propias Entidades Federativas conforme a los formatos a que hace referencia la Ley; así como, la información disponible en el Registro Público Único a cargo de la Secretaría. La validez, veracidad y exactitud de la misma, es responsabilidad de cada una de las Entidades Federativas."
+    },
+    {
+      "periodo": "2026-2T",
+      "titulo": "Evaluación del nivel de endeudamiento de las Entidades Federativas, 2T-2026",
+      "archivo": "SdA_2026_2T_resultado_entidades.xlsx",
+      "url": "https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/2T/Resultado%20SdA%20Entidades%20Federativas.xlsx",
+      "sha256": "ada72d2140d38ef5b50e984c1e7bc40ba003fd0da3d9ad6bd0483b66b8c0d81f",
+      "entidades": [
+        {
+          "entidad": "Aguascalientes",
+          "resultadoCodigo": 1,
+          "ind1": 40.8,
+          "rango1": 1,
+          "ind2": 3.1,
+          "rango2": 1,
+          "ind3": -8.9,
+          "rango3": 1
+        },
+        {
+          "entidad": "Baja California",
+          "resultadoCodigo": 1,
+          "ind1": 40.6,
+          "rango1": 1,
+          "ind2": 4.5,
+          "rango2": 1,
+          "ind3": 1.7,
+          "rango3": 1
+        },
+        {
+          "entidad": "Baja California Sur",
+          "resultadoCodigo": 1,
+          "ind1": 13.7,
+          "rango1": 1,
+          "ind2": 2.6,
+          "rango2": 1,
+          "ind3": -9.9,
+          "rango3": 1
+        },
+        {
+          "entidad": "Campeche",
+          "resultadoCodigo": 1,
+          "ind1": 20,
+          "rango1": 1,
+          "ind2": 2.7,
+          "rango2": 1,
+          "ind3": -29.6,
+          "rango3": 1
+        },
+        {
+          "entidad": "Coahuila",
+          "resultadoCodigo": 1,
+          "ind1": 89,
+          "rango1": 1,
+          "ind2": 7.7,
+          "rango2": 2,
+          "ind3": -14.8,
+          "rango3": 1
+        },
+        {
+          "entidad": "Colima",
+          "resultadoCodigo": 1,
+          "ind1": 42.4,
+          "rango1": 1,
+          "ind2": 4.5,
+          "rango2": 1,
+          "ind3": -5.8,
+          "rango3": 1
+        },
+        {
+          "entidad": "Chiapas",
+          "resultadoCodigo": 1,
+          "ind1": 34.9,
+          "rango1": 1,
+          "ind2": 6.9,
+          "rango2": 1,
+          "ind3": -9,
+          "rango3": 1
+        },
+        {
+          "entidad": "Chihuahua",
+          "resultadoCodigo": 1,
+          "ind1": 87.9,
+          "rango1": 1,
+          "ind2": 8.5,
+          "rango2": 2,
+          "ind3": -0.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Ciudad de México",
+          "resultadoCodigo": 1,
+          "ind1": 38.5,
+          "rango1": 1,
+          "ind2": 5,
+          "rango2": 1,
+          "ind3": -21.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Durango",
+          "resultadoCodigo": 1,
+          "ind1": 54.2,
+          "rango1": 1,
+          "ind2": 6.5,
+          "rango2": 1,
+          "ind3": 3.6,
+          "rango3": 1
+        },
+        {
+          "entidad": "Guanajuato",
+          "resultadoCodigo": 1,
+          "ind1": 18.1,
+          "rango1": 1,
+          "ind2": 3.7,
+          "rango2": 1,
+          "ind3": -16.7,
+          "rango3": 1
+        },
+        {
+          "entidad": "Guerrero",
+          "resultadoCodigo": 1,
+          "ind1": 8.3,
+          "rango1": 1,
+          "ind2": 1.3,
+          "rango2": 1,
+          "ind3": 4.6,
+          "rango3": 1
+        },
+        {
+          "entidad": "Hidalgo",
+          "resultadoCodigo": 1,
+          "ind1": 8.3,
+          "rango1": 1,
+          "ind2": 1.8,
+          "rango2": 1,
+          "ind3": -16.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Jalisco",
+          "resultadoCodigo": 1,
+          "ind1": 26.9,
+          "rango1": 1,
+          "ind2": 3.1,
+          "rango2": 1,
+          "ind3": -6.2,
+          "rango3": 1
+        },
+        {
+          "entidad": "México",
+          "resultadoCodigo": 1,
+          "ind1": 27.9,
+          "rango1": 1,
+          "ind2": 3,
+          "rango2": 1,
+          "ind3": -7.1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Michoacán",
+          "resultadoCodigo": 1,
+          "ind1": 51.9,
+          "rango1": 1,
+          "ind2": 4.3,
+          "rango2": 1,
+          "ind3": 0.8,
+          "rango3": 1
+        },
+        {
+          "entidad": "Morelos",
+          "resultadoCodigo": 1,
+          "ind1": 34.6,
+          "rango1": 1,
+          "ind2": 3.5,
+          "rango2": 1,
+          "ind3": -5.8,
+          "rango3": 1
+        },
+        {
+          "entidad": "Nayarit",
+          "resultadoCodigo": 1,
+          "ind1": 47.2,
+          "rango1": 1,
+          "ind2": 5.6,
+          "rango2": 1,
+          "ind3": 4.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Nuevo León",
+          "resultadoCodigo": 1,
+          "ind1": 91,
+          "rango1": 1,
+          "ind2": 8.2,
+          "rango2": 2,
+          "ind3": 2.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Oaxaca",
+          "resultadoCodigo": 1,
+          "ind1": 36.6,
+          "rango1": 1,
+          "ind2": 3.7,
+          "rango2": 1,
+          "ind3": -4.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Puebla",
+          "resultadoCodigo": 1,
+          "ind1": 10.7,
+          "rango1": 1,
+          "ind2": 2.5,
+          "rango2": 1,
+          "ind3": -10,
+          "rango3": 1
+        },
+        {
+          "entidad": "Querétaro",
+          "resultadoCodigo": 1,
+          "ind1": 3.4,
+          "rango1": 1,
+          "ind2": 3.4,
+          "rango2": 1,
+          "ind3": -13.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Quintana Roo",
+          "resultadoCodigo": 1,
+          "ind1": 63.5,
+          "rango1": 1,
+          "ind2": 6.6,
+          "rango2": 1,
+          "ind3": -10.6,
+          "rango3": 1
+        },
+        {
+          "entidad": "San Luis Potosí",
+          "resultadoCodigo": 1,
+          "ind1": 23.8,
+          "rango1": 1,
+          "ind2": 2.4,
+          "rango2": 1,
+          "ind3": 3.3,
+          "rango3": 1
+        },
+        {
+          "entidad": "Sinaloa",
+          "resultadoCodigo": 1,
+          "ind1": 21.9,
+          "rango1": 1,
+          "ind2": 3.4,
+          "rango2": 1,
+          "ind3": -1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Sonora",
+          "resultadoCodigo": 1,
+          "ind1": 72,
+          "rango1": 1,
+          "ind2": 7.3,
+          "rango2": 1,
+          "ind3": 1,
+          "rango3": 1
+        },
+        {
+          "entidad": "Tabasco",
+          "resultadoCodigo": 1,
+          "ind1": 15,
+          "rango1": 1,
+          "ind2": 2.6,
+          "rango2": 1,
+          "ind3": -0.5,
+          "rango3": 1
+        },
+        {
+          "entidad": "Tamaulipas",
+          "resultadoCodigo": 1,
+          "ind1": 37.5,
+          "rango1": 1,
+          "ind2": 3.9,
+          "rango2": 1,
+          "ind3": -13.7,
+          "rango3": 1
+        },
+        {
+          "entidad": "Veracruz",
+          "resultadoCodigo": 1,
+          "ind1": 47.1,
+          "rango1": 1,
+          "ind2": 4.9,
+          "rango2": 1,
+          "ind3": -2.9,
+          "rango3": 1
+        },
+        {
+          "entidad": "Yucatán",
+          "resultadoCodigo": 1,
+          "ind1": 37,
+          "rango1": 1,
+          "ind2": 4.5,
+          "rango2": 1,
+          "ind3": -6,
+          "rango3": 1
+        },
+        {
+          "entidad": "Zacatecas",
+          "resultadoCodigo": 1,
+          "ind1": 37,
+          "rango1": 1,
+          "ind2": 4.4,
+          "rango2": 1,
+          "ind3": -12.8,
+          "rango3": 1
+        }
+      ],
+      "notas": "1. Tlaxcala no es objeto de la medición del Sistema de Alertas, toda vez que no cuenta con Financiamientos y Obligaciones inscritos en el Registro Público Único. 2. Las cifras utilizadas para el cálculo tomaron en consideración la información y documentación proporcionada por las Entidades Federativas, la información contable publicada por las propias Entidades Federativas conforme a los formatos a que hace referencia la Ley; así como, la información disponible en el Registro Público Único a cargo de la Secretaría. La validez, veracidad y exactitud de la misma, es responsabilidad de cada una de las Entidades Federativas."
+    }
+  ],
+  "variablesCampeche": [
+    {
+      "periodo": "2026-1T",
+      "entidad": "Campeche",
+      "archivo": "SdA_2026_1T_variables_campeche.xlsx",
+      "url": "https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/1T/CAMPECHE_2026_1T.xlsx",
+      "sha256": "54206551d90f1f206d4f46208b19d8a085901bbb1bd18fd6b9fc84160f111f9f",
+      "trimestres": [
+        "2025-2T",
+        "2025-3T",
+        "2025-4T",
+        "2026-1T"
+      ],
+      "creditos": [
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de México, S.A. Integrante del Grupo Financiero Banamex",
+          "claveRegistro": "P04-0414048",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 537500000,
+          "observaciones": null,
+          "saldo": {
+            "2025-2T": 399252790.2,
+            "2025-3T": 393166799.61,
+            "2025-4T": 386877754.02,
+            "2026-1T": 380378878.61
+          },
+          "amortizacion": {
+            "2025-2T": 5889491.65,
+            "2025-3T": 6085990.59,
+            "2025-4T": 6289045.59,
+            "2026-1T": 6498875.41
+          },
+          "intereses": {
+            "2025-2T": 10027767.03,
+            "2025-3T": 8934195.75,
+            "2025-4T": 8154424.22,
+            "2026-1T": 7470529.98
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0512058",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 83449015,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 31 DE MARZO ES DE $50,466,633.09",
+          "saldo": {
+            "2025-2T": 35967593.15,
+            "2025-3T": 34985487.29,
+            "2025-4T": 33983068.09,
+            "2026-1T": 32982381.91
+          },
+          "amortizacion": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          },
+          "intereses": {
+            "2025-2T": 1806300.28,
+            "2025-3T": 1845567.68,
+            "2025-4T": 1786666.58,
+            "2026-1T": 1727765.48
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0513050",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 6926884,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 31 DE MARZO ES DE $3,787,785.92",
+          "saldo": {
+            "2025-2T": 3290851.32,
+            "2025-3T": 3217179.37,
+            "2025-4T": 3141984.38,
+            "2026-1T": 3066920.08
+          },
+          "amortizacion": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          },
+          "intereses": {
+            "2025-2T": 146837.75,
+            "2025-3T": 146837.75,
+            "2025-4T": 145241.7,
+            "2026-1T": 143645.63
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0513051",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 81315528,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 31 DE MARZO ES DE $40,667,294.74",
+          "saldo": {
+            "2025-2T": 34389930.76,
+            "2025-3T": 33606052.4,
+            "2025-4T": 32806118.77,
+            "2026-1T": 32007722.26
+          },
+          "amortizacion": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          },
+          "intereses": {
+            "2025-2T": 1544412.1,
+            "2025-3T": 1561383.66,
+            "2025-4T": 1544412.12,
+            "2026-1T": 1527440.56
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Santander (Mexico), S.A., Institucion de Banca Multiple, Grupo Financiero Santander Mexico",
+          "claveRegistro": "P04-0617034",
+          "fuentePago": "Ingresos Locales",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 800000000,
+          "observaciones": null,
+          "saldo": {
+            "2025-2T": 710812033.33,
+            "2025-3T": 705553812.9,
+            "2025-4T": 700087844.43,
+            "2026-1T": 694405919.94
+          },
+          "amortizacion": {
+            "2025-2T": 5058368.34,
+            "2025-3T": 5258220.43,
+            "2025-4T": 5465968.47,
+            "2026-1T": 5681924.49
+          },
+          "intereses": {
+            "2025-2T": 17761221.01,
+            "2025-3T": 15946868.85,
+            "2025-4T": 14672896.18,
+            "2026-1T": 13556300.87
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0812127",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 222500000,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 31 DE MARZO ES DE $128,813,582.87",
+          "saldo": {
+            "2025-2T": 86799085.68,
+            "2025-3T": 84523533.02,
+            "2025-4T": 82205275.13,
+            "2026-1T": 79895324.13
+          },
+          "amortizacion": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          },
+          "intereses": {
+            "2025-2T": 4207439.88,
+            "2025-3T": 4207439.89,
+            "2025-4T": 4207439.88,
+            "2026-1T": 4207439.88
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0814120",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 135249812,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 31 DE MARZO ES DE $54,119,566.15",
+          "saldo": {
+            "2025-2T": 53451905.88,
+            "2025-3T": 52451834.25,
+            "2025-4T": 51432150.15,
+            "2026-1T": 50415288.85
+          },
+          "amortizacion": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          },
+          "intereses": {
+            "2025-2T": 2129081.13,
+            "2025-3T": 2152477.58,
+            "2025-4T": 2129081.09,
+            "2026-1T": 2105684.62
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de México, S.A. Integrante del Grupo Financiero Banamex",
+          "claveRegistro": "P04-0814127",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 254896406.95,
+          "observaciones": null,
+          "saldo": {
+            "2025-2T": 132619401.57,
+            "2025-3T": 130750876.26,
+            "2025-4T": 128820008.85,
+            "2026-1T": 126824719.34
+          },
+          "amortizacion": {
+            "2025-2T": 1808196.06,
+            "2025-3T": 1868525.31,
+            "2025-4T": 1930867.41,
+            "2026-1T": 1995289.51
+          },
+          "intereses": {
+            "2025-2T": 3328402.22,
+            "2025-3T": 2968777.15,
+            "2025-4T": 2712904.34,
+            "2026-1T": 2488530.05
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de México, S.A. Integrante del Grupo Financiero Banamex",
+          "claveRegistro": "P04-0814128",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 120000000,
+          "observaciones": null,
+          "saldo": {
+            "2025-2T": 82980389.82,
+            "2025-3T": 81811247.47,
+            "2025-4T": 80603097.46,
+            "2026-1T": 79354638.33
+          },
+          "amortizacion": {
+            "2025-2T": 1131394.15,
+            "2025-3T": 1169142.35,
+            "2025-4T": 1208150.01,
+            "2026-1T": 1248459.13
+          },
+          "intereses": {
+            "2025-2T": 2082589.4,
+            "2025-3T": 1857571.08,
+            "2025-4T": 1697470.81,
+            "2026-1T": 1557079.26
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "BBVA Bancomer, S.A., Institución de Banca Múltiple, Grupo Financiero BBVA Bancomer",
+          "claveRegistro": "P04-0917051",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 806250000,
+          "observaciones": null,
+          "saldo": {
+            "2025-2T": 721392386.09,
+            "2025-3T": 716371937.53,
+            "2025-4T": 711153135.05,
+            "2026-1T": 705728141.91
+          },
+          "amortizacion": {
+            "2025-2T": 4829633.66,
+            "2025-3T": 5020448.56,
+            "2025-4T": 5218802.48,
+            "2026-1T": 5424993.14
+          },
+          "intereses": {
+            "2025-2T": 18043303.86,
+            "2025-3T": 16168215.95,
+            "2025-4T": 15082603.18,
+            "2026-1T": 13677390.18
+          }
+        }
+      ],
+      "partidas": [
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Cuentas por Pagar a Corto Plazo",
+          "subconcepto": "Proveedores por pagar a corto plazo",
+          "valores": {
+            "2025-2T": 6161106.48,
+            "2025-3T": 11917756.66,
+            "2025-4T": 21759045.3,
+            "2026-1T": 53693054.39
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Cuentas por Pagar a Corto Plazo",
+          "subconcepto": "Contratistas por obra pública por pagar a corto plazo",
+          "valores": {
+            "2025-2T": 5977977.82,
+            "2025-3T": 8901391.83,
+            "2025-4T": 0,
+            "2026-1T": 7433423.87
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Cuentas por Pagar a Corto Plazo",
+          "subconcepto": "Otras cuentas por pagar a corto plazo",
+          "valores": {
+            "2025-2T": 42878236.75,
+            "2025-3T": 42123008.92,
+            "2025-4T": 42749684.64,
+            "2026-1T": 43323178.53
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Documentos por Pagar a Corto Plazo",
+          "subconcepto": "Documentos comerciales por pagar a corto plazo",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Documentos por Pagar a Corto Plazo",
+          "subconcepto": "Documentos con contratistas por pagar a corto plazo",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Documentos por Pagar a Corto Plazo",
+          "subconcepto": "Otros documentos por pagar a corto plazo",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Títulos y Valores a Corto Plazo",
+          "subconcepto": "Títulos y valores de la deuda pública interna a corto plazo",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Otros Pasivos a Corto Plazo",
+          "subconcepto": "Otros pasivos circulantes",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Otras partidas que registren saldos de Obligaciones de Corto Plazo o de Proveedores y Contratistas",
+          "subconcepto": "Otras partidas que registren saldos de Obligaciones de Corto Plazo o de Proveedores y Contratistas",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Activo)",
+          "informacion": "Disposición de Efectivo",
+          "concepto": "Efectivo y Equivalentes",
+          "subconcepto": "Efectivo",
+          "valores": {
+            "2025-2T": 2333842,
+            "2025-3T": 1586011,
+            "2025-4T": 1357312,
+            "2026-1T": 3143637.3
+          }
+        },
+        {
+          "tema": "Contabilidad (Activo)",
+          "informacion": "Disposición de Efectivo",
+          "concepto": "Efectivo y Equivalentes",
+          "subconcepto": "Bancos/Tesorería",
+          "valores": {
+            "2025-2T": 1094140977.82,
+            "2025-3T": 1489534849,
+            "2025-4T": 1421625574.26,
+            "2026-1T": 2636855751.19
+          }
+        },
+        {
+          "tema": "Contabilidad (Activo)",
+          "informacion": "Disposición de Efectivo",
+          "concepto": "Efectivo y Equivalentes",
+          "subconcepto": "Inversiones Temporales (hasta 3 meses)",
+          "valores": {
+            "2025-2T": 7005537706.16,
+            "2025-3T": 6705463229.68,
+            "2025-4T": 5657631445.25,
+            "2026-1T": 5322819270.99
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Impuestos",
+          "valores": {
+            "2025-2T": 564308186,
+            "2025-3T": 539715758.8,
+            "2025-4T": 527339017,
+            "2026-1T": 602433897.69
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Cuotas y aportaciones de seguridad social",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Contribuciones de mejoras",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Derechos",
+          "valores": {
+            "2025-2T": 156958193,
+            "2025-3T": 160726331,
+            "2025-4T": 150873512,
+            "2026-1T": 462259129.3
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Productos",
+          "valores": {
+            "2025-2T": 157121468.6,
+            "2025-3T": 156285406.67,
+            "2025-4T": 152415695.89,
+            "2026-1T": 131760359.06
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Aprovechamientos",
+          "valores": {
+            "2025-2T": 31147718.63,
+            "2025-3T": 21808475.05,
+            "2025-4T": 46016486.58,
+            "2026-1T": 46110951.42
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Ingresos por venta de bienes y servicios",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo General de Participaciones",
+          "valores": {
+            "2025-2T": 2691421705,
+            "2025-3T": 1797126219,
+            "2025-4T": 1492441464,
+            "2026-1T": 1700357838
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Fomento Municipal",
+          "valores": {
+            "2025-2T": 134505570,
+            "2025-3T": 111678182,
+            "2025-4T": 96903684,
+            "2026-1T": 123889175
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Fiscalización y Recaudación",
+          "valores": {
+            "2025-2T": 96541177,
+            "2025-3T": 77253763,
+            "2025-4T": 78693112,
+            "2026-1T": 76651856
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Compensación",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Extracción de Hidrocarburos",
+          "valores": {
+            "2025-2T": 286199536,
+            "2025-3T": 271523448,
+            "2025-4T": 211643307,
+            "2026-1T": 179901023
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Impuesto Especial Sobre Producción y Servicios",
+          "valores": {
+            "2025-2T": 24797839,
+            "2025-3T": 27201078,
+            "2025-4T": 26598197,
+            "2026-1T": 32273619
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "0.136% de la Recaudación Participable",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "3.17% Sobre Extracción del Petróleo",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Gasolinas y Diésel",
+          "valores": {
+            "2025-2T": 67446617,
+            "2025-3T": 69647355,
+            "2025-4T": 54627907,
+            "2026-1T": 48971992
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Impuesto Sobre la Renta",
+          "valores": {
+            "2025-2T": 184269094,
+            "2025-3T": 201588913,
+            "2025-4T": 149595703,
+            "2026-1T": 239418853
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Estabilización de los Ingresos de las Entidades Federativas",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Tenencia o Uso de Vehículos",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Fondo de Compensación ISAN",
+          "valores": {
+            "2025-2T": 4443036,
+            "2025-3T": 4443036,
+            "2025-4T": 4443036,
+            "2026-1T": 4634976
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Impuesto Sobre Automóviles Nuevos",
+          "valores": {
+            "2025-2T": 20180913,
+            "2025-3T": 19027582,
+            "2025-4T": 19466966,
+            "2026-1T": 19761965
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Fondo de Compensación de Repecos-Intermedios",
+          "valores": {
+            "2025-2T": 1460781,
+            "2025-3T": 1480255,
+            "2025-4T": 1704534,
+            "2026-1T": 1678054
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Otros Incentivos Económicos",
+          "valores": {
+            "2025-2T": 64638308.43,
+            "2025-3T": 12817584.05,
+            "2025-4T": 19077110.33,
+            "2026-1T": 19925963.41
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Transferencias",
+          "subconcepto": "Transferencias",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios",
+          "valores": {
+            "2025-2T": 219414,
+            "2025-3T": 128148,
+            "2025-4T": 127781,
+            "2026-1T": 353960
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Otros Ingresos de Libre Disposición",
+          "subconcepto": "Participaciones en Ingresos Locales",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Otros Ingresos de Libre Disposición",
+          "subconcepto": "Otros Ingresos de Libre Disposición",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "(-) Participaciones e Incentivos Económicos Otorgados municipios",
+          "subconcepto": "(-) Participaciones e Incentivos Económicos Otorgados municipios",
+          "valores": {
+            "2025-2T": -933670410.99,
+            "2025-3T": 818247164.07,
+            "2025-4T": -629279202.74,
+            "2026-1T": 668889905.42
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "(-) Ingresos Virtuales",
+          "subconcepto": "(-) Ingresos Virtuales",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Nómina Educativa y Gasto Operativo",
+          "valores": {
+            "2025-2T": 1378377360.4,
+            "2025-3T": 1626337771.87,
+            "2025-4T": 1888742958.5,
+            "2026-1T": 1697159680.09
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para los Servicios de Salud",
+          "valores": {
+            "2025-2T": 242337305.21,
+            "2025-3T": 254728842.08,
+            "2025-4T": 334339631.03,
+            "2026-1T": 279730553.81
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Infraestructura Social",
+          "valores": {
+            "2025-2T": 396245475,
+            "2025-3T": 396245475,
+            "2025-4T": 132081820,
+            "2026-1T": 426920070
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para el Fortalecimiento de los Municipios y de las Demarcaciones Territoriales del Distrito Federal",
+          "valores": {
+            "2025-2T": 223658643,
+            "2025-3T": 223658643,
+            "2025-4T": 223658638,
+            "2026-1T": 239020047
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones Múltiples",
+          "valores": {
+            "2025-2T": 119381544,
+            "2025-3T": 119381546,
+            "2025-4T": 119381540,
+            "2026-1T": 191325963
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Educación Tecnológica y de Adultos",
+          "valores": {
+            "2025-2T": 33280315,
+            "2025-3T": 34347652.38,
+            "2025-4T": 45497809.99,
+            "2026-1T": 42931627
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Seguridad Pública de los Estados y de la Ciudad de México",
+          "valores": {
+            "2025-2T": 70459302,
+            "2025-3T": 70459302,
+            "2025-4T": 23486438,
+            "2026-1T": 72597948
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para el Fortalecimiento de las Entidades Federativas",
+          "valores": {
+            "2025-2T": 80742918,
+            "2025-3T": 80742918,
+            "2025-4T": 80742916,
+            "2026-1T": 90411300
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios de Protección Social en Salud",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios de Descentralización",
+          "valores": {
+            "2025-2T": 772510671.31,
+            "2025-3T": 853407428.84,
+            "2025-4T": 489279927.38,
+            "2026-1T": 521208732
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios de Reasignación",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Otros Convenios y Subsidios",
+          "valores": {
+            "2025-2T": 2009000,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Fondos Distintos de Aportaciones",
+          "subconcepto": "Fondo para Entidades Federativas y Municipios Productores de Hidrocarburos",
+          "valores": {
+            "2025-2T": 176937991.5,
+            "2025-3T": 175039166.6,
+            "2025-4T": 144063293.82,
+            "2026-1T": 151653706.61
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Fondos Distintos de Aportaciones",
+          "subconcepto": "Fondo Minero",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Fondos Distintos de Aportaciones",
+          "subconcepto": "Otros Fondos Distintos de Aportaciones",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Transferencias, Subsidios y Subvenciones, y Pensiones y Jubilaciones",
+          "subconcepto": "Transferencias, Subsidios y Subvenciones, y Pensiones y Jubilaciones",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Otras Transferencias Federales Etiquetadas",
+          "subconcepto": "Otras Transferencias Federales Etiquetadas",
+          "valores": {
+            "2025-2T": 0,
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0
+          }
+        }
+      ],
+      "notas": [
+        "En términos de los artículos 7, 8 y Cuarto Transitorio del Reglamento del Sistema de Alertas, a partir de la evaluación del 3T-2019 para efectos de calcular el monto de Financiamientos y Obligaciones contratada por entes públicos distintos de la Administración Centralizada de las Entidades Federativas, así como las amortizaciones, intereses, comisiones y otros gastos que deriven de dichos créditos se aplicó el Acuerdo por el que se da a conocer el valor de 0.5 como el factor que define el monto a contabilizar de la deuda con garantía o fuente de pago de ingresos de libre disposición de las Entidades Federativas publicado el 29 de noviembre de 2019 en el Diario Oficial de la Federación (véase la explicación metodológica del Sistema de Alertas https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2019/3T/Metodología%20de%20medición%20del%20SdeA.pdf)"
+      ]
+    },
+    {
+      "periodo": "2026-2T",
+      "entidad": "Campeche",
+      "archivo": "SdA_2026_2T_variables_campeche.xlsx",
+      "url": "https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/2T/CAMPECHE_2026_2T.xlsx",
+      "sha256": "418d3171588751fbad9f77cb3a460fa18e7ad93d116009f3b769a431759bbeac",
+      "trimestres": [
+        "2025-3T",
+        "2025-4T",
+        "2026-1T",
+        "2026-2T"
+      ],
+      "creditos": [
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de México, S.A. Integrante del Grupo Financiero Banamex",
+          "claveRegistro": "P04-0414048",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 537500000,
+          "observaciones": null,
+          "saldo": {
+            "2025-3T": 393166799.61,
+            "2025-4T": 386877754.02,
+            "2026-1T": 380378878.61,
+            "2026-2T": 373663172.57
+          },
+          "amortizacion": {
+            "2025-3T": 6085990.59,
+            "2025-4T": 6289045.59,
+            "2026-1T": 6498875.41,
+            "2026-2T": 6715706.04
+          },
+          "intereses": {
+            "2025-3T": 8934195.75,
+            "2025-4T": 8154424.22,
+            "2026-1T": 7470529.98,
+            "2026-2T": 7233620.51
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0512058",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 83449015,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 30 DE JUNIO ES DE $51,499,024.26",
+          "saldo": {
+            "2025-3T": 34985487.29,
+            "2025-4T": 33983068.09,
+            "2026-1T": 32982381.91,
+            "2026-2T": 31949990.74
+          },
+          "amortizacion": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          },
+          "intereses": {
+            "2025-3T": 1845567.68,
+            "2025-4T": 1786666.58,
+            "2026-1T": 1727765.48,
+            "2026-2T": 1845567.68
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0513050",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 6926884,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 30 DE JUNIO ES DE $3,865,227.27",
+          "saldo": {
+            "2025-3T": 3217179.37,
+            "2025-4T": 3141984.38,
+            "2026-1T": 3066920.08,
+            "2026-2T": 2989478.73
+          },
+          "amortizacion": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          },
+          "intereses": {
+            "2025-3T": 146837.75,
+            "2025-4T": 145241.7,
+            "2026-1T": 143645.63,
+            "2026-2T": 146837.75
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0513051",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 81315528,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 30 DE JUNIO ES DE $41,490,824.91",
+          "saldo": {
+            "2025-3T": 33606052.4,
+            "2025-4T": 32806118.77,
+            "2026-1T": 32007722.26,
+            "2026-2T": 31184192.09
+          },
+          "amortizacion": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          },
+          "intereses": {
+            "2025-3T": 1561383.66,
+            "2025-4T": 1544412.12,
+            "2026-1T": 1527440.56,
+            "2026-2T": 1561383.66
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Santander (MÉXICO), S.A., Institucion de Banca Multiple, Grupo Financiero Santander MÉXICO",
+          "claveRegistro": "P04-0617034",
+          "fuentePago": "Ingresos Locales",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 800000000,
+          "observaciones": null,
+          "saldo": {
+            "2025-3T": 705553812.9,
+            "2025-4T": 700087844.43,
+            "2026-1T": 694405919.94,
+            "2026-2T": 688499507.16
+          },
+          "amortizacion": {
+            "2025-3T": 5258220.43,
+            "2025-4T": 5465968.47,
+            "2026-1T": 5681924.49,
+            "2026-2T": 5906412.78
+          },
+          "intereses": {
+            "2025-3T": 15946868.85,
+            "2025-4T": 14672896.18,
+            "2026-1T": 13556300.87,
+            "2026-2T": 13244813.8
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0812127",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 222500000,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 30 DE JUNIO ES DE $131,192,319.39",
+          "saldo": {
+            "2025-3T": 84523533.02,
+            "2025-4T": 82205275.13,
+            "2026-1T": 79895324.13,
+            "2026-2T": 77516587.61
+          },
+          "amortizacion": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          },
+          "intereses": {
+            "2025-3T": 4207439.89,
+            "2025-4T": 4207439.88,
+            "2026-1T": 4207439.88,
+            "2026-2T": 4207439.88
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de Obras y Servicios Públicos, Sociedad Nacional de Crédito",
+          "claveRegistro": "P04-0814120",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 135249812,
+          "observaciones": "EL VALOR NOMINAL DEL BONO AL 30 DE JUNIO ES DE $55,167,557.41",
+          "saldo": {
+            "2025-3T": 52451834.25,
+            "2025-4T": 51432150.15,
+            "2026-1T": 50415288.85,
+            "2026-2T": 49367297.59
+          },
+          "amortizacion": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          },
+          "intereses": {
+            "2025-3T": 2152477.58,
+            "2025-4T": 2129081.09,
+            "2026-1T": 2105684.62,
+            "2026-2T": 2152477.58
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de México, S.A. Integrante del Grupo Financiero Banamex",
+          "claveRegistro": "P04-0814127",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 254896406.95,
+          "observaciones": null,
+          "saldo": {
+            "2025-3T": 130750876.26,
+            "2025-4T": 128820008.85,
+            "2026-1T": 126824719.34,
+            "2026-2T": 124762858.33
+          },
+          "amortizacion": {
+            "2025-3T": 1868525.31,
+            "2025-4T": 1930867.41,
+            "2026-1T": 1995289.51,
+            "2026-2T": 2061861.01
+          },
+          "intereses": {
+            "2025-3T": 2968777.15,
+            "2025-4T": 2712904.34,
+            "2026-1T": 2488530.05,
+            "2026-2T": 2412904.2
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "Banco Nacional de México, S.A. Integrante del Grupo Financiero Banamex",
+          "claveRegistro": "P04-0814128",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 120000000,
+          "observaciones": null,
+          "saldo": {
+            "2025-3T": 81811247.47,
+            "2025-4T": 80603097.46,
+            "2026-1T": 79354638.33,
+            "2026-2T": 78064525.21
+          },
+          "amortizacion": {
+            "2025-3T": 1169142.35,
+            "2025-4T": 1208150.01,
+            "2026-1T": 1248459.13,
+            "2026-2T": 1290113.12
+          },
+          "intereses": {
+            "2025-3T": 1857571.08,
+            "2025-4T": 1697470.81,
+            "2026-1T": 1557079.26,
+            "2026-2T": 1509759.94
+          }
+        },
+        {
+          "plazo": "largo",
+          "instrumento": "Crédito simple",
+          "acreedor": "BBVA Bancomer, S.A., Institución de Banca Múltiple, Grupo Financiero BBVA Bancomer",
+          "claveRegistro": "P04-0917051",
+          "fuentePago": "Fondo General de Participaciones",
+          "deudor": "Estado de Campeche",
+          "montoContratado": 806250000,
+          "observaciones": null,
+          "saldo": {
+            "2025-3T": 716371937.53,
+            "2025-4T": 711153135.05,
+            "2026-1T": 705728141.91,
+            "2026-2T": 700088811.61
+          },
+          "amortizacion": {
+            "2025-3T": 5020448.56,
+            "2025-4T": 5218802.48,
+            "2026-1T": 5424993.14,
+            "2026-2T": 5639330.3
+          },
+          "intereses": {
+            "2025-3T": 16168215.95,
+            "2025-4T": 15082603.18,
+            "2026-1T": 13677390.18,
+            "2026-2T": 13438061.8
+          }
+        }
+      ],
+      "partidas": [
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Cuentas por Pagar a Corto Plazo",
+          "subconcepto": "Proveedores por pagar a corto plazo",
+          "valores": {
+            "2025-3T": 11917756.66,
+            "2025-4T": 21759045.3,
+            "2026-1T": 53693054.39,
+            "2026-2T": 12744779.59
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Cuentas por Pagar a Corto Plazo",
+          "subconcepto": "Contratistas por obra pública por pagar a corto plazo",
+          "valores": {
+            "2025-3T": 8901391.83,
+            "2025-4T": 0,
+            "2026-1T": 7433423.87,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Cuentas por Pagar a Corto Plazo",
+          "subconcepto": "Otras cuentas por pagar a corto plazo",
+          "valores": {
+            "2025-3T": 42123008.92,
+            "2025-4T": 42749684.64,
+            "2026-1T": 43323178.53,
+            "2026-2T": 44648631.4
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Documentos por Pagar a Corto Plazo",
+          "subconcepto": "Documentos comerciales por pagar a corto plazo",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Documentos por Pagar a Corto Plazo",
+          "subconcepto": "Documentos con contratistas por pagar a corto plazo",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Documentos por Pagar a Corto Plazo",
+          "subconcepto": "Otros documentos por pagar a corto plazo",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Títulos y Valores a Corto Plazo",
+          "subconcepto": "Títulos y valores de la deuda pública interna a corto plazo",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Otros Pasivos a Corto Plazo",
+          "subconcepto": "Otros pasivos circulantes",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Pasivo)",
+          "informacion": "Obligaciones a Corto Plazo y Proveedores y Contratistas",
+          "concepto": "Otras partidas que registren saldos de Obligaciones de Corto Plazo o de Proveedores y Contratistas",
+          "subconcepto": "Otras partidas que registren saldos de Obligaciones de Corto Plazo o de Proveedores y Contratistas",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Contabilidad (Activo)",
+          "informacion": "Disposición de Efectivo",
+          "concepto": "Efectivo y Equivalentes",
+          "subconcepto": "Efectivo",
+          "valores": {
+            "2025-3T": 1586011,
+            "2025-4T": 1357312,
+            "2026-1T": 3143637.3,
+            "2026-2T": 2237391
+          }
+        },
+        {
+          "tema": "Contabilidad (Activo)",
+          "informacion": "Disposición de Efectivo",
+          "concepto": "Efectivo y Equivalentes",
+          "subconcepto": "Bancos/Tesorería",
+          "valores": {
+            "2025-3T": 1489534849,
+            "2025-4T": 1421625574.26,
+            "2026-1T": 2636855751.19,
+            "2026-2T": 2702892118.26
+          }
+        },
+        {
+          "tema": "Contabilidad (Activo)",
+          "informacion": "Disposición de Efectivo",
+          "concepto": "Efectivo y Equivalentes",
+          "subconcepto": "Inversiones Temporales (hasta 3 meses)",
+          "valores": {
+            "2025-3T": 6705463229.68,
+            "2025-4T": 5657631445.25,
+            "2026-1T": 5322819270.99,
+            "2026-2T": 5863691004.31
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Impuestos",
+          "valores": {
+            "2025-3T": 539715758.8,
+            "2025-4T": 527339017,
+            "2026-1T": 602433897.69,
+            "2026-2T": 605148821
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Cuotas y aportaciones de seguridad social",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Contribuciones de mejoras",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Derechos",
+          "valores": {
+            "2025-3T": 160726331,
+            "2025-4T": 150873512,
+            "2026-1T": 462259129.3,
+            "2026-2T": 199950938
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Productos",
+          "valores": {
+            "2025-3T": 156285406.67,
+            "2025-4T": 152415695.89,
+            "2026-1T": 131760359.06,
+            "2026-2T": 139842600.22
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Aprovechamientos",
+          "valores": {
+            "2025-3T": 21808475.05,
+            "2025-4T": 46016486.58,
+            "2026-1T": 46110951.42,
+            "2026-2T": 62080178.51
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Ingresos Locales",
+          "subconcepto": "Ingresos por venta de bienes y servicios",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo General de Participaciones",
+          "valores": {
+            "2025-3T": 1797126219,
+            "2025-4T": 1492441464,
+            "2026-1T": 1700357838,
+            "2026-2T": 1716831727
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Fomento Municipal",
+          "valores": {
+            "2025-3T": 111678182,
+            "2025-4T": 96903684,
+            "2026-1T": 123889175,
+            "2026-2T": 125606669
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Fiscalización y Recaudación",
+          "valores": {
+            "2025-3T": 77253763,
+            "2025-4T": 78693112,
+            "2026-1T": 76651856,
+            "2026-2T": 92316692
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Compensación",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Extracción de Hidrocarburos",
+          "valores": {
+            "2025-3T": 271523448,
+            "2025-4T": 211643307,
+            "2026-1T": 179901023,
+            "2026-2T": 117860623
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Impuesto Especial Sobre Producción y Servicios",
+          "valores": {
+            "2025-3T": 27201078,
+            "2025-4T": 26598197,
+            "2026-1T": 32273619,
+            "2026-2T": 17856849
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "0.136% de la Recaudación Participable",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "3.17% Sobre Extracción del Petróleo",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Gasolinas y Diésel",
+          "valores": {
+            "2025-3T": 69647355,
+            "2025-4T": 54627907,
+            "2026-1T": 48971992,
+            "2026-2T": 53480120
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Impuesto Sobre la Renta",
+          "valores": {
+            "2025-3T": 201588913,
+            "2025-4T": 149595703,
+            "2026-1T": 239418853,
+            "2026-2T": 187665935
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Participaciones",
+          "subconcepto": "Fondo de Estabilización de los Ingresos de las Entidades Federativas",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Tenencia o Uso de Vehículos",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Fondo de Compensación ISAN",
+          "valores": {
+            "2025-3T": 4443036,
+            "2025-4T": 4443036,
+            "2026-1T": 4634976,
+            "2026-2T": 4634976
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Impuesto Sobre Automóviles Nuevos",
+          "valores": {
+            "2025-3T": 19027582,
+            "2025-4T": 19466966,
+            "2026-1T": 19761965,
+            "2026-2T": 15601769
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Fondo de Compensación de Repecos-Intermedios",
+          "valores": {
+            "2025-3T": 1480255,
+            "2025-4T": 1704534,
+            "2026-1T": 1678054,
+            "2026-2T": 1529878
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Incentivos derivados de la colaboración fiscal",
+          "subconcepto": "Otros Incentivos Económicos",
+          "valores": {
+            "2025-3T": 12817584.05,
+            "2025-4T": 19077110.33,
+            "2026-1T": 19925963.41,
+            "2026-2T": 25459647.73
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Transferencias",
+          "subconcepto": "Transferencias",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios",
+          "valores": {
+            "2025-3T": 128148,
+            "2025-4T": 127781,
+            "2026-1T": 353960,
+            "2026-2T": 209153
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Otros Ingresos de Libre Disposición",
+          "subconcepto": "Participaciones en Ingresos Locales",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "Otros Ingresos de Libre Disposición",
+          "subconcepto": "Otros Ingresos de Libre Disposición",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "(-) Participaciones e Incentivos Económicos Otorgados municipios",
+          "subconcepto": "(-) Participaciones e Incentivos Económicos Otorgados municipios",
+          "valores": {
+            "2025-3T": -818247164.07,
+            "2025-4T": -629279202.74,
+            "2026-1T": -668889905.42,
+            "2026-2T": -669066378.57
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Ingresos de Libre Disposición",
+          "concepto": "(-) Ingresos Virtuales",
+          "subconcepto": "(-) Ingresos Virtuales",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Nómina Educativa y Gasto Operativo",
+          "valores": {
+            "2025-3T": 1626337771.87,
+            "2025-4T": 1888742958.5,
+            "2026-1T": 1697159680.09,
+            "2026-2T": 1500215591.4
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para los Servicios de Salud",
+          "valores": {
+            "2025-3T": 254728842.08,
+            "2025-4T": 334339631.03,
+            "2026-1T": 279730553.81,
+            "2026-2T": 277370467.53
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Infraestructura Social",
+          "valores": {
+            "2025-3T": 396245475,
+            "2025-4T": 132081820,
+            "2026-1T": 426920070,
+            "2026-2T": 426920070
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para el Fortalecimiento de los Municipios y de las Demarcaciones Territoriales del Distrito Federal",
+          "valores": {
+            "2025-3T": 223658643,
+            "2025-4T": 223658638,
+            "2026-1T": 239020047,
+            "2026-2T": 239020047
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones Múltiples",
+          "valores": {
+            "2025-3T": 119381546,
+            "2025-4T": 119381540,
+            "2026-1T": 191325963,
+            "2026-2T": 191325963
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Educación Tecnológica y de Adultos",
+          "valores": {
+            "2025-3T": 34347652.38,
+            "2025-4T": 45497809.99,
+            "2026-1T": 42931627,
+            "2026-2T": 34818325
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para la Seguridad Pública de los Estados y de la Ciudad de México",
+          "valores": {
+            "2025-3T": 70459302,
+            "2025-4T": 23486438,
+            "2026-1T": 72597948,
+            "2026-2T": 72597948
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Aportaciones",
+          "subconcepto": "Fondo de Aportaciones para el Fortalecimiento de las Entidades Federativas",
+          "valores": {
+            "2025-3T": 80742918,
+            "2025-4T": 80742916,
+            "2026-1T": 90411300,
+            "2026-2T": 90411300
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios de Protección Social en Salud",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios de Descentralización",
+          "valores": {
+            "2025-3T": 853407428.84,
+            "2025-4T": 489279927.38,
+            "2026-1T": 521208732,
+            "2026-2T": 1218177122.26
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Convenios de Reasignación",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Convenios",
+          "subconcepto": "Otros Convenios y Subsidios",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 2018000
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Fondos Distintos de Aportaciones",
+          "subconcepto": "Fondo para Entidades Federativas y Municipios Productores de Hidrocarburos",
+          "valores": {
+            "2025-3T": 175039166.6,
+            "2025-4T": 144063293.82,
+            "2026-1T": 151653706.61,
+            "2026-2T": 147340504.13
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Fondos Distintos de Aportaciones",
+          "subconcepto": "Fondo Minero",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Fondos Distintos de Aportaciones",
+          "subconcepto": "Otros Fondos Distintos de Aportaciones",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Transferencias, Subsidios y Subvenciones, y Pensiones y Jubilaciones",
+          "subconcepto": "Transferencias, Subsidios y Subvenciones, y Pensiones y Jubilaciones",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        },
+        {
+          "tema": "Ingresos",
+          "informacion": "Transferencias Federales Etiquetadas",
+          "concepto": "Otras Transferencias Federales Etiquetadas",
+          "subconcepto": "Otras Transferencias Federales Etiquetadas",
+          "valores": {
+            "2025-3T": 0,
+            "2025-4T": 0,
+            "2026-1T": 0,
+            "2026-2T": 0
+          }
+        }
+      ],
+      "notas": [
+        "En términos de los artículos 7, 8 y Cuarto Transitorio del Reglamento del Sistema de Alertas, a partir de la evaluación del 3T-2019 para efectos de calcular el monto de Financiamientos y Obligaciones contratada por entes públicos distintos de la Administración Centralizada de las Entidades Federativas, así como las amortizaciones, intereses, comisiones y otros gastos que deriven de dichos créditos se aplicó el Acuerdo por el que se da a conocer el valor de 0.5 como el factor que define el monto a contabilizar de la deuda con garantía o fuente de pago de ingresos de libre disposición de las Entidades Federativas publicado el 29 de noviembre de 2019 en el Diario Oficial de la Federación (véase la explicación metodológica del Sistema de Alertas https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2019/3T/Metodología%20de%20medición%20del%20SdeA.pdf)"
+      ]
+    }
+  ]
+}
