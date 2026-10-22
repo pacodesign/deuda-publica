@@ -4,16 +4,13 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { IconArrowLeft } from '@/components/icons'
-import { Leyenda } from '@/components/charts/ChartFrame'
-import { GraficaDeBloque, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
-import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
+import { EditorFirmantes } from '@/components/reportes/EditorFirmantes'
+import { SeccionesReporte, capturarGraficas, metadatosDeSecciones, type SeccionDocumento } from '@/components/reportes/SeccionesReporte'
 import { AccionesReporte } from '@/components/reportes/AccionesReporte'
 import { useAppState, type VistaElemento } from '@/context/AppStateContext'
 import { BLOQUES_DISPONIBLES, construirBloque, tieneGraficaBloque, type BloqueReporte } from '@/data/reportes/bloques'
-import { construirLibroEjecutivo, type ImagenGrafica, type MetadatosReporte } from '@/utils/excel'
-import { capturarNodoPng } from '@/utils/exportarGrafica'
-import { monthLabel } from '@/utils/dates'
+import { construirLibroEjecutivo } from '@/utils/excel'
 import { etiquetaPeriodo, parsePeriodo, resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
 import { DISPONIBILIDAD } from '@/data'
 
@@ -27,7 +24,7 @@ const unicos = (xs: string[]) => Array.from(new Set(xs))
 
 export default function ReporteEjecutivo() {
   const navigate = useNavigate()
-  const { seleccionReporte, periodo, agregarAReporte, quitarDeReporte, moverEnReporte, cambiarVistaEnReporte, estaEnReporte } =
+  const { seleccionReporte, periodo, agregarAReporte, quitarDeReporte, moverEnReporte, cambiarVistaEnReporte, estaEnReporte, firmantes } =
     useAppState()
   const periodoId = serializarPeriodo(periodo)
 
@@ -43,27 +40,14 @@ export default function ReporteEjecutivo() {
   )
   const bloques = elementos.map((x) => x.bloque).filter((b): b is BloqueReporte => b !== null)
 
-  const meta: MetadatosReporte = {
-    titulo: 'Reporte ejecutivo de deuda pública',
-    periodo: unicos(elementos.map((x) => x.e.etiquetaPeriodo)).join(' · ') || '—',
-    corte: unicos(bloques.map((b) => monthLabel(b.corte).toLowerCase())).join(' · ') || '—',
-    generado: fechaGeneracionHoy(),
-    fuente:
-      'Prototipo Deuda Pública SAFIN · archivos por acreedor (datos simulados)' +
-      (bloques.some((b) => b.id.startsWith('sda-')) ? ' · SHCP, Sistema de Alertas (datos oficiales)' : ''),
-    estado: 'BORRADOR · No validado por SAFIN',
-    advertencias: [
-      ...(bloques.some((b) => b.id.startsWith('sda-'))
-        ? ['El bloque del Sistema de Alertas usa datos oficiales publicados por SHCP; el resto son cifras de demostración, no oficiales.']
-        : ['Cifras de demostración, no oficiales.']),
-      ...(bloques.some((b) => b.id.startsWith('proyeccion'))
-        ? ['Incluye una SIMULACIÓN de pagos futuros: escenario hipotético con supuestos declarados, no una obligación contractual.']
-        : []),
-      ...(unicos(elementos.map((x) => x.e.periodo)).length > 1 ? ['El reporte combina elementos de periodos distintos; revisa el periodo de cada uno.'] : []),
-      ...(elementos.some((x) => x.parcial) ? ['Incluye periodos parciales: el saldo corresponde al último cierre disponible.'] : []),
-      ...(elementos.some((x) => !x.bloque) ? ['Algún elemento no tiene datos para su periodo y se omite.'] : []),
-    ],
-  }
+  const secciones: SeccionDocumento[] = elementos.flatMap((x) =>
+    x.bloque ? [{ clave: x.e.id, bloque: x.bloque, vista: x.e.vista, tieneGrafica: x.tieneGrafica }] : [],
+  )
+  const meta = metadatosDeSecciones('Reporte ejecutivo de deuda pública', secciones, firmantes, {
+    parcial: elementos.some((x) => x.parcial),
+    periodosMixtos: unicos(elementos.map((x) => x.e.periodo)).length > 1,
+  })
+  if (elementos.some((x) => !x.bloque)) meta.advertencias.push('Algún elemento no tiene datos para su periodo y se omite.')
 
   return (
     <div className="space-y-6">
@@ -146,18 +130,13 @@ export default function ReporteEjecutivo() {
           </div>
 
           <div className="mt-5 border-t border-ink-100 pt-4">
+            <EditorFirmantes />
+          </div>
+
+          <div className="mt-5 border-t border-ink-100 pt-4">
             <AccionesReporte
               nombreArchivo={`reporte-ejecutivo-deuda-${fechaGeneracionHoy().replace(/\s+/g, '-')}`}
-              construirExcel={async () => {
-                // Cada gráfica visible en la vista previa se inserta como imagen bajo su tabla.
-                const imagenes: (ImagenGrafica | null)[] = []
-                for (const x of elementos) {
-                  if (!x.bloque) continue
-                  const nodo = document.querySelector<HTMLElement>(`[data-grafica-reporte="${CSS.escape(x.e.id)}"]`)
-                  imagenes.push(nodo ? await capturarNodoPng(nodo) : null)
-                }
-                return construirLibroEjecutivo(meta, bloques, imagenes)
-              }}
+              construirExcel={async () => construirLibroEjecutivo(meta, bloques, await capturarGraficas(secciones))}
               deshabilitado={bloques.length === 0}
             />
           </div>
@@ -170,34 +149,7 @@ export default function ReporteEjecutivo() {
         </div>
       ) : (
         <DocumentoImprimible meta={meta}>
-          {elementos.map(({ e, bloque, tieneGrafica }) =>
-            bloque ? (
-              <section key={e.id} className={bloque.tabla.filas.length <= 12 && (!tieneGrafica || e.vista === 'tabla') ? 'no-cortar' : ''}>
-                <h2 className="text-sm font-semibold text-ink-900">{bloque.titulo}</h2>
-                <p className="mb-3 text-xs text-ink-500">
-                  {bloque.subtitulo} · {bloque.etiquetaPeriodo}
-                </p>
-                {tieneGrafica && e.vista !== 'tabla' && (
-                  <div className="no-cortar mb-4" data-grafica-reporte={e.id}>
-                    {leyendaDeBloque(bloque.id, bloque.corte) && (
-                      <div className="mb-3">
-                        <Leyenda items={leyendaDeBloque(bloque.id, bloque.corte)!} />
-                      </div>
-                    )}
-                    <GraficaDeBloque id={bloque.id} corte={bloque.corte} />
-                  </div>
-                )}
-                {(!tieneGrafica || e.vista !== 'grafica') && <TablaBloqueVista tabla={bloque.tabla} />}
-                {bloque.notas.length > 0 && (
-                  <ul className="mt-2 text-[10.5px] text-ink-500">
-                    {bloque.notas.map((n) => (
-                      <li key={n}>{n}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ) : null,
-          )}
+          <SeccionesReporte secciones={secciones} />
         </DocumentoImprimible>
       )}
 

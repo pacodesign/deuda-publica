@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useAppState } from '@/context/AppStateContext'
 import { IconCheck } from '@/components/icons'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
@@ -189,6 +190,13 @@ export function ChartFrame({
             <button type="button" className={botonSecundario} onClick={() => descargar('svg')} disabled={exportando !== null}>
               {exportando === 'svg' ? 'Generando…' : 'SVG'}
             </button>
+            <Link
+              to={`/reportes/seccion/${encodeURIComponent(graficaId)}?p=${encodeURIComponent(periodo)}`}
+              className={botonSecundario}
+              title="Vista previa institucional con PDF y Excel"
+            >
+              PDF / Excel
+            </Link>
             <button
               type="button"
               aria-pressed={enReporte}

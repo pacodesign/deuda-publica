@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
@@ -9,7 +9,9 @@ import { AccionesReporte } from '@/components/reportes/AccionesReporte'
 import { Formato02Vista } from '@/components/reportes/Formato02Vista'
 import { formatearCelda } from '@/components/reportes/TablaBloqueVista'
 import { useAppState } from '@/context/AppStateContext'
-import { REPORTES, FIRMANTES_PREDETERMINADOS, DISPONIBILIDAD } from '@/data'
+import { REPORTES, DISPONIBILIDAD } from '@/data'
+import { EditorFirmantes } from '@/components/reportes/EditorFirmantes'
+import { NOTAS_METODOLOGICAS_BASE, firmantesDelDocumento, notasMetodologicas } from '@/data/reportes/plantilla'
 import { generarFormato02Institucional } from '@/data/reportes/formato02'
 import { crearAlmacen } from '@/data/municipal'
 import { consolidadoTrimestral } from '@/data/municipal/consolidado'
@@ -20,7 +22,7 @@ import { monthLabel } from '@/utils/dates'
 import { resolverPeriodo, type PeriodoResuelto } from '@/utils/periodos'
 
 const FUENTE = 'Prototipo Deuda Pública SAFIN · archivos por acreedor (datos simulados)'
-const ESTADO = 'BORRADOR · No validado por SAFIN · formato y firmas sujetos a autorización'
+const ESTADO = 'BORRADOR / NO OFICIAL · No validado por SAFIN · formato, logotipos y firmas sujetos a autorización'
 
 function advertencias(resuelto: PeriodoResuelto): string[] {
   return [
@@ -34,9 +36,8 @@ function advertencias(resuelto: PeriodoResuelto): string[] {
 export default function DetalleReporte() {
   const { reporteId } = useParams()
   const navigate = useNavigate()
-  const { periodo } = useAppState()
+  const { periodo, firmantes } = useAppState()
   const reporte = REPORTES.find((r) => r.id === reporteId)
-  const [firmantes, setFirmantes] = useState<Set<string>>(new Set(FIRMANTES_PREDETERMINADOS))
 
   const f02 = useMemo(() => {
     if (reporteId !== 'formato-02') return null
@@ -60,9 +61,14 @@ export default function DetalleReporte() {
         fuente: FUENTE,
         estado: ESTADO,
         advertencias: advertencias(resuelto),
+        notasMetodologicas: notasMetodologicas(
+          NOTAS_METODOLOGICAS_BASE,
+          f02 ? [...f02.notas, f02.conciliacion.explicacion, 'Dif. conciliación = saldo al corte − (saldo anterior + endeudamiento − desendeudamiento); refleja redondeo de centavos.'] : [],
+          f01 ? ['Capital pagado en el periodo: suma de amortizaciones de los meses del periodo.'] : [],
+        ),
+        firmantes: firmantesDelDocumento(firmantes),
       }
     : null
-  const listaFirmantes = FIRMANTES_PREDETERMINADOS.filter((f) => firmantes.has(f))
 
   return (
     <div className="space-y-6">
@@ -88,29 +94,9 @@ export default function DetalleReporte() {
             )}
             <PeriodoEstadoNotice resuelto={resuelto} />
           </div>
-          <fieldset className="mt-4">
-            <legend className="text-xs font-medium text-ink-600">Firmantes (sujetos a autorización)</legend>
-            <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1.5">
-              {FIRMANTES_PREDETERMINADOS.map((f) => (
-                <label key={f} className="flex items-center gap-2 text-xs text-ink-700">
-                  <input
-                    type="checkbox"
-                    checked={firmantes.has(f)}
-                    onChange={(e) =>
-                      setFirmantes((prev) => {
-                        const next = new Set(prev)
-                        if (e.target.checked) next.add(f)
-                        else next.delete(f)
-                        return next
-                      })
-                    }
-                    className="h-3.5 w-3.5 rounded border-ink-300 text-brand-700"
-                  />
-                  {f}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <div className="mt-4">
+            <EditorFirmantes />
+          </div>
           {meta && (
             <div className="mt-5 border-t border-ink-100 pt-4">
               <AccionesReporte
@@ -127,7 +113,7 @@ export default function DetalleReporte() {
           <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
         </div>
       ) : (
-        <DocumentoImprimible meta={meta} orientacion={f02 ? 'horizontal' : 'vertical'} firmantes={listaFirmantes}>
+        <DocumentoImprimible meta={meta} orientacion={f02 ? 'horizontal' : 'vertical'}>
           {f02 && <Formato02Vista f={f02} />}
           {f01 && (
             <div className="overflow-x-auto scrollbar-thin">

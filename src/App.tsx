@@ -16,6 +16,7 @@ import Historico from '@/pages/Historico'
 import CatalogoReportes from '@/pages/reportes/CatalogoReportes'
 import DetalleReporte from '@/pages/reportes/DetalleReporte'
 import ReporteEjecutivo from '@/pages/reportes/ReporteEjecutivo'
+import VistaSeccion from '@/pages/reportes/VistaSeccion'
 import Cargas from '@/pages/Cargas'
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/historico" element={<Historico />} />
           <Route path="/reportes" element={<CatalogoReportes />} />
           <Route path="/reportes/ejecutivo" element={<ReporteEjecutivo />} />
+          <Route path="/reportes/seccion/:id" element={<VistaSeccion />} />
           <Route path="/reportes/:reporteId" element={<DetalleReporte />} />
           <Route path="/cargas" element={<Cargas />} />
           <Route path="/fichas" element={<FichasTecnicas />} />

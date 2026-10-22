@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState, InlineNotice } from '@/components/ui/States'
@@ -123,6 +124,13 @@ export default function SistemaAlertas() {
                   trimestral de seguimiento; la vinculante para el techo de financiamiento es la de Cuenta Pública.
                 </p>
               </div>
+              <div className="flex flex-wrap gap-2">
+              <Link
+                to={`/reportes/seccion/sda-indicadores?p=${encodeURIComponent(periodoReporte)}`}
+                className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+              >
+                PDF / Excel
+              </Link>
               <button
                 type="button"
                 aria-pressed={enReporte}
@@ -139,6 +147,7 @@ export default function SistemaAlertas() {
                 {enReporte && <IconCheck width={12} height={12} />}
                 {enReporte ? 'En el reporte' : 'Agregar al reporte'}
               </button>
+              </div>
             </div>
           </Card>
 
