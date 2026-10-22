@@ -1,0 +1,54 @@
+# Checklist vivo · Deuda Pública · v2
+Fecha de arranque: 21 octubre 2026. **Ninguna tarea se considera implementada por el hecho de estar descrita aquí.**
+
+## Estados y compuertas
+`Propuesto` → `Diseñado` → `Implementado en rama` → `QA técnico` → `Validación interna` → `Validado SAFIN` → `Listo para handoff`.
+Cada elemento requiere evidencia (PR/commit, demo/captura, caso de prueba, quién validó/fecha). No confundir aprobado por el equipo interno con validado por Geovanni/Julia. Las tareas D quedan diferidas.
+
+## Tablero de trabajo
+| ID | Entregable | Iteración | Estado inicial | Validación de aceptación | Evidencia / enlace | Decisión / bloqueo |
+|---|---|---|---|---|---|---|
+| A01 | Filtros de fechas y semántica saldos/flujos | A | Propuesto | Geovanni; Q3, rangos y números | — | — |
+| A02 | Gráficas composición/exportación | A | Propuesto | Geovanni; porcentajes, desagregación créditos, PNG | — | — |
+| A03 | Expediente, documentos, tasas y fichas | A | Propuesto | Geovanni; tasa histórica y múltiples disposiciones | — | — |
+| A04 | Previsualización PDF/Excel institucional | A | Propuesto | SAFIN; cifras iguales, formato 02, identidad aprobada | — | — |
+| B01 | Indicadores Sistema Alertas | B | Propuesto | Víctor + Julia; interpretación y fuente reproducible | — | — |
+| B02 | Comparación interestatal | B | Propuesto | Julia; cortes comparables, fuente oficial | — | — |
+| B03 | Costo financiero | B | Propuesto | Geovanni + Víctor; tasas/costos históricos | — | — |
+| B04 | Proyección básica | B | Propuesto | Víctor; supuestos y carácter ilustrativo | — | — |
+| C01 | Formulario municipal | C | Propuesto | SAFIN/municipio; campos y periodicidad | — | — |
+| C02 | Revisión y consolidación municipal | C | Propuesto | SAFIN; correcciones, faltantes y cierre | — | — |
+| D01 | Handoff técnico | D | Propuesto | Equipo técnico; fuentes, control y seguridad | — | — |
+
+## Checklist transversal por historia
+- [ ] Problema y usuario vinculados con hallazgo real o hipótesis etiquetada.
+- [ ] Fuente, corte temporal, unidades y definiciones visibles.
+- [ ] Datos demo señalados sin ambigüedad; sin cifras oficiales inventadas.
+- [ ] Interacción y navegación existentes preservadas.
+- [ ] Gráfica/tabla accesible y exportable cuando el contenido sea reportable.
+- [ ] PDF/Excel reproducen los mismos filtros y cifras; salida institucional en BORRADOR si no está validada.
+- [ ] Casos vacío, error, límites, diferentes créditos/periodos probados.
+- [ ] Build/test/lint ejecutado o ausencia documentada.
+- [ ] PR/commit, capturas o grabación de demo registrados.
+- [ ] Revisión interna registrada con responsables y fecha.
+- [ ] Feedback de Geovanni / Julia / Víctor / SAFIN registrado según corresponda.
+- [ ] Pendientes y decisiones de alcance actualizados.
+
+## Registro de decisiones
+| Fecha | ID | Decisión | Solicitante | Responsable | Evidencia | Impacto |
+|---|---|---|---|---|---|---|
+| 2026-10-21 | GENERAL | Se priorizan A y B en paralelo; C conceptual; D después | Equipo de producto, propuesta de trabajo | Por asignar | Esta estrategia | Alcance provisional |
+| 2026-10-21 | A (todas) | Se agrega Vitest para pruebas de reglas de corte y cálculo | Paco Reyes | Paco Reyes | Rama `feat/deuda-iteracion-A` | Nuevo script `npm test` |
+| 2026-10-21 | A02, A04 | Exportación: `html-to-image` (PNG/SVG), `exceljs` (Excel con celdas reales), PDF vía impresión del navegador + CSS de impresión | Paco Reyes | Paco Reyes | Rama `feat/deuda-iteracion-A` | Dependencias nuevas; se instalan al implementar cada prompt |
+| 2026-10-21 | A (todas) | Sin transcripciones 13 y 20 oct disponibles; se trabaja con `00_estrategia_producto.md` y handover de Víctor | Paco Reyes | Paco Reyes | — | Hallazgos citados de forma indirecta |
+| 2026-10-21 | A02, A04 | Identidad visual basada en la paleta guinda del Gobierno Federal, sin logos por ahora; priorizar neutros para lectura de datos | Paco Reyes | Paco Reyes | — | Espacio de imagen institucional queda como pendiente de autorización |
+| 2026-10-21 | A04 | Formato 02 de disciplina financiera se toma de una hoja de los Excel en `Archivos deuda pública/` (fuera del repo) | Paco Reyes | Paco Reyes | Por ubicar hoja exacta | Referencia de estructura, no de cifras |
+| 2026-10-21 | A03 | Historial de tasas/sobretasas como mock declarativo etiquetado DEMO; BBVA con 9 disposiciones sin importes inventados | Paco Reyes | Paco Reyes | — | Requiere datos reales antes de validar |
+| 2026-10-21 | GENERAL | Paquete de estrategia versionado en `docs/paquete_estrategia/`; handover de Víctor queda fuera del repo | Paco Reyes | Paco Reyes | Rama `feat/deuda-iteracion-A` | Checklist se actualiza con cada entrega |
+
+## Guion para revisión interna (20–30 minutos)
+1. Recordar valor operativo validado con Geovanni y lo no validado (cálculos).
+2. Demo A: cortes, composición visual y exportable, ficha crédito, reporte institucional.
+3. Demo B: 2–4 indicadores seleccionados explicando fuente, periodo, interpretación, límites.
+4. Demo C: flujo municipal como hipótesis, definir si se investiga con SAFIN.
+5. Cerrar decisiones: qué se valida con Julia/Geovanni, datos por solicitar, responsables, fecha y alcance aprobado.
