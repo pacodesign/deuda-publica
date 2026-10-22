@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useAppState } from '@/context/AppStateContext'
 import { IconCheck } from '@/components/icons'
+import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { ATRIBUTO_NO_EXPORTAR, exportarNodoComoImagen, nombreArchivo, type FormatoImagen } from '@/utils/exportarGrafica'
 import { formatDateLong } from '@/utils/format'
 
@@ -106,6 +107,7 @@ export function ChartFrame({
   tabla,
   nota,
   ayuda,
+  fichaId,
   children,
 }: {
   graficaId: string
@@ -120,6 +122,8 @@ export function ChartFrame({
   nota?: string
   /** Indicación de uso en pantalla; no se exporta. */
   ayuda?: string
+  /** Ficha técnica del indicador que muestra la gráfica (botón ⓘ, no se exporta). */
+  fichaId?: string
   children: ReactNode
 }) {
   const areaRef = useRef<HTMLDivElement>(null)
@@ -149,9 +153,16 @@ export function ChartFrame({
       <div ref={areaRef} className="bg-white p-5">
         <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id={tituloId} className="text-sm font-semibold text-ink-900">
-              {titulo}
-            </h2>
+            <div className="flex items-center gap-1">
+              <h2 id={tituloId} className="text-sm font-semibold text-ink-900">
+                {titulo}
+              </h2>
+              {fichaId && (
+                <span {...{ [ATRIBUTO_NO_EXPORTAR]: true }}>
+                  <FichaBoton fichaId={fichaId} />
+                </span>
+              )}
+            </div>
             <p className="mt-0.5 text-xs text-ink-500">{subtitulo}</p>
           </div>
           <div {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="flex flex-wrap items-center gap-1.5">
