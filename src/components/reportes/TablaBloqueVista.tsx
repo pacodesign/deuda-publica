@@ -6,6 +6,7 @@ export function formatearCelda(valor: Celda, tipo: TipoCelda): string {
   if (typeof valor === 'string') return valor
   if (tipo === 'moneda') return formatCurrency(valor)
   if (tipo === 'porcentaje') return `${valor.toFixed(1)} %`
+  if (tipo === 'decimal') return valor.toFixed(2)
   return String(valor)
 }
 

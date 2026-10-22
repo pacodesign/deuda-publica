@@ -49,9 +49,9 @@ describe('Excel = modelo', () => {
       b.tabla.filas.forEach((f, j) => {
         expect(valoresFila(ws, inicio + j)).toEqual(f.celdas.map((c) => (c === null ? 'Sin dato' : c)))
       })
-      // los importes son números, no texto
-      const monedaCol = b.tabla.columnas.findIndex((c) => c.tipo === 'moneda') + 1
-      expect(typeof ws.getRow(inicio).getCell(monedaCol).value).toBe('number')
+      // las cifras son números, no texto
+      const col = b.tabla.columnas.findIndex((c) => c.tipo !== 'texto') + 1
+      expect(typeof ws.getRow(inicio).getCell(col).value).toBe('number')
     })
   })
 

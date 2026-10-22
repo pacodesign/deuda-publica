@@ -48,10 +48,14 @@ export default function ReporteEjecutivo() {
     periodo: unicos(elementos.map((x) => x.e.etiquetaPeriodo)).join(' · ') || '—',
     corte: unicos(bloques.map((b) => monthLabel(b.corte).toLowerCase())).join(' · ') || '—',
     generado: fechaGeneracionHoy(),
-    fuente: 'Prototipo Deuda Pública SAFIN · archivos por acreedor (datos simulados)',
+    fuente:
+      'Prototipo Deuda Pública SAFIN · archivos por acreedor (datos simulados)' +
+      (bloques.some((b) => b.id === 'sda-indicadores') ? ' · SHCP, Sistema de Alertas (datos oficiales)' : ''),
     estado: 'BORRADOR · No validado por SAFIN',
     advertencias: [
-      'Cifras de demostración, no oficiales.',
+      ...(bloques.some((b) => b.id === 'sda-indicadores')
+        ? ['El bloque del Sistema de Alertas usa datos oficiales publicados por SHCP; el resto son cifras de demostración, no oficiales.']
+        : ['Cifras de demostración, no oficiales.']),
       ...(unicos(elementos.map((x) => x.e.periodo)).length > 1 ? ['El reporte combina elementos de periodos distintos; revisa el periodo de cada uno.'] : []),
       ...(elementos.some((x) => x.parcial) ? ['Incluye periodos parciales: el saldo corresponde al último cierre disponible.'] : []),
       ...(elementos.some((x) => !x.bloque) ? ['Algún elemento no tiene datos para su periodo y se omite.'] : []),

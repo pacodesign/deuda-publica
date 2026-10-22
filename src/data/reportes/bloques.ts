@@ -15,9 +15,20 @@ import {
   comparativoSaldoAnioAnterior,
 } from '../composicion'
 import { monthLabel } from '@/utils/dates'
+import {
+  ENTIDAD_PROPIA,
+  ETIQUETA_RANGO,
+  ETIQUETA_RESULTADO,
+  INDICADORES_SDA,
+  etiquetaPeriodoSda,
+  fuenteMedicion,
+  medicionPublicada,
+  periodoSdaParaCorte,
+  reproducirCampeche,
+} from '../sda'
 import { resolverPeriodo, type Periodo } from '@/utils/periodos'
 
-export type TipoCelda = 'texto' | 'moneda' | 'porcentaje'
+export type TipoCelda = 'texto' | 'moneda' | 'porcentaje' | 'decimal'
 export type Celda = string | number | null
 
 export interface ColumnaBloque {
@@ -59,7 +70,73 @@ export const BLOQUES_DISPONIBLES: DefinicionBloque[] = [
   { id: 'composicion-financiamiento', titulo: 'Participación por tipo de financiamiento', tieneGrafica: true },
   { id: 'composicion-acreedor', titulo: 'Participación por acreedor y crédito', tieneGrafica: true },
   { id: 'comparativo-saldo-anio-anterior', titulo: 'Saldo a diciembre anterior vs saldo al corte', tieneGrafica: true },
+  { id: 'sda-indicadores', titulo: 'Sistema de Alertas · indicadores de Campeche', tieneGrafica: false },
 ]
+
+/** Fin de trimestre 'YYYY-MM' de una medición 'YYYY-nT'. */
+const finTrimestre = (p: string) => `${p.slice(0, 4)}-${String(Number(p[5]) * 3).padStart(2, '0')}`
+
+/**
+ * Indicadores publicados por SHCP para la última medición disponible al cierre del
+ * periodo elegido. Datos oficiales (no de demostración); el recálculo va aparte.
+ */
+function bloqueSistemaAlertas(periodo: Periodo): BloqueReporte | null {
+  const medicion = periodoSdaParaCorte(periodo.fin)
+  if (!medicion) return null
+  const pub = medicionPublicada(ENTIDAD_PROPIA, medicion)
+  const repro = reproducirCampeche(medicion)
+  const fuente = fuenteMedicion(medicion)
+  if (!pub || !fuente) return null
+  const valores = [pub.ind1, pub.ind2, pub.ind3]
+  const rangos = [pub.rango1, pub.rango2, pub.rango3]
+  const usoAnterior = finTrimestre(medicion) < periodo.fin.slice(0, 7) && periodo.tipo !== 'mes'
+  return {
+    id: 'sda-indicadores',
+    titulo: `Sistema de Alertas · ${ENTIDAD_PROPIA}, ${etiquetaPeriodoSda(medicion)}`,
+    subtitulo: 'Porcentajes publicados por SHCP y recálculo propio con las variables publicadas',
+    etiquetaPeriodo: `Medición ${etiquetaPeriodoSda(medicion)}`,
+    corte: finTrimestre(medicion),
+    tabla: {
+      columnas: [
+        { header: 'Indicador', tipo: 'texto' },
+        { header: 'Publicado SHCP (%)', tipo: 'porcentaje' },
+        { header: 'Rango publicado', tipo: 'texto' },
+        { header: 'Recálculo propio (%)', tipo: 'porcentaje' },
+        { header: 'Diferencia (pp)', tipo: 'decimal' },
+        { header: '¿Se reproduce?', tipo: 'texto' },
+      ],
+      filas: [
+        ...INDICADORES_SDA.map((d, i) => ({
+          celdas: [
+            `${d.numero}. ${d.siglas}`,
+            valores[i],
+            rangos[i] === null ? null : `${ETIQUETA_RANGO[rangos[i]!] ?? '—'} (código ${rangos[i]})`,
+            repro ? repro[i].propio : null,
+            repro ? repro[i].diferenciaPp : null,
+            repro ? (repro[i].reproducido ? 'Sí' : 'No') : 'Sin variables',
+          ] as Celda[],
+        })),
+        {
+          celdas: [
+            'Resultado del Sistema de Alertas',
+            '—',
+            `${ETIQUETA_RESULTADO[pub.resultadoCodigo] ?? '—'} (código ${pub.resultadoCodigo})`,
+            '—',
+            '—',
+            '',
+          ] as Celda[],
+        },
+      ],
+    },
+    notas: [
+      `Fuente: ${fuente.titulo}. Archivo ${fuente.archivo} (${fuente.url}).`,
+      'Dato oficial publicado por SHCP; no son datos de demostración. Medición trimestral de seguimiento: la vinculante para el techo es la de Cuenta Pública.',
+      'Las etiquetas de rango y resultado se deducen de los códigos del archivo (no traen leyenda). El prototipo no calcula semáforo propio.',
+      'Recálculo propio con las fórmulas del handover sobre las variables publicadas; es una verificación, no un dato oficial.',
+      ...(usoAnterior ? [`El trimestre del periodo elegido aún no está publicado; se usa la última medición disponible (${etiquetaPeriodoSda(medicion)}).`] : []),
+    ],
+  }
+}
 
 const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
 
@@ -77,6 +154,7 @@ function tablaDesglose(encabezado: string, items: DesgloseItem[], total: number)
 
 /** Construye un bloque para un periodo; null si el periodo no tiene corte o el bloque no aplica. */
 export function construirBloque(id: string, periodo: Periodo): BloqueReporte | null {
+  if (id === 'sda-indicadores') return bloqueSistemaAlertas(periodo)
   const resuelto = resolverPeriodo(periodo, DISPONIBILIDAD)
   const corte = resuelto.corteSaldo
   if (!corte) return null

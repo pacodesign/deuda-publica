@@ -23,6 +23,9 @@ export interface FichaTecnica {
 }
 
 const ESTADO = 'Propuesta · pendiente de validación SAFIN'
+const ESTADO_SDA = 'Definición normativa; valores publicados por SHCP · umbrales por confirmar (P-01) · interpretación pendiente de validación SAFIN'
+const UMBRALES =
+  'Umbrales de referencia según el Reglamento (vía notas del CEFP): ind1 ≤ 100 % bajo, ≤ 200 % medio; ind2 ≤ 7.5 % bajo, ≤ 15 % medio; ind3 ≤ 7.5 % bajo, ≤ 12.5 % medio. Pendientes de confirmar con la metodología vigente; el prototipo no calcula semáforo propio.'
 const FUENTE_PROTOTIPO = 'Archivos Excel por acreedor (F1): pagos por disposición. En el prototipo, datos simulados.'
 
 export const FICHAS_TECNICAS: FichaTecnica[] = [
@@ -126,6 +129,52 @@ export const FICHAS_TECNICAS: FichaTecnica[] = [
     notas: ['Variación nominal; la variación real con INPC queda para la iteración B.'],
     referencia: '07_reglas_de_calculo.md §7',
     estado: ESTADO,
+  },
+  {
+    id: 'sda-ind1',
+    nombre: 'Sistema de Alertas · Indicador 1 (DyO / ILD)',
+    tipo: 'Proporción',
+    definicion: 'Deuda pública y obligaciones sobre ingresos de libre disposición (LDF art. 44; Reglamento del Sistema de Alertas).',
+    formula: 'ind1 = deuda y obligaciones al cierre del trimestre / ILD de los últimos doce meses × 100',
+    unidad: '% de los ILD',
+    fuente: 'SHCP · Sistema de Alertas (F4): archivo de resultados y archivo de variables de la entidad.',
+    periodicidad: 'Trimestral (seguimiento) y Cuenta Pública (vinculante)',
+    reglaPeriodo: 'Se muestra la medición publicada del trimestre; no se calcula para meses sueltos.',
+    notas: [
+      UMBRALES,
+      'Entes distintos de la administración centralizada se computan con factor 0.5 (nota del archivo de variables de SHCP).',
+      'Bono cupón cero: SHCP reporta el saldo neto e informa el valor nominal en observaciones (relevante para el pendiente P-02).',
+    ],
+    referencia: '07_reglas_de_calculo.md §5–6 · 10_supuestos_y_pendientes.md P-01, P-02, P-04',
+    estado: ESTADO_SDA,
+  },
+  {
+    id: 'sda-ind2',
+    nombre: 'Sistema de Alertas · Indicador 2 (SDyPI / ILD)',
+    tipo: 'Proporción',
+    definicion: 'Servicio de la deuda y de obligaciones sobre ingresos de libre disposición.',
+    formula: 'ind2 = (amortizaciones + intereses + comisiones + otros gastos, doce meses) / ILD de doce meses × 100',
+    unidad: '% de los ILD',
+    fuente: 'SHCP · Sistema de Alertas (F4).',
+    periodicidad: 'Trimestral y Cuenta Pública',
+    reglaPeriodo: 'Medición publicada del trimestre; flujos de los cuatro trimestres que terminan en él.',
+    notas: [UMBRALES, 'Las amortizaciones anticipadas se excluyen; el trato de los refinanciamientos está por confirmar (P-03).'],
+    referencia: '07_reglas_de_calculo.md §5–6 · P-01, P-03, P-04',
+    estado: ESTADO_SDA,
+  },
+  {
+    id: 'sda-ind3',
+    nombre: 'Sistema de Alertas · Indicador 3 (OCPyPC / IT)',
+    tipo: 'Proporción',
+    definicion: 'Obligaciones a corto plazo y proveedores y contratistas, menos efectivo, sobre ingresos totales.',
+    formula: 'ind3 = (obligaciones de corto plazo + proveedores y contratistas − efectivo, bancos e inversiones temporales) / ingresos totales de doce meses × 100',
+    unidad: '% de los ingresos totales',
+    fuente: 'SHCP · Sistema de Alertas (F4).',
+    periodicidad: 'Trimestral y Cuenta Pública',
+    reglaPeriodo: 'Medición publicada del trimestre.',
+    notas: [UMBRALES, 'Un valor negativo significa que el efectivo supera las obligaciones de corto plazo.'],
+    referencia: '07_reglas_de_calculo.md §5–6 · P-01, P-04',
+    estado: ESTADO_SDA,
   },
 ]
 
