@@ -9,7 +9,7 @@ Cada elemento requiere evidencia (PR/commit, demo/captura, caso de prueba, quié
 | ID | Entregable | Iteración | Estado inicial | Validación de aceptación | Evidencia / enlace | Decisión / bloqueo |
 |---|---|---|---|---|---|---|
 | A01 | Filtros de fechas y semántica saldos/flujos | A | Implementado en rama (QA técnico automatizado OK; falta revisión interna) | Geovanni; Q3, rangos y números | Rama `feat/deuda-iteracion-A`, commits `61d216c`…`5c5b078`; 21 pruebas Vitest + build OK; capturas Q3 parcial/completo, sin corte, comparativo, móvil (2026-10-21) | Validar con Geovanni: periodo parcial muestra flujos disponibles y saldo al último cierre; comparación nominal (sin INPC); rango por mes; cortes publicados = meses cargados. Detalle de crédito y reportes aún usan corte actual (A03/A04) |
-| A02 | Gráficas composición/exportación | A | Propuesto | Geovanni; porcentajes, desagregación créditos, PNG | — | — |
+| A02 | Gráficas composición/exportación | A | Implementado en rama (QA técnico automatizado OK; falta revisión interna) | Geovanni; porcentajes, desagregación créditos, PNG | Rama `feat/deuda-iteracion-A`, commits `5760104`…`3f38532`; 30 pruebas Vitest + build OK; prueba automatizada de descarga PNG/SVG, tooltip, tabla y "Agregar al reporte"; entrega `docs/entregas/A02_graficas_exportables.md` (2026-10-21) | Validar con Geovanni: barras en lugar de pastel; color por tipo de banca; comparativo vs diciembre anterior. La selección "Para reporte" se consume en A04 |
 | A03 | Expediente, documentos, tasas y fichas | A | Propuesto | Geovanni; tasa histórica y múltiples disposiciones | — | — |
 | A04 | Previsualización PDF/Excel institucional | A | Propuesto | SAFIN; cifras iguales, formato 02, identidad aprobada | — | — |
 | B01 | Indicadores Sistema Alertas | B | Propuesto | Víctor + Julia; interpretación y fuente reproducible | — | — |
@@ -44,6 +44,8 @@ Cada elemento requiere evidencia (PR/commit, demo/captura, caso de prueba, quié
 | 2026-10-21 | A02, A04 | Identidad visual basada en la paleta guinda del Gobierno Federal, sin logos por ahora; priorizar neutros para lectura de datos | Paco Reyes | Paco Reyes | — | Espacio de imagen institucional queda como pendiente de autorización |
 | 2026-10-21 | A04 | Formato 02 de disciplina financiera se toma de una hoja de los Excel en `Archivos deuda pública/` (fuera del repo) | Paco Reyes | Paco Reyes | Por ubicar hoja exacta | Referencia de estructura, no de cifras |
 | 2026-10-21 | A03 | Historial de tasas/sobretasas como mock declarativo etiquetado DEMO; BBVA con 9 disposiciones sin importes inventados | Paco Reyes | Paco Reyes | — | Requiere datos reales antes de validar |
+| 2026-10-21 | A02 | Gráficas en pantalla nueva "Composición"; botón "Agregar al reporte" desde A02, consumido en A04 | Paco Reyes | Paco Reyes | Rama `feat/deuda-iteracion-A` | Nueva entrada en el menú |
+| 2026-10-21 | A02 | Paleta de gráficas guinda `#9F2241` + verde `#0F8A70` (validada en luminosidad, croma, daltonismo y contraste); barras horizontales en lugar de pastel | Equipo de producto | Paco Reyes | `src/components/charts/paleta.ts` | Pastel queda como opción si Geovanni lo pide |
 | 2026-10-21 | GENERAL | Paquete de estrategia versionado en `docs/paquete_estrategia/`; handover de Víctor queda fuera del repo | Paco Reyes | Paco Reyes | Rama `feat/deuda-iteracion-A` | Checklist se actualiza con cada entrega |
 
 ## Guion para revisión interna (20–30 minutos)
