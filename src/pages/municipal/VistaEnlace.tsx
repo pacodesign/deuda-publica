@@ -6,6 +6,9 @@ import { MUNICIPIOS_CAMPECHE, nuevaObligacion, resumirCaptura, validarCaptura, t
 import { formatCurrency } from '@/utils/format'
 import { monthLabel } from '@/utils/dates'
 import { FormularioObligacion } from './FormularioObligacion'
+import { puede } from '@/data/municipal/flujo'
+import { etiquetaEstado } from '@/data/municipal/consolidado'
+import { etiquetaCampo } from './PanelRevision'
 import type { EstadoMunicipalApi } from './useEstadoMunicipal'
 
 const PASOS = ['Municipio y periodo', 'Declaración', 'Obligaciones', 'Revisión y envío'] as const
@@ -34,6 +37,7 @@ export function VistaEnlace({
   setMes: (m: string) => void
 }) {
   const [paso, setPaso] = useState(0)
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
   const { periodos } = api.estado
 
   // Cada municipio y periodo es una captura distinta: se empieza desde el primer paso.
@@ -82,7 +86,10 @@ export function VistaEnlace({
 
   const c = api.captura(mesActivo, municipioActivo)
   const errores = validarCaptura(c)
-  const enviado = c.estado === 'enviado'
+  // "enviado" aquí significa "fuera de las manos del Enlace": en revisión, validado o congelado.
+  const enviado = !puede(c, 'enlace', 'editar')
+  const observada = c.estado === 'observado'
+  const pendientesSafin = c.observaciones.filter((o) => !o.atendida)
   const resumen = resumirCaptura(c)
   const actualizar = (f: Parameters<typeof api.actualizarCaptura>[2]) => api.actualizarCaptura(mesActivo, municipioActivo, f)
   const pasoVisible = c.declaracion === 'sin-deuda' && paso === 2 ? 3 : paso
@@ -94,7 +101,7 @@ export function VistaEnlace({
         {selectores}
         <p className="mt-3 text-[11px] text-ink-500" aria-live="polite">
           {enviado
-            ? `Enviado (simulado) el ${new Date(c.enviado!).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}`
+            ? `${etiquetaEstado(c.estado)} · último envío (simulado) el ${new Date(c.enviado!).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })} · versión ${c.versiones.length}`
             : !api.almacenDisponible
               ? 'Este navegador no permite guardar: los cambios se perderán al recargar.'
               : c.actualizado
@@ -103,10 +110,28 @@ export function VistaEnlace({
         </p>
       </Card>
 
-      {enviado && (
+      {(c.estado === 'enviado' || c.estado === 'corregido') && (
         <InlineNotice tone="success">
-          Reporte de {municipioActivo} para {etiquetaMes} enviado <strong>(simulado)</strong>: no se transmitió a ningún servidor; quedó en
-          este navegador. La revisión de SAFIN se prototipa en C02.
+          Reporte de {municipioActivo} para {etiquetaMes} {c.estado === 'corregido' ? 'corregido y reenviado' : 'enviado'} <strong>(simulado)</strong>:
+          no se transmitió a ningún servidor; quedó en este navegador y está en revisión de SAFIN.
+        </InlineNotice>
+      )}
+      {(c.estado === 'validado' || c.estado === 'congelado') && (
+        <InlineNotice tone="success">
+          SAFIN {c.estado === 'congelado' ? 'validó y congeló' : 'validó'} el reporte de {etiquetaMes} (versión {c.versiones.length}). Ya no se modifica.
+        </InlineNotice>
+      )}
+      {observada && (
+        <InlineNotice tone="warning">
+          <strong>SAFIN observó el reporte y lo devolvió.</strong> Corrige y reenvía:
+          <ul className="mt-1 list-disc pl-4">
+            {pendientesSafin.map((o) => (
+              <li key={o.id}>
+                {etiquetaCampo(o.campo)}
+                {o.obligacionId ? ` · ${c.obligaciones.find((x) => x.id === o.obligacionId)?.acreedor ?? 'obligación'}` : ''}: {o.texto}
+              </li>
+            ))}
+          </ul>
         </InlineNotice>
       )}
 
@@ -197,6 +222,7 @@ export function VistaEnlace({
               numero={i + 1}
               errores={errores.filter((e) => e.obligacionId === o.id)}
               soloLectura={enviado}
+              observaciones={pendientesSafin.filter((x) => x.obligacionId === o.id)}
               sinMovimientos={c.declaracion === 'sin-movimientos'}
               onCambio={(nueva) => actualizar((x) => ({ ...x, obligaciones: x.obligaciones.map((y) => (y.id === o.id ? nueva : y)) }))}
               onEliminar={() => actualizar((x) => ({ ...x, obligaciones: x.obligaciones.filter((y) => y.id !== o.id) }))}
@@ -251,11 +277,16 @@ export function VistaEnlace({
             <button
               type="button"
               disabled={errores.length > 0}
-              onClick={() => api.enviarCaptura(mesActivo, municipioActivo)}
+              onClick={() => setErrorEnvio(api.enviarCaptura(mesActivo, municipioActivo))}
               className="mt-4 rounded-md bg-brand-800 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
-              Enviar a SAFIN (simulado)
+              {observada ? 'Reenviar corrección (simulado)' : 'Enviar a SAFIN (simulado)'}
             </button>
+          )}
+          {errorEnvio && (
+            <p role="alert" className="mt-2 text-xs text-red-700">
+              {errorEnvio}
+            </p>
           )}
         </Card>
       )}

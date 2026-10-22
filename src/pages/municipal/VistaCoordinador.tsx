@@ -5,10 +5,15 @@ import { Badge } from '@/components/ui/Badge'
 import { Drawer } from '@/components/ui/Drawer'
 import { EmptyState, InlineNotice } from '@/components/ui/States'
 import { MUNICIPIOS_CAMPECHE, textoInvitacion, type EstadoCaptura } from '@/data/municipal'
+import { etiquetaEstado } from '@/data/municipal/consolidado'
 import { addMonths, monthLabel } from '@/utils/dates'
+import { PanelRevision } from './PanelRevision'
+import { ConsolidadoMunicipal } from './ConsolidadoMunicipal'
 import type { EstadoMunicipalApi } from './useEstadoMunicipal'
 
-const ETIQUETA_ESTADO: Record<EstadoCaptura, string> = { 'sin-iniciar': 'Sin iniciar', borrador: 'Borrador', enviado: 'Enviado (simulado)' }
+const ESTADOS: EstadoCaptura[] = ['sin-iniciar', 'borrador', 'enviado', 'observado', 'corregido', 'validado', 'congelado']
+const REVISABLES: EstadoCaptura[] = ['enviado', 'observado', 'corregido', 'validado', 'congelado']
+const TONO: Partial<Record<EstadoCaptura, 'brand' | 'neutral'>> = { enviado: 'brand', corregido: 'brand' }
 
 /** Meses que SAFIN puede abrir: los 12 anteriores al mes en curso. */
 function mesesAbribles(): string[] {
@@ -22,9 +27,14 @@ export function enlaceEnlaceMunicipal(municipio: string, mes: string): string {
   return `${base}#/municipal?rol=enlace&municipio=${encodeURIComponent(municipio)}&mes=${mes}`
 }
 
+const diasDesde = (iso: string | null) => (iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)) : null)
+
 export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi; mes: string | null; setMes: (m: string) => void }) {
   const opciones = mesesAbribles()
+  const [pestana, setPestana] = useState<'bandeja' | 'consolidado'>('bandeja')
   const [mesNuevo, setMesNuevo] = useState(opciones[0])
+  const [filtro, setFiltro] = useState<EstadoCaptura | 'todos'>('todos')
+  const [revisando, setRevisando] = useState<string | null>(null)
   const [invitacion, setInvitacion] = useState<string | null>(null)
   const [copiado, setCopiado] = useState(false)
   const { periodos } = api.estado
@@ -41,117 +51,203 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
 
   const textoInv = invitacion && activo ? textoInvitacion(invitacion, monthLabel(activo).toLowerCase(), enlaceEnlaceMunicipal(invitacion, activo)) : ''
   const conteo = (e: EstadoCaptura) => (activo ? MUNICIPIOS_CAMPECHE.filter((m) => api.captura(activo, m).estado === e).length : 0)
+  const visibles = activo ? MUNICIPIOS_CAMPECHE.filter((m) => filtro === 'todos' || api.captura(activo, m).estado === filtro) : []
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader title="Abrir periodo de reporte" subtitle="Periodicidad mensual: hipótesis por confirmar con SAFIN" />
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="w-56">
-            <Select label="Mes" value={mesNuevo} onChange={(e) => setMesNuevo(e.target.value)}>
-              {opciones.map((m) => (
-                <option key={m} value={m}>
-                  {monthLabel(m)}
-                  {periodos.includes(m) ? ' · abierto' : ''}
-                </option>
-              ))}
-            </Select>
-          </div>
+      <div role="tablist" aria-label="Vista del coordinador" className="flex gap-4 border-b border-ink-200" data-no-imprimir>
+        {(
+          [
+            ['bandeja', 'Bandeja de revisión'],
+            ['consolidado', 'Consolidado'],
+          ] as const
+        ).map(([id, label]) => (
           <button
+            key={id}
             type="button"
-            disabled={periodos.includes(mesNuevo)}
-            onClick={() => {
-              api.abrirPeriodo(mesNuevo)
-              setMes(mesNuevo)
-            }}
-            className="rounded-md bg-brand-800 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+            role="tab"
+            aria-selected={pestana === id}
+            onClick={() => setPestana(id)}
+            className={`-mb-px border-b-2 px-1 pb-2 text-sm font-medium ${pestana === id ? 'border-brand-800 text-brand-800' : 'border-transparent text-ink-500 hover:text-ink-700'}`}
           >
-            Abrir periodo
+            {label}
           </button>
-        </div>
-        {periodos.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-ink-500">Periodos abiertos:</span>
-            {periodos.map((p) => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={p === activo}
-                onClick={() => setMes(p)}
-                className={`rounded-full border px-2.5 py-1 ${p === activo ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'}`}
-              >
-                {monthLabel(p)}
-              </button>
-            ))}
-          </div>
-        )}
-      </Card>
+        ))}
+      </div>
 
-      {!activo ? (
-        <EmptyState title="Aún no hay periodos abiertos" description="Abre un mes para que los Enlaces municipales puedan reportar." />
+      {pestana === 'consolidado' ? (
+        <ConsolidadoMunicipal api={api} />
       ) : (
-        <Card padded={false}>
-          <div className="p-5 pb-3">
-            <CardHeader
-              title={`Municipios · ${monthLabel(activo)}`}
-              subtitle={`Sin iniciar ${conteo('sin-iniciar')} · Borrador ${conteo('borrador')} · Enviado ${conteo('enviado')} · catálogo de 13 municipios a confirmar con SAFIN`}
-            />
-          </div>
-          <div className="overflow-x-auto scrollbar-thin">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-ink-200 text-left text-[11px] uppercase tracking-wide text-ink-500">
-                  <th className="px-5 py-2">Municipio</th>
-                  <th className="px-3 py-2">Estado</th>
-                  <th className="px-3 py-2">Última actualización</th>
-                  <th className="px-5 py-2 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {MUNICIPIOS_CAMPECHE.map((m) => {
-                  const c = api.captura(activo, m)
-                  return (
-                    <tr key={m} className="border-b border-ink-100 last:border-0">
-                      <td className="px-5 py-2.5 font-medium text-ink-800">{m}</td>
-                      <td className="px-3 py-2.5">
-                        <Badge tone={c.estado === 'enviado' ? 'brand' : 'neutral'}>{ETIQUETA_ESTADO[c.estado]}</Badge>
-                      </td>
-                      <td className="px-3 py-2.5 text-xs text-ink-500">
-                        {c.actualizado ? new Date(c.actualizado).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
-                      </td>
-                      <td className="px-5 py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCopiado(false)
-                            setInvitacion(m)
-                          }}
-                          className="rounded-md border border-ink-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-700 hover:bg-ink-50"
-                        >
-                          Preparar invitación
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+        <>
+          <Card>
+            <CardHeader title="Periodos de reporte" subtitle="Periodicidad mensual: hipótesis por confirmar con SAFIN" />
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="w-56">
+                <Select label="Mes" value={mesNuevo} onChange={(e) => setMesNuevo(e.target.value)}>
+                  {opciones.map((m) => (
+                    <option key={m} value={m}>
+                      {monthLabel(m)}
+                      {periodos.includes(m) ? ' · abierto' : ''}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <button
+                type="button"
+                disabled={periodos.includes(mesNuevo)}
+                onClick={() => {
+                  api.abrirPeriodo(mesNuevo)
+                  setMes(mesNuevo)
+                }}
+                className="rounded-md bg-brand-800 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+              >
+                Abrir periodo
+              </button>
+            </div>
+            {periodos.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-ink-500">Periodos abiertos:</span>
+                {periodos.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={p === activo}
+                    onClick={() => {
+                      setMes(p)
+                      setRevisando(null)
+                    }}
+                    className={`rounded-full border px-2.5 py-1 ${p === activo ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'}`}
+                  >
+                    {monthLabel(p)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </Card>
 
-      <Card>
-        <CardHeader title="Datos de demostración" subtitle="Borra los periodos y capturas guardados en este navegador." />
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm('¿Borrar todos los periodos y capturas de demostración de este navegador?')) api.restablecer()
-          }}
-          className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
-        >
-          Restablecer datos de demostración
-        </button>
-      </Card>
+          {!activo ? (
+            <EmptyState title="Aún no hay periodos abiertos" description="Abre un mes o carga el escenario de demostración (abajo)." />
+          ) : (
+            <Card padded={false}>
+              <div className="p-5 pb-3">
+                <CardHeader
+                  title={`Bandeja · ${monthLabel(activo)}`}
+                  subtitle={`${ESTADOS.map((e) => `${etiquetaEstado(e)} ${conteo(e)}`).join(' · ')} · catálogo de 13 municipios a confirmar`}
+                />
+                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Filtrar por estado">
+                  {(['todos', ...ESTADOS] as const).map((e) => (
+                    <button
+                      key={e}
+                      type="button"
+                      role="radio"
+                      aria-checked={filtro === e}
+                      onClick={() => setFiltro(e)}
+                      className={`rounded-full border px-2.5 py-1 text-xs ${filtro === e ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'}`}
+                    >
+                      {e === 'todos' ? 'Todos' : etiquetaEstado(e)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="overflow-x-auto scrollbar-thin">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-ink-200 text-left text-[11px] uppercase tracking-wide text-ink-500">
+                      <th className="px-5 py-2">Municipio</th>
+                      <th className="px-3 py-2">Estado</th>
+                      <th className="px-3 py-2">Versión</th>
+                      <th className="px-3 py-2">Días desde el envío</th>
+                      <th className="px-3 py-2">Observaciones pendientes</th>
+                      <th className="px-5 py-2 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibles.map((m) => {
+                      const c = api.captura(activo, m)
+                      const dias = diasDesde(c.enviado)
+                      return (
+                        <tr key={m} className={`border-b border-ink-100 last:border-0 ${revisando === m ? 'bg-brand-50/40' : ''}`}>
+                          <td className="px-5 py-2.5 font-medium text-ink-800">{m}</td>
+                          <td className="px-3 py-2.5">
+                            <Badge tone={TONO[c.estado] ?? 'neutral'}>{etiquetaEstado(c.estado)}</Badge>
+                          </td>
+                          <td className="px-3 py-2.5 text-xs text-ink-600">{c.versiones.length ? `v${c.versiones.length}` : '—'}</td>
+                          <td className="px-3 py-2.5 text-xs tabular-nums text-ink-600">{dias === null ? '—' : dias}</td>
+                          <td className="px-3 py-2.5 text-xs text-ink-600">{c.observaciones.filter((o) => !o.atendida).length || '—'}</td>
+                          <td className="px-5 py-2.5 text-right">
+                            {REVISABLES.includes(c.estado) ? (
+                              <button
+                                type="button"
+                                onClick={() => setRevisando(m)}
+                                className="rounded-md border border-ink-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                              >
+                                Revisar
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCopiado(false)
+                                  setInvitacion(m)
+                                }}
+                                className="rounded-md border border-ink-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                              >
+                                Preparar invitación
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                    {visibles.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-5 py-6 text-center text-xs text-ink-400">
+                          Ningún municipio en este estado.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
+
+          {activo && revisando && (
+            <PanelRevision key={`${activo}|${revisando}`} api={api} c={api.captura(activo, revisando)} onCerrar={() => setRevisando(null)} />
+          )}
+
+          <Card>
+            <CardHeader title="Datos de demostración" subtitle="Solo en este navegador. El escenario usa acreedores genéricos y montos ficticios marcados DEMO." />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('¿Cargar el escenario de demostración (3T 2026)? Reemplaza lo capturado en este navegador.')) {
+                    api.cargarEscenario()
+                    setMes('2026-09')
+                    setRevisando(null)
+                  }
+                }}
+                className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+              >
+                Cargar escenario de demostración
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('¿Borrar todos los periodos y capturas de demostración de este navegador?')) {
+                    api.restablecer()
+                    setRevisando(null)
+                  }
+                }}
+                className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+              >
+                Restablecer datos de demostración
+              </button>
+            </div>
+          </Card>
+        </>
+      )}
 
       <Drawer open={invitacion !== null} onClose={() => setInvitacion(null)} title={`Invitación · ${invitacion ?? ''}`} subtitle="Texto preparado; no se envía">
         <div className="space-y-3">

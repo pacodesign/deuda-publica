@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { conciliar, type ErrorCaptura, type Obligacion } from '@/data/municipal'
+import { conciliar, type ErrorCaptura, type Observacion, type Obligacion } from '@/data/municipal'
+import { etiquetaCampo } from './PanelRevision'
 import { formatCurrency } from '@/utils/format'
 import { IconFileText } from '@/components/icons'
 
@@ -51,6 +52,7 @@ export function FormularioObligacion({
   errores,
   soloLectura,
   sinMovimientos,
+  observaciones = [],
   onCambio,
   onEliminar,
 }: {
@@ -59,6 +61,8 @@ export function FormularioObligacion({
   errores: ErrorCaptura[]
   soloLectura: boolean
   sinMovimientos: boolean
+  /** Observaciones pendientes de SAFIN sobre esta obligación. */
+  observaciones?: Observacion[]
   onCambio: (o: Obligacion) => void
   onEliminar: () => void
 }) {
@@ -72,6 +76,15 @@ export function FormularioObligacion({
         Obligación {numero}
         {o.acreedor && <span className="font-normal text-ink-500"> · {o.acreedor}</span>}
       </legend>
+      {observaciones.length > 0 && (
+        <ul className="mb-3 space-y-1 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-inset ring-amber-200">
+          {observaciones.map((x) => (
+            <li key={x.id}>
+              <strong>Observación de SAFIN · {etiquetaCampo(x.campo)}:</strong> {x.texto}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Campo etiqueta="Acreedor" requerido error={err('acreedor')}>
           <input value={o.acreedor} onChange={(e) => set('acreedor', e.target.value)} className={claseInput(err('acreedor'))} aria-invalid={Boolean(err('acreedor'))} />

@@ -29,13 +29,13 @@ export default function CapturaMunicipal() {
 
   return (
     <div className="space-y-6">
-      <div role="note" className="rounded-md border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div role="note" data-no-imprimir className="rounded-md border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         <strong>Flujo conceptual · hipótesis por validar con SAFIN.</strong> No es un proceso aprobado: la periodicidad mensual, los
         campos y el rol del Enlace municipal están por confirmar. No hay correo ni servidor: lo capturado se guarda solo en este
         navegador.
       </div>
 
-      <div className="flex flex-col gap-1 text-xs">
+      <div className="flex flex-col gap-1 text-xs" data-no-imprimir>
         <span className="font-medium text-ink-600" id="rol-label">
           Rol simulado
         </span>
