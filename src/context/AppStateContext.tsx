@@ -13,9 +13,15 @@ interface AppStateValue {
   setCompararAnioAnterior: (v: boolean) => void
   /** Gráficas y tablas elegidas para la previsualización ejecutiva (la consume A04). */
   seleccionReporte: ElementoReporte[]
-  alternarEnReporte: (elemento: Omit<ElementoReporte, 'id'>) => void
+  alternarEnReporte: (elemento: Omit<ElementoReporte, 'id' | 'vista'>) => void
   estaEnReporte: (graficaId: string, periodo: string) => boolean
+  agregarAReporte: (elemento: Omit<ElementoReporte, 'id' | 'vista'>) => void
+  quitarDeReporte: (id: string) => void
+  moverEnReporte: (id: string, direccion: -1 | 1) => void
+  cambiarVistaEnReporte: (id: string, vista: VistaElemento) => void
 }
+
+export type VistaElemento = 'grafica' | 'tabla' | 'ambas'
 
 export interface ElementoReporte {
   id: string // `${graficaId}|${periodo}`
@@ -23,6 +29,7 @@ export interface ElementoReporte {
   titulo: string
   periodo: string // periodo serializado, p. ej. '2026-Q3'
   etiquetaPeriodo: string
+  vista: VistaElemento
 }
 
 const idElemento = (graficaId: string, periodo: string) => `${graficaId}|${periodo}`
@@ -63,10 +70,35 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const [seleccionReporte, setSeleccionReporte] = useState<ElementoReporte[]>([])
 
-  const alternarEnReporte = useCallback((elemento: Omit<ElementoReporte, 'id'>) => {
+  const alternarEnReporte = useCallback((elemento: Omit<ElementoReporte, 'id' | 'vista'>) => {
     const id = idElemento(elemento.graficaId, elemento.periodo)
-    setSeleccionReporte((prev) => (prev.some((e) => e.id === id) ? prev.filter((e) => e.id !== id) : [...prev, { ...elemento, id }]))
+    setSeleccionReporte((prev) =>
+      prev.some((e) => e.id === id) ? prev.filter((e) => e.id !== id) : [...prev, { ...elemento, id, vista: 'ambas' }],
+    )
   }, [])
+
+  const agregarAReporte = useCallback((elemento: Omit<ElementoReporte, 'id' | 'vista'>) => {
+    const id = idElemento(elemento.graficaId, elemento.periodo)
+    setSeleccionReporte((prev) => (prev.some((e) => e.id === id) ? prev : [...prev, { ...elemento, id, vista: 'ambas' }]))
+  }, [])
+
+  const quitarDeReporte = useCallback((id: string) => setSeleccionReporte((prev) => prev.filter((e) => e.id !== id)), [])
+
+  const moverEnReporte = useCallback((id: string, direccion: -1 | 1) => {
+    setSeleccionReporte((prev) => {
+      const i = prev.findIndex((e) => e.id === id)
+      const j = i + direccion
+      if (i < 0 || j < 0 || j >= prev.length) return prev
+      const copia = [...prev]
+      ;[copia[i], copia[j]] = [copia[j], copia[i]]
+      return copia
+    })
+  }, [])
+
+  const cambiarVistaEnReporte = useCallback(
+    (id: string, vista: VistaElemento) => setSeleccionReporte((prev) => prev.map((e) => (e.id === id ? { ...e, vista } : e))),
+    [],
+  )
 
   const estaEnReporte = useCallback(
     (graficaId: string, p: string) => seleccionReporte.some((e) => e.id === idElemento(graficaId, p)),
@@ -84,8 +116,24 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       seleccionReporte,
       alternarEnReporte,
       estaEnReporte,
+      agregarAReporte,
+      quitarDeReporte,
+      moverEnReporte,
+      cambiarVistaEnReporte,
     }),
-    [usuario, periodo, setPeriodo, compararAnioAnterior, seleccionReporte, alternarEnReporte, estaEnReporte],
+    [
+      usuario,
+      periodo,
+      setPeriodo,
+      compararAnioAnterior,
+      seleccionReporte,
+      alternarEnReporte,
+      estaEnReporte,
+      agregarAReporte,
+      quitarDeReporte,
+      moverEnReporte,
+      cambiarVistaEnReporte,
+    ],
   )
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
 }

@@ -1,0 +1,138 @@
+/**
+ * Gráficas de los bloques reportables. Se usan en la pantalla Composición y en la
+ * vista previa del reporte ejecutivo, así ambas muestran exactamente lo mismo.
+ */
+import type { ReactNode } from 'react'
+import { HBarChart, type FilaBarra } from '@/components/charts/HBarChart'
+import { COLOR_CATEGORIA, SERIE_1, SERIE_2 } from '@/components/charts/paleta'
+import type { ElementoLeyenda } from '@/components/charts/ChartFrame'
+import {
+  composicionPorCategoria,
+  composicionPorTipoFinanciamiento,
+  composicionAcreedorConCreditos,
+  comparativoSaldoAnioAnterior,
+  type DesgloseItem,
+  type AcreedorConCreditos,
+  type FilaComparativo,
+} from '@/data'
+import { formatCurrency, formatMillones } from '@/utils/format'
+import { monthLabel, monthShortLabel } from '@/utils/dates'
+
+const pct = (v: number) => `${v.toFixed(1)} %`
+const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
+
+export function variacionTexto(f: FilaComparativo): string {
+  const signo = f.diferencia > 0 ? '+' : f.diferencia < 0 ? '−' : ''
+  const pctTxt = f.variacionPct === null ? 'n/a' : `${signo}${Math.abs(f.variacionPct).toFixed(1)} %`
+  return `${signo}${formatCurrency(Math.abs(f.diferencia))} (${pctTxt})`
+}
+
+/** " · 2 créditos" o " · 2 créditos (1 liquidado)"; vacío si el acreedor tiene un solo crédito. */
+function etiquetaCreditos(a: AcreedorConCreditos): string {
+  if (a.creditos.length < 2) return ''
+  const liquidados = a.creditos.filter((c) => c.liquidado).length
+  return ` · ${a.creditos.length} créditos${liquidados > 0 ? ` (${liquidados} liquidado${liquidados > 1 ? 's' : ''})` : ''}`
+}
+
+/** Gráfica de una sola serie (participación por categoría). */
+function filasSimples(items: DesgloseItem[]): FilaBarra[] {
+  return items.map((i) => ({
+    clave: i.clave,
+    segmentos: [{ id: i.clave, label: i.clave, valor: i.saldo, color: SERIE_1, detalle: `${formatCurrency(i.saldo)} · ${pct(i.porcentaje)}` }],
+    etiquetaValor: `${formatMillones(i.saldo)} · ${pct(i.porcentaje)}`,
+  }))
+}
+
+export function leyendaDeBloque(id: string, corte: string): ElementoLeyenda[] | undefined {
+  if (id === 'composicion-acreedor') {
+    return [
+      { color: COLOR_CATEGORIA['Banca comercial'], label: 'Banca comercial' },
+      { color: COLOR_CATEGORIA['Banca de desarrollo'], label: 'Banca de desarrollo' },
+    ]
+  }
+  if (id === 'comparativo-saldo-anio-anterior') {
+    const comp = comparativoSaldoAnioAnterior(corte)
+    if (!comp) return undefined
+    return [
+      { color: SERIE_2, label: `Cierre ${mesMin(comp.corteAnterior)}` },
+      { color: SERIE_1, label: `Cierre ${mesMin(comp.corteActual)}` },
+    ]
+  }
+  return undefined
+}
+
+/** Gráfica del bloque al corte dado; null si el bloque no tiene gráfica. */
+export function GraficaDeBloque({ id, corte }: { id: string; corte: string }): ReactNode {
+  switch (id) {
+    case 'composicion-banca':
+      return <HBarChart filas={filasSimples(composicionPorCategoria(corte))} />
+    case 'composicion-financiamiento':
+      return <HBarChart filas={filasSimples(composicionPorTipoFinanciamiento(corte))} />
+    case 'composicion-acreedor': {
+      const filas: FilaBarra[] = composicionAcreedorConCreditos(corte).map((a) => ({
+        clave: a.acreedor,
+        segmentos: a.creditos.map((c) => ({
+          id: c.id,
+          label: c.nombre,
+          valor: c.saldo,
+          color: COLOR_CATEGORIA[a.categoria],
+          detalle: c.liquidado ? 'Liquidado · $0.00' : `${formatCurrency(c.saldo)} · ${pct(c.porcentaje)} del total`,
+        })),
+        etiquetaValor: a.saldo > 0 ? `${formatMillones(a.saldo)} · ${pct(a.porcentaje)}${etiquetaCreditos(a)}` : 'Liquidado',
+      }))
+      return <HBarChart filas={filas} />
+    }
+    case 'comparativo-saldo-anio-anterior': {
+      const comp = comparativoSaldoAnioAnterior(corte)
+      if (!comp) return null
+      const maxComp = Math.max(...comp.porAcreedor.flatMap((f) => [f.anterior, f.actual]), 1)
+      return (
+        <>
+          <div className="mb-5 grid grid-cols-1 gap-3 rounded-md bg-ink-50 px-4 py-3 sm:grid-cols-3">
+            <div>
+              <div className="text-[11px] uppercase tracking-wide text-ink-500">Cierre {mesMin(comp.corteAnterior)}</div>
+              <div className="text-lg font-semibold tabular-nums text-ink-900">{formatCurrency(comp.total.anterior)}</div>
+            </div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wide text-ink-500">Cierre {mesMin(comp.corteActual)}</div>
+              <div className="text-lg font-semibold tabular-nums text-ink-900">{formatCurrency(comp.total.actual)}</div>
+            </div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wide text-ink-500">{comp.total.diferencia <= 0 ? 'Reducción' : 'Aumento'}</div>
+              <div className="text-lg font-semibold tabular-nums text-ink-900">{variacionTexto(comp.total)}</div>
+            </div>
+          </div>
+          <ul className="space-y-4">
+            {comp.porAcreedor.map((f) => (
+              <li key={f.clave} className="break-inside-avoid">
+                <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                  <span className="font-medium text-ink-800">{f.clave}</span>
+                  <span className="tabular-nums text-ink-600">{variacionTexto(f)}</span>
+                </div>
+                <HBarChart
+                  anchoEtiqueta={64}
+                  maxEscala={maxComp}
+                  filas={[
+                    {
+                      clave: monthShortLabel(comp.corteAnterior),
+                      segmentos: [{ id: 'anterior', label: f.clave, valor: f.anterior, color: SERIE_2, detalle: formatCurrency(f.anterior) }],
+                      etiquetaValor: formatMillones(f.anterior),
+                    },
+                    {
+                      clave: monthShortLabel(comp.corteActual),
+                      segmentos: [{ id: 'actual', label: f.clave, valor: f.actual, color: SERIE_1, detalle: formatCurrency(f.actual) }],
+                      etiquetaValor: formatMillones(f.actual),
+                    },
+                  ]}
+                  vacio={<p className="text-xs text-ink-400">Sin saldo en ambos cortes.</p>}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+    default:
+      return null
+  }
+}
