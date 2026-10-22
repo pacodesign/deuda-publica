@@ -8,6 +8,15 @@ import type { BloqueReporte, Celda, TipoCelda } from '@/data/reportes/bloques'
 import type { Formato02, FilaCreditoF02, TotalesF02 } from '@/data/reportes/formato02'
 import type { Formato01 } from '@/data/reportes/formato01'
 
+/** Imagen de una gráfica (PNG en data URL) para insertarla bajo su tabla. */
+export interface ImagenGrafica {
+  dataUrl: string
+  ancho: number
+  alto: number
+}
+
+const ANCHO_MAX_IMAGEN = 900
+
 export interface MetadatosReporte {
   titulo: string
   periodo: string
@@ -76,7 +85,7 @@ function escribirFila(ws: Worksheet, valores: Celda[], tipos: TipoCelda[], negri
   return r
 }
 
-export function agregarHojaBloque(wb: Workbook, bloque: BloqueReporte) {
+export function agregarHojaBloque(wb: Workbook, bloque: BloqueReporte, imagen?: ImagenGrafica | null) {
   const ws = wb.addWorksheet(nombreHoja(wb, bloque.titulo))
   const tipos = bloque.tabla.columnas.map((c) => c.tipo)
   ws.columns = bloque.tabla.columnas.map((c) => ({ width: c.tipo === 'texto' ? 34 : 20 }))
@@ -97,11 +106,23 @@ export function agregarHojaBloque(wb: Workbook, bloque: BloqueReporte) {
     ws.addRow([])
     bloque.notas.forEach((n) => ws.addRow([n]))
   }
+  if (imagen) {
+    ws.addRow([])
+    ws.addRow(['Gráfica (imagen de la vista previa; las cifras están en la tabla)']).font = { italic: true }
+    const escala = Math.min(1, ANCHO_MAX_IMAGEN / imagen.ancho)
+    const id = wb.addImage({ base64: imagen.dataUrl, extension: 'png' })
+    ws.addImage(id, { tl: { col: 0, row: ws.rowCount }, ext: { width: imagen.ancho * escala, height: imagen.alto * escala } })
+  }
 }
 
-export async function construirLibroEjecutivo(meta: MetadatosReporte, bloques: BloqueReporte[]): Promise<Workbook> {
+export async function construirLibroEjecutivo(
+  meta: MetadatosReporte,
+  bloques: BloqueReporte[],
+  /** Imágenes de las gráficas, alineadas con `bloques` (null si el bloque va sin gráfica). */
+  imagenes: (ImagenGrafica | null)[] = [],
+): Promise<Workbook> {
   const wb = await nuevoLibro(meta)
-  bloques.forEach((b) => agregarHojaBloque(wb, b))
+  bloques.forEach((b, i) => agregarHojaBloque(wb, b, imagenes[i]))
   return wb
 }
 

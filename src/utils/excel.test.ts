@@ -82,3 +82,16 @@ describe('Excel = modelo', () => {
     expect(ws.getRow(n).getCell(6).value).toBe(f.capitalTotal)
   })
 })
+
+describe('Excel con imagen de gráfica', () => {
+  it('inserta la imagen bajo la tabla del bloque y conserva las cifras', async () => {
+    const png1x1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+    const bloque = construirBloque('composicion-acreedor|dona', periodoMes('2026-08'))!
+    const wb = await construirLibroEjecutivo(META, [bloque], [{ dataUrl: png1x1, ancho: 600, alto: 300 }])
+    const ws = wb.worksheets[1]
+    expect(ws.getImages()).toHaveLength(1)
+    const releido = (await releer(wb)).worksheets[1]
+    const fila = buscarFila(releido, 1, 'Banobras')
+    expect(typeof releido.getRow(fila).getCell(3).value).toBe('number')
+  })
+})

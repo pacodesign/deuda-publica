@@ -11,7 +11,8 @@ import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/D
 import { AccionesReporte } from '@/components/reportes/AccionesReporte'
 import { useAppState, type VistaElemento } from '@/context/AppStateContext'
 import { BLOQUES_DISPONIBLES, construirBloque, tieneGraficaBloque, type BloqueReporte } from '@/data/reportes/bloques'
-import { construirLibroEjecutivo, type MetadatosReporte } from '@/utils/excel'
+import { construirLibroEjecutivo, type ImagenGrafica, type MetadatosReporte } from '@/utils/excel'
+import { capturarNodoPng } from '@/utils/exportarGrafica'
 import { monthLabel } from '@/utils/dates'
 import { etiquetaPeriodo, parsePeriodo, resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
 import { DISPONIBILIDAD } from '@/data'
@@ -147,7 +148,16 @@ export default function ReporteEjecutivo() {
           <div className="mt-5 border-t border-ink-100 pt-4">
             <AccionesReporte
               nombreArchivo={`reporte-ejecutivo-deuda-${fechaGeneracionHoy().replace(/\s+/g, '-')}`}
-              construirExcel={() => construirLibroEjecutivo(meta, bloques)}
+              construirExcel={async () => {
+                // Cada gráfica visible en la vista previa se inserta como imagen bajo su tabla.
+                const imagenes: (ImagenGrafica | null)[] = []
+                for (const x of elementos) {
+                  if (!x.bloque) continue
+                  const nodo = document.querySelector<HTMLElement>(`[data-grafica-reporte="${CSS.escape(x.e.id)}"]`)
+                  imagenes.push(nodo ? await capturarNodoPng(nodo) : null)
+                }
+                return construirLibroEjecutivo(meta, bloques, imagenes)
+              }}
               deshabilitado={bloques.length === 0}
             />
           </div>
@@ -168,7 +178,7 @@ export default function ReporteEjecutivo() {
                   {bloque.subtitulo} · {bloque.etiquetaPeriodo}
                 </p>
                 {tieneGrafica && e.vista !== 'tabla' && (
-                  <div className="no-cortar mb-4">
+                  <div className="no-cortar mb-4" data-grafica-reporte={e.id}>
                     {leyendaDeBloque(bloque.id, bloque.corte) && (
                       <div className="mb-3">
                         <Leyenda items={leyendaDeBloque(bloque.id, bloque.corte)!} />
