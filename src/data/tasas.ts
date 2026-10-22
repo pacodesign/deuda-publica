@@ -7,6 +7,11 @@ import type { Credito, VersionSobretasa } from '@/types'
 import { TIIE_MENSUAL } from './seed'
 import { monthKey, monthRange } from '@/utils/dates'
 
+/** true si la tabla de TIIE tiene el mes; fuera de ella no hay dato (no se repite el último). */
+export function tiieDisponible(mk: string): boolean {
+  return TIIE_MENSUAL[mk] !== undefined
+}
+
 export function tiieDelMes(mk: string): number {
   if (TIIE_MENSUAL[mk] !== undefined) return TIIE_MENSUAL[mk]
   // Fuera de la tabla mock: sostiene el último valor conocido.
@@ -55,13 +60,15 @@ export interface TasaEnCorte {
   version: VersionSobretasa
   /** Los bonos cupón cero no pagan tasa variable periódica. */
   aplica: boolean
+  /** false si el mes no tiene TIIE en la tabla: la tasa no debe mostrarse como dato. */
+  tiieDisponible: boolean
 }
 
 export function tasaVigenteEnCorte(credito: Credito, corte: string): TasaEnCorte {
   const version = versionVigente(credito.historialSobretasa, corte)
   const aplica = credito.tipoFinanciamiento !== 'Bono cupón cero'
   const tiie = tiieDelMes(corte)
-  return { corte, tiie, sobretasa: version.sobretasa, tasaIntegrada: tiie + version.sobretasa, version, aplica }
+  return { corte, tiie, sobretasa: version.sobretasa, tasaIntegrada: tiie + version.sobretasa, version, aplica, tiieDisponible: tiieDisponible(corte) }
 }
 
 export function serieTasaIntegrada(credito: Credito, desde: string, hasta: string): TasaEnCorte[] {
