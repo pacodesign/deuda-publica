@@ -155,3 +155,72 @@ npm run dev
 - Aprobación y firma electrónica (requiere flujo de autorización; iteración D).
 - LDF Formato 2 oficial y otros formatos del archivo trimestral (Formato 01 real, CACECAM, transparencia).
 - Guardar reportes armados entre sesiones: la selección vive mientras la sesión está abierta.
+
+---
+
+## Anexo · 22 oct 2026 · Plantillas institucionales y exportación por sección
+
+| Campo | Valor |
+|---|---|
+| Solicitud | PDF y Excel desde cada sección reportable; reporte ejecutivo y Formato 02 completos; plantillas con encabezados Gobierno del Estado / SAFIN, logotipos, notas y firmantes configurables; Excel verificable; todo BORRADOR / NO OFICIAL |
+| Rama | `feat/deuda-iteracion-C` (rama actual; hereda A y B) |
+| Commits | `777e473` … `3ad8222` |
+| Estado | Implementado en rama · QA técnico automatizado OK · pendiente de validar con SAFIN |
+
+### Qué cambió
+- **PDF / Excel desde cada sección reportable:** cada gráfica de Composición (barras y donas), Costo financiero, Sistema de Alertas (indicadores y comparativo), Proyección y Resumen tiene el botón **"PDF / Excel"**. Abre una **vista previa institucional** de esa sección con su periodo; se puede elegir gráfica y tabla, solo gráfica o solo tabla, y configurar firmantes.
+- **Reporte ejecutivo:** sigue permitiendo seleccionar y ordenar elementos (incluidas las donas de A02) y ahora usa la misma plantilla y el mismo armado de secciones que la vista por sección.
+- **Formato 02:** conserva la estructura revisada (saldo al 31 de diciembre anterior, saldo al corte, amortizaciones e intereses separados, desglose por crédito y clasificación de deuda) y suma notas metodológicas, conciliación y firmantes configurables.
+- **Plantilla institucional** (PDF y Excel):
+  - Encabezado **Gobierno del Estado de Campeche** / **Secretaría de Administración y Finanzas (SAFIN)**.
+  - **Dos espacios para logotipos** ("pendiente de autorización"); no se dibuja ni se inventa ningún logotipo.
+  - Periodo, **fecha de corte**, fecha de generación, **fuente** y estado de validación.
+  - **Notas metodológicas** base (saldos contra flujos, periodos parciales, unidades y redondeo, origen de los datos) más las de cada reporte.
+  - **Firmantes configurables:** cargo, nombre opcional, incluir y orden; se guardan en el navegador y aplican a todos los reportes. Sin nombre aparece "Nombre pendiente de autorización"; la firma siempre es "Firma pendiente de autorización".
+  - **BORRADOR / NO OFICIAL** en la etiqueta, la marca de agua, el pie de cada página y la portada del Excel.
+- **PDF listo para imprimir:** tamaño carta (horizontal en el Formato 02), márgenes, **pie de página con leyenda y "Página N de M"**, encabezados de tabla repetidos en cada página, títulos que no quedan huérfanos y gráficas que no se parten.
+- **Excel verificable y editable:**
+  - Encabezado institucional en cada hoja y portada con logotipos pendientes, notas y firmantes.
+  - Cifras como números con formato.
+  - **Totales como fórmulas `SUM`** (en tablas jerárquicas solo suman las filas principales, no los créditos detallados).
+  - En el Formato 02: **Dif. conciliación por crédito** (`K−(E+F−G)`), **totales por sección**, **consolidado** (suma de secciones que se consolidan, sin bonos cupón cero) y **diferencia contra la plataforma** como fórmulas.
+  - Cada fórmula guarda el resultado calculado por la plataforma y el libro se **recalcula al abrir**.
+  - Gráficas insertadas como imagen bajo su tabla.
+
+### Coincidencia pantalla = archivos
+La vista previa, el PDF y el Excel leen el mismo modelo (`construirBloque`, `generarFormato02Institucional`) y los mismos metadatos (`metadatosDeSecciones`). Las pruebas comparan fila por fila el modelo contra las celdas del Excel, incluidos los resultados de las fórmulas.
+
+### Archivos
+| Archivo | Cambio |
+|---|---|
+| `src/data/reportes/plantilla.ts` (+ prueba) | **Nuevo.** Encabezados, leyenda, espacios de logotipo, notas metodológicas base y firmantes. |
+| `src/components/reportes/EditorFirmantes.tsx` | **Nuevo.** Editor de firmantes. |
+| `src/components/reportes/SeccionesReporte.tsx` | **Nuevo.** Secciones del documento, metadatos comunes y captura de gráficas para Excel. |
+| `src/pages/reportes/VistaSeccion.tsx` | **Nuevo.** Vista previa y exportación de una sección (`/reportes/seccion/:id?p=periodo`). |
+| `src/components/reportes/DocumentoImprimible.tsx` | Plantilla institucional, notas, firmantes y pie con numeración. |
+| `src/utils/excel.ts` (+ prueba) | Encabezados por hoja, portada completa, fórmulas verificables y recálculo al abrir. |
+| `src/pages/reportes/ReporteEjecutivo.tsx`, `DetalleReporte.tsx` | Plantilla compartida, editor de firmantes y notas. |
+| `src/components/charts/ChartFrame.tsx`, `src/pages/SistemaAlertas.tsx` | Botón "PDF / Excel". |
+| `src/context/AppStateContext.tsx`, `src/index.css` | Firmantes compartidos; reglas de impresión. |
+
+### Pruebas y verificación
+| Verificación | Resultado |
+|---|---|
+| `npm test` (Vitest) | 143 de 143 pasan (6 nuevas, 3 actualizadas) |
+| `npm run build` | OK |
+| Prueba de extremo a extremo en navegador | Dona de tipo de banca → "PDF / Excel" → vista previa; edición de firmantes (nombre, excluir, agregar, reordenar); PDF de 2 páginas con pie y numeración; reporte ejecutivo reordenado (resumen + 2 donas) en PDF y Excel con 2 imágenes; Formato 02 2T 2026 en PDF horizontal de 3 páginas y Excel con 32 fórmulas; sin errores en consola |
+
+**Casos cubiertos por pruebas nuevas:** total de bloque como `SUM` solo de filas principales y con el resultado del modelo; en el Formato 02, conciliación por crédito, totales de sección, consolidado (2 secciones, sin bonos cupón cero) y diferencia como fórmulas; portada con logotipos pendientes, notas y firmantes sin firma; firmantes solo incluidos y con cargo, en orden, con nombre pendiente por defecto y sin nombres inventados en la configuración inicial; notas metodológicas sin repetir.
+
+**Limitación conocida:** exceljs no guarda el resultado de las fórmulas que valen 0; por eso el libro está marcado para recalcularse al abrir en Excel o LibreOffice.
+
+### Cómo verlo
+1. http://localhost:5173/#/composicion?periodo=2026-08 → **Circular** → **PDF / Excel** en "Participación por tipo de banca".
+2. **Reportes → Reporte ejecutivo**: ordena, configura firmantes, PDF y Excel.
+3. **Reportes → Formato 02** (2T 2026): PDF horizontal y Excel con fórmulas.
+
+### Pendiente de autorización (SAFIN)
+1. Logotipos autorizados del Gobierno del Estado y de SAFIN, y reglas de uso.
+2. Firmantes oficiales por reporte (cargo y nombre) y flujo de firma.
+3. Plantilla final del Formato 02 y del reporte ejecutivo; notas metodológicas oficiales.
+4. Cuándo un documento deja de ser BORRADOR (requiere autorización e identidad; iteración D).
