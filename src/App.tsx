@@ -7,6 +7,7 @@ import FichasTecnicas from '@/pages/FichasTecnicas'
 import SistemaAlertas from '@/pages/SistemaAlertas'
 import CostoFinanciero from '@/pages/CostoFinanciero'
 import Proyeccion from '@/pages/Proyeccion'
+import CapturaMunicipal from '@/pages/municipal/CapturaMunicipal'
 import ExploradorDeuda from '@/pages/deuda/ExploradorDeuda'
 import DetalleCredito from '@/pages/deuda/DetalleCredito'
 import DetalleDisposicion from '@/pages/deuda/DetalleDisposicion'
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/alertas" element={<SistemaAlertas />} />
           <Route path="/costo" element={<CostoFinanciero />} />
           <Route path="/proyeccion" element={<Proyeccion />} />
+          <Route path="/municipal" element={<CapturaMunicipal />} />
         </Route>
       </Routes>
     </AppStateProvider>
