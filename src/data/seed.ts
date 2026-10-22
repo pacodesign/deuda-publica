@@ -23,6 +23,8 @@ export interface CreditoSeed {
   fechaVencimiento: string
   tasaReferenciaNombre: string
   sobretasa: number
+  /** Cambios posteriores de sobretasa. Los de este prototipo son ilustrativos (DEMO). */
+  cambiosSobretasa?: { desde: string; sobretasa: number; nota: string }[]
   disposiciones: DisposicionSeed[]
   esCuponCero?: boolean
 }
@@ -66,6 +68,9 @@ export const CREDITOS_SEED: CreditoSeed[] = [
     fechaVencimiento: '2028-11-01',
     tasaReferenciaNombre: 'TIIE 28',
     sobretasa: 0.55,
+    cambiosSobretasa: [
+      { desde: '2025-07-01', sobretasa: 0.7, nota: 'Ajuste por cambio de calificación crediticia' },
+    ],
     disposiciones: [
       { numero: 'Primera', fechaDisposicion: '2018-11-10', monto: 320_000_000 },
       { numero: 'Segunda', fechaDisposicion: '2019-05-05', monto: 217_000_000 },
@@ -111,6 +116,7 @@ export const CREDITOS_SEED: CreditoSeed[] = [
     fechaVencimiento: '2032-02-01',
     tasaReferenciaNombre: 'TIIE 28',
     sobretasa: 0.4,
+    cambiosSobretasa: [{ desde: '2024-11-01', sobretasa: 0.32, nota: 'Convenio modificatorio' }],
     disposiciones: [
       { numero: 'Primera', fechaDisposicion: '2017-02-15', monto: 500_000_000 },
       { numero: 'Segunda', fechaDisposicion: '2018-03-01', monto: 300_000_000 },

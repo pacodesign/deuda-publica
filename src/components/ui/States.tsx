@@ -44,8 +44,9 @@ export function InlineNotice({
 
 export function SimulatedDataNotice() {
   return (
-    <p className="text-[11px] text-ink-400">
-      Datos simulados para fines de validación de experiencia.
+    <p className="text-[11px] text-ink-500">
+      <span className="font-semibold uppercase tracking-wide">Demostración · datos no oficiales.</span> Cifras simuladas para
+      validar la experiencia; no corresponden a registros de SAFIN.
     </p>
   )
 }

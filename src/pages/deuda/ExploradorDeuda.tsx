@@ -6,7 +6,7 @@ import { DataTable, type Column } from '@/components/ui/Table'
 import { EstatusBadge } from '@/components/ui/Badge'
 import { SimulatedDataNotice } from '@/components/ui/States'
 import { IconSearch } from '@/components/icons'
-import { CREDITOS, CORTE_ACTUAL, saldoCreditoEnCorte, estatusCreditoEnCorte } from '@/data'
+import { CREDITOS, CORTE_ACTUAL, saldoCreditoEnCorte, estatusCreditoEnCorte, sobretasaVigente } from '@/data'
 import { formatCurrency, formatDate, formatPercent } from '@/utils/format'
 import type { Credito, EstatusCredito } from '@/types'
 
@@ -79,8 +79,8 @@ export default function ExploradorDeuda() {
     { key: 'saldo', header: 'Saldo actual', align: 'right', render: (r) => formatCurrency(r.saldo) },
     {
       key: 'tasa',
-      header: 'Tasa',
-      render: (r) => `${r.credito.tasaReferenciaNombre} + ${formatPercent(r.credito.sobretasa, 2)}`,
+      header: 'Tasa vigente',
+      render: (r) => `${r.credito.tasaReferenciaNombre} + ${formatPercent(sobretasaVigente(r.credito.historialSobretasa, CORTE_ACTUAL), 2)}`,
     },
     { key: 'vencimiento', header: 'Vencimiento', render: (r) => formatDate(r.credito.fechaVencimiento) },
     { key: 'estatus', header: 'Estatus', render: (r) => <EstatusBadge estatus={r.estatus} /> },
