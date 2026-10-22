@@ -12,6 +12,7 @@ const ROUTE_TITLES: Array<{ test: RegExp; title: string }> = [
   { test: /^\/cargas/, title: 'Cargas' },
   { test: /^\/fichas/, title: 'Fichas técnicas' },
   { test: /^\/alertas/, title: 'Sistema de Alertas' },
+  { test: /^\/costo/, title: 'Costo financiero' },
 ]
 
 export function getModuleTitle(pathname: string): string {

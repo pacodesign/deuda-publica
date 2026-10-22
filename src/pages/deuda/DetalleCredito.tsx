@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { Badge, EstatusBadge } from '@/components/ui/Badge'
@@ -25,6 +26,7 @@ import {
   DOCUMENTOS_EXPEDIENTE,
   DISPONIBILIDAD,
   CORTES,
+  serieCosto,
   type FilaDisposicionExpediente,
 } from '@/data'
 import { formatCurrency, formatDate, formatPercent } from '@/utils/format'
@@ -229,6 +231,45 @@ export default function DetalleCredito() {
           <SaldoLineChart data={alCorte.evolucion} />
         </Card>
       )}
+
+      <Card>
+        <CardHeader
+          title="Costo financiero del crédito"
+          subtitle="Por año: pagos observados, tasa vigente al cierre y tasa implícita anualizada (estimación)"
+          action={
+            <span className="flex items-center gap-2">
+              <FichaBoton fichaId="tasa-implicita" />
+              <Link to="/costo" className="whitespace-nowrap text-xs font-medium text-brand-800 hover:underline">
+                Ver cartera
+              </Link>
+            </span>
+          }
+        />
+        <TablaBloqueVista
+          tabla={{
+            columnas: [
+              { header: 'Año', tipo: 'texto' },
+              { header: 'Capital pagado (MXN)', tipo: 'moneda' },
+              { header: 'Intereses pagados (MXN)', tipo: 'moneda' },
+              { header: 'Comisiones (MXN)', tipo: 'moneda' },
+              { header: 'Saldo al cierre (MXN)', tipo: 'moneda' },
+              { header: 'Tasa vigente al cierre (%)', tipo: 'tasa' },
+              { header: 'Tasa implícita · estimación (%)', tipo: 'tasa' },
+            ],
+            filas: serieCosto('anio', credito.id).map((f) => ({
+              celdas: [
+                `${f.etiqueta}${f.parcial ? ` (parcial, ${f.meses.length} meses)` : ''}`,
+                f.capital,
+                f.intereses,
+                f.comisiones,
+                f.saldoCierre,
+                f.tasaPromedioPonderada ?? (credito.tipoFinanciamiento === 'Bono cupón cero' ? 'No aplica' : null),
+                f.tasaImplicitaAnualizada ?? (credito.tipoFinanciamiento === 'Bono cupón cero' ? 'No aplica' : 'Sin pagos'),
+              ],
+            })),
+          }}
+        />
+      </Card>
 
       <Card padded={false}>
         <div className="p-5 pb-0">
