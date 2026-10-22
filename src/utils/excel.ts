@@ -62,7 +62,7 @@ function agregarPortada(wb: Workbook, meta: MetadatosReporte) {
 }
 
 function formatoCelda(tipo: TipoCelda): string | undefined {
-  return tipo === 'moneda' ? FORMATO_MONEDA : tipo === 'porcentaje' ? FORMATO_PORCENTAJE : tipo === 'decimal' ? '0.00' : undefined
+  return tipo === 'moneda' ? FORMATO_MONEDA : tipo === 'porcentaje' ? FORMATO_PORCENTAJE : tipo === 'decimal' ? '0.00' : tipo === 'tasa' ? '0.00" %"' : undefined
 }
 
 function escribirFila(ws: Worksheet, valores: Celda[], tipos: TipoCelda[], negrita = false) {

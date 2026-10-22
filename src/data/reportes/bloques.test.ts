@@ -51,3 +51,20 @@ describe('bloque comparativo estatal', () => {
     expect(b.notas.join(' ')).not.toMatch(/mejor|peor/i)
   })
 })
+
+describe('bloques de costo financiero', () => {
+  it('cartera trimestral hasta el periodo; fila final suma solo flujos', () => {
+    const b = construirBloque('costo-cartera-trimestre', periodoTrimestre(2025, 4))!
+    expect(b.tabla.filas).toHaveLength(8)
+    expect(b.tabla.total![4]).toBe('—')
+    expect(b.tabla.filas[0].celdas[3]).toBeNull() // comisiones sin dato
+  })
+
+  it('por crédito: cupón cero "No aplica" y cambios listados', () => {
+    const b = construirBloque('costo-creditos', periodoTrimestre(2024, 4))!
+    const bcc = b.tabla.filas.find((f) => String(f.celdas[0]).includes('cupón'))!
+    expect(bcc.celdas[8]).toBe('No aplica')
+    const san = b.tabla.filas.find((f) => f.celdas[0] === 'Santander 800')!
+    expect(String(san.celdas[10])).toMatch(/0.40 → 0.32/)
+  })
+})

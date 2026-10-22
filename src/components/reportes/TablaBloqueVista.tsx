@@ -7,6 +7,7 @@ export function formatearCelda(valor: Celda, tipo: TipoCelda): string {
   if (tipo === 'moneda') return formatCurrency(valor)
   if (tipo === 'porcentaje') return `${valor.toFixed(1)} %`
   if (tipo === 'decimal') return valor.toFixed(2)
+  if (tipo === 'tasa') return `${valor.toFixed(2)} %`
   return String(valor)
 }
 
@@ -14,8 +15,8 @@ export function formatearCelda(valor: Celda, tipo: TipoCelda): string {
 export function TablaBloqueVista({ tabla }: { tabla: TablaBloque }) {
   const alinear = (t: TipoCelda) => (t === 'texto' ? 'text-left' : 'text-right')
   return (
-    <div className="overflow-x-auto scrollbar-thin">
-      <table className="w-full border-collapse text-xs">
+    <div className="overflow-x-auto scrollbar-thin print:overflow-visible">
+      <table className="tabla-bloque w-full border-collapse text-xs">
         <thead>
           <tr className="border-b border-ink-200">
             {tabla.columnas.map((c) => (

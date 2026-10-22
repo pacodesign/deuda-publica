@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react'
 import { HBarChart, type FilaBarra } from '@/components/charts/HBarChart'
 import { DotStripChart } from '@/components/charts/DotStripChart'
+import { CostoFlujosChart, TasasCarteraChart } from '@/components/charts/CostoCharts'
 import { COLOR_CATEGORIA, SERIE_1, SERIE_2 } from '@/components/charts/paleta'
 import type { ElementoLeyenda } from '@/components/charts/ChartFrame'
 import {
@@ -15,6 +16,8 @@ import {
   type DesgloseItem,
   type AcreedorConCreditos,
   type FilaComparativo,
+  serieCosto,
+  type FilaCostoPeriodo,
 } from '@/data'
 import { ENTIDAD_PROPIA, periodoSdaParaCorte } from '@/data/sda'
 import { comparativoIndicador, leerIdBloqueComparativo } from '@/data/sda/comparativo'
@@ -88,7 +91,29 @@ export function leyendaDeBloque(id: string, corte: string): ElementoLeyenda[] | 
 }
 
 /** Gráfica del bloque al corte dado; null si el bloque no tiene gráfica. */
+/** Gráficas de costo de la cartera: flujos y tasas por separado (unidades distintas, sin doble eje). */
+export function GraficaCostoCartera({ filas }: { filas: FilaCostoPeriodo[] }) {
+  return (
+    <div className="space-y-5">
+      <div>
+        <p className="mb-1 text-xs font-medium text-ink-600">Capital e intereses pagados por periodo (MXN)</p>
+        <CostoFlujosChart filas={filas} />
+      </div>
+      <div className="break-inside-avoid">
+        <p className="mb-1 text-xs font-medium text-ink-600">Tasas (% anual)</p>
+        <TasasCarteraChart filas={filas} />
+      </div>
+      {filas.some((f) => f.parcial) && <p className="text-[11px] text-ink-500">* Periodo parcial.</p>}
+    </div>
+  )
+}
+
 export function GraficaDeBloque({ id, corte }: { id: string; corte: string }): ReactNode {
+  if (id === 'costo-cartera-trimestre' || id === 'costo-cartera-anio') {
+    const filas = serieCosto(id === 'costo-cartera-anio' ? 'anio' : 'trimestre').filter((f) => f.corteCierre <= corte)
+    return <GraficaCostoCartera filas={filas} />
+  }
+  if (id === 'costo-creditos') return null
   if (leerIdBloqueComparativo(id)) {
     const medicion = periodoSdaParaCorte(corte)
     return medicion ? <GraficaComparativo id={id} medicion={medicion} /> : null

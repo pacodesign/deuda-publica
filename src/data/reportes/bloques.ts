@@ -15,6 +15,7 @@ import {
   comparativoSaldoAnioAnterior,
 } from '../composicion'
 import { monthLabel } from '@/utils/dates'
+import { costoPorCredito, serieCosto, type Granularidad } from '../costo'
 import {
   ENTIDAD_PROPIA,
   ETIQUETA_RANGO,
@@ -37,7 +38,8 @@ import {
 } from '../sda/comparativo'
 import { resolverPeriodo, type Periodo } from '@/utils/periodos'
 
-export type TipoCelda = 'texto' | 'moneda' | 'porcentaje' | 'decimal'
+/** 'tasa' = % anual con dos decimales (tasas de interés); 'porcentaje' = participaciones con uno. */
+export type TipoCelda = 'texto' | 'moneda' | 'porcentaje' | 'decimal' | 'tasa'
 export type Celda = string | number | null
 
 export interface ColumnaBloque {
@@ -80,12 +82,146 @@ export const BLOQUES_DISPONIBLES: DefinicionBloque[] = [
   { id: 'composicion-acreedor', titulo: 'Participación por acreedor y crédito', tieneGrafica: true },
   { id: 'comparativo-saldo-anio-anterior', titulo: 'Saldo a diciembre anterior vs saldo al corte', tieneGrafica: true },
   { id: 'sda-indicadores', titulo: 'Sistema de Alertas · indicadores de Campeche', tieneGrafica: false },
+  { id: 'costo-cartera-trimestre', titulo: 'Costo financiero de la cartera · trimestral', tieneGrafica: true },
+  { id: 'costo-cartera-anio', titulo: 'Costo financiero de la cartera · anual', tieneGrafica: true },
+  { id: 'costo-creditos', titulo: 'Costo financiero por crédito', tieneGrafica: true },
   ...([1, 2, 3] as NumeroIndicador[]).map((n) => ({
     id: idBloqueComparativo(n, ENTIDADES_INICIALES),
     titulo: `Comparativo estatal · Indicador ${n}`,
     tieneGrafica: true,
   })),
 ]
+
+const NOTA_OBSERVADO =
+  'Capital, intereses, saldos y tasas vigentes son observados en los pagos y contratos (datos de demostración). La tasa implícita anualizada es una estimación: intereses pagados / saldo promedio × 12 / meses del periodo.'
+const NOTA_COMISIONES = 'Comisiones: sin dato en el prototipo (no se presentan como cero).'
+
+/** Serie de costo de la cartera hasta el cierre del periodo elegido. */
+function bloqueCostoCartera(granularidad: Granularidad, periodo: Periodo): BloqueReporte | null {
+  const corte = resolverPeriodo(periodo, DISPONIBILIDAD).corteSaldo
+  if (!corte) return null
+  const filas = serieCosto(granularidad).filter((f) => f.corteCierre <= corte)
+  if (filas.length === 0) return null
+  const parciales = filas.filter((f) => f.parcial).map((f) => f.etiqueta)
+  return {
+    id: `costo-cartera-${granularidad}`,
+    titulo: `Costo financiero de la cartera · ${granularidad === 'anio' ? 'anual' : 'trimestral'}`,
+    subtitulo: `Pesos (MXN) y % anual · hasta ${monthLabel(corte).toLowerCase()}`,
+    etiquetaPeriodo: `${filas[0].etiqueta} a ${filas[filas.length - 1].etiqueta}`,
+    corte,
+    tabla: {
+      columnas: [
+        { header: 'Periodo', tipo: 'texto' },
+        { header: 'Capital pagado (MXN)', tipo: 'moneda' },
+        { header: 'Intereses pagados (MXN)', tipo: 'moneda' },
+        { header: 'Comisiones (MXN)', tipo: 'moneda' },
+        { header: 'Saldo al cierre (MXN)', tipo: 'moneda' },
+        { header: 'Tasa prom. ponderada (%)', tipo: 'tasa' },
+        { header: 'Sobretasa prom. (pp)', tipo: 'decimal' },
+        { header: 'Tasa implícita anualizada · estimación (%)', tipo: 'tasa' },
+        { header: 'Estado', tipo: 'texto' },
+      ],
+      filas: filas.map((f) => ({
+        celdas: [
+          f.etiqueta,
+          f.capital,
+          f.intereses,
+          f.comisiones,
+          f.saldoCierre,
+          f.tasaPromedioPonderada,
+          f.sobretasaPromedioPonderada,
+          f.tasaImplicitaAnualizada,
+          f.parcial ? `Parcial (${f.meses.length} meses)` : 'Completo',
+        ] as Celda[],
+      })),
+      total: [
+        'Suma de flujos',
+        filas.reduce((s, f) => s + f.capital, 0),
+        filas.reduce((s, f) => s + f.intereses, 0),
+        null,
+        '—',
+        '—',
+        '—',
+        '—',
+        '',
+      ],
+    },
+    notas: [
+      NOTA_OBSERVADO,
+      NOTA_COMISIONES,
+      'Saldos y tasas son al cierre de cada periodo y no se suman; la fila final suma solo flujos.',
+      ...(parciales.length ? [`Periodos parciales: ${parciales.join(', ')}.`] : []),
+    ],
+  }
+}
+
+/** Costo por crédito en el periodo elegido. */
+function bloqueCostoCreditos(periodo: Periodo): BloqueReporte | null {
+  const r = resolverPeriodo(periodo, DISPONIBILIDAD)
+  if (!r.corteSaldo) return null
+  const filas = costoPorCredito(periodo)
+  const tasa = (v: number | null, estado: string): Celda => (estado === 'no-aplica' ? 'No aplica' : v)
+  return {
+    id: 'costo-creditos',
+    titulo: 'Costo financiero por crédito',
+    subtitulo: `Flujos del periodo y tasas vigentes al cierre de ${monthLabel(r.corteSaldo).toLowerCase()}`,
+    etiquetaPeriodo: r.etiqueta,
+    corte: r.corteSaldo,
+    tabla: {
+      columnas: [
+        { header: 'Crédito', tipo: 'texto' },
+        { header: 'Disposiciones', tipo: 'texto' },
+        { header: 'Capital pagado (MXN)', tipo: 'moneda' },
+        { header: 'Intereses pagados (MXN)', tipo: 'moneda' },
+        { header: 'Comisiones (MXN)', tipo: 'moneda' },
+        { header: 'Referencia', tipo: 'texto' },
+        { header: 'TIIE al cierre (%)', tipo: 'tasa' },
+        { header: 'Sobretasa vigente (pp)', tipo: 'decimal' },
+        { header: 'Tasa integrada (%)', tipo: 'tasa' },
+        { header: 'Tasa implícita · estimación (%)', tipo: 'tasa' },
+        { header: 'Cambios en el periodo', tipo: 'texto' },
+      ],
+      filas: filas.map((f) => ({
+        celdas: [
+          f.nombre,
+          String(f.disposiciones),
+          f.capital,
+          f.intereses,
+          f.comisiones,
+          f.referencia,
+          tasa(f.tiie, f.estadoTasa),
+          tasa(f.sobretasa, f.estadoTasa),
+          tasa(f.tasaIntegrada, f.estadoTasa),
+          f.estadoTasa === 'no-aplica' ? 'No aplica' : f.pagos === 0 ? 'Sin pagos' : f.tasaImplicitaAnualizada,
+          f.cambios.length
+            ? f.cambios
+                .map((c) => `Sobretasa ${c.antes.toFixed(2)} → ${c.despues.toFixed(2)} desde ${c.desde}${c.esDemo ? ' (ilustrativo)' : ''}`)
+                .join('; ')
+            : '',
+        ] as Celda[],
+      })),
+      total: [
+        'Total',
+        '',
+        filas.reduce((s, f) => s + f.capital, 0),
+        filas.reduce((s, f) => s + f.intereses, 0),
+        null,
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ],
+    },
+    notas: [
+      NOTA_OBSERVADO,
+      NOTA_COMISIONES,
+      'Tasas vigentes al cierre del periodo según el historial de sobretasa; los cambios dentro del periodo se listan.',
+      ...(r.estado === 'parcial' ? [`Periodo parcial: se usan ${r.mesesFlujo.length} meses con corte.`] : []),
+    ],
+  }
+}
 
 /** Si el bloque tiene gráfica (incluye los comparativos con cualquier selección de entidades). */
 export function tieneGraficaBloque(id: string): boolean {
@@ -219,6 +355,9 @@ function tablaDesglose(encabezado: string, items: DesgloseItem[], total: number)
 /** Construye un bloque para un periodo; null si el periodo no tiene corte o el bloque no aplica. */
 export function construirBloque(id: string, periodo: Periodo): BloqueReporte | null {
   if (id === 'sda-indicadores') return bloqueSistemaAlertas(periodo)
+  if (id === 'costo-cartera-trimestre') return bloqueCostoCartera('trimestre', periodo)
+  if (id === 'costo-cartera-anio') return bloqueCostoCartera('anio', periodo)
+  if (id === 'costo-creditos') return bloqueCostoCreditos(periodo)
   const comparativo = leerIdBloqueComparativo(id)
   if (comparativo) return bloqueComparativo(comparativo.numero, comparativo.entidades, periodo)
   const resuelto = resolverPeriodo(periodo, DISPONIBILIDAD)

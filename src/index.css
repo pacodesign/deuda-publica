@@ -66,6 +66,15 @@ body {
     break-inside: avoid;
   }
   /* El Formato 02 tiene 12 columnas: se compacta para caber en carta horizontal. */
+  /* Tablas de bloques anchas: compactas y con encabezados que pueden partirse. */
+  .tabla-bloque {
+    font-size: 8px !important;
+  }
+  .tabla-bloque th,
+  .tabla-bloque td {
+    padding: 2px 3px !important;
+    white-space: normal !important;
+  }
   .tabla-f02 {
     font-size: 7.5px !important;
   }
