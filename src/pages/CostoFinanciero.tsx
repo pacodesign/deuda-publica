@@ -17,7 +17,8 @@ import { formatCurrency, formatMillones } from '@/utils/format'
 import { resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
 import { monthLabel } from '@/utils/dates'
 
-export default function CostoFinanciero() {
+/** `embebido`: dentro de la página única de Inteligencia financiera (sin la navegación interna propia). */
+export default function CostoFinanciero({ embebido = false }: { embebido?: boolean } = {}) {
   const { periodo } = useAppState()
   const [granularidad, setGranularidad] = useState<Granularidad>('trimestre')
   const resuelto = useMemo(() => resolverPeriodo(periodo, DISPONIBILIDAD), [periodo])
@@ -37,7 +38,7 @@ export default function CostoFinanciero() {
 
   return (
     <div className="flex flex-col gap-6">
-      <NavegacionEstrategica />
+      {!embebido && <NavegacionEstrategica />}
       <div className="flex flex-col gap-3">
         <Text variant="body-medium" color="on-surface-variant" className="max-w-3xl">
           Costo financiero descriptivo de la cartera y de cada crédito: lo pagado (capital e intereses), la tasa vigente al

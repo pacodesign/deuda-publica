@@ -28,7 +28,8 @@ import { useAppState } from '@/context/AppStateContext'
 const etiquetaHorizonte = (h: Horizonte) => (h === 'vencimiento' ? 'Hasta vencimiento' : `${h} meses`)
 const etiquetaChoque = (pb: number) => (pb === 0 ? 'Sin choque (0 pb)' : `${pb > 0 ? '+' : ''}${pb} pb`)
 
-export default function Proyeccion() {
+/** `embebido`: dentro de la página única de Inteligencia financiera (sin la navegación interna propia). */
+export default function Proyeccion({ embebido = false }: { embebido?: boolean } = {}) {
   const { periodo } = useAppState()
   const corteConsulta = resolverPeriodo(periodo, DISPONIBILIDAD).corteSaldo
   const [supuestos, setSupuestos] = useState<SupuestosProyeccion>(SUPUESTOS_INICIALES)
@@ -46,7 +47,7 @@ export default function Proyeccion() {
 
   return (
     <div className="flex flex-col gap-6">
-      <NavegacionEstrategica />
+      {!embebido && <NavegacionEstrategica />}
 
       <MessageBanner level="advertencia" title="Simulación · escenario hipotético">
         Pagos futuros calculados con supuestos declarados sobre datos de demostración. No es una obligación contractual ni un

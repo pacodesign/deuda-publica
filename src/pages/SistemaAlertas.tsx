@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { BentoGrid, Button, Divider, SegmentedButton, Tag, Text, Tile } from '@ds/index'
 import { EmptyState, InlineNotice } from '@/components/ui/States'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
+import { Expandible } from '@/components/ui/Expandible'
 import { useAppState } from '@/context/AppStateContext'
 import {
   ENTIDAD_PROPIA,
@@ -36,16 +37,30 @@ const signo = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '')
 /** Periodo del prototipo (trimestre) que corresponde a una medición 'YYYY-nT'. */
 const periodoDeMedicion = (p: string) => periodoTrimestre(Number(p.slice(0, 4)), Number(p[5]))
 
-export default function SistemaAlertas() {
+/**
+ * Modo embebido (página única de Inteligencia financiera): la vista es fija, la medición la controla la
+ * página (una sola medición para Alertas y Comparativo) y se puede ocultar el selector o el pie.
+ */
+export interface SistemaAlertasEmbebido {
+  vista: 'campeche' | 'comparativo'
+  medicion: string
+  setMedicion: (m: string) => void
+  mostrarSelector: boolean
+  mostrarPie: boolean
+}
+
+export default function SistemaAlertas({ embebido }: { embebido?: SistemaAlertasEmbebido } = {}) {
   // Medición inicial: la publicada que corresponde al periodo consultado (la del trimestre del corte o la
   // anterior más cercana). Si el periodo es anterior a toda publicación, la más reciente, con aviso.
   const { periodo: periodoConsulta, alternarEnReporte, estaEnReporte } = useAppState()
   const corteConsulta = resolverPeriodo(periodoConsulta, DISPONIBILIDAD).corteSaldo
   const medicionDelPeriodo = corteConsulta ? periodoSdaParaCorte(corteConsulta) : null
-  const [medicion, setMedicion] = useState(medicionDelPeriodo ?? PERIODOS_SDA[PERIODOS_SDA.length - 1])
+  const [medicionLocal, setMedicionLocal] = useState(medicionDelPeriodo ?? PERIODOS_SDA[PERIODOS_SDA.length - 1])
+  const medicion = embebido?.medicion ?? medicionLocal
+  const setMedicion = embebido?.setMedicion ?? setMedicionLocal
   // La vista vive en la URL: el menú enlaza directo al comparativo interestatal (?vista=comparativo).
   const [params] = useSearchParams()
-  const vista: 'campeche' | 'comparativo' = params.get('vista') === 'comparativo' ? 'comparativo' : 'campeche'
+  const vista: 'campeche' | 'comparativo' = embebido?.vista ?? (params.get('vista') === 'comparativo' ? 'comparativo' : 'campeche')
   const publicado = estaPublicado(medicion)
   const pub = useMemo(() => medicionPublicada(ENTIDAD_PROPIA, medicion), [medicion])
   const repro = useMemo(() => reproducirCampeche(medicion), [medicion])
@@ -58,13 +73,9 @@ export default function SistemaAlertas() {
 
   return (
     <div className="flex flex-col gap-6">
-      <NavegacionEstrategica />
-      <div className="flex flex-col gap-3">
-        <Text variant="body-medium" color="on-surface-variant" className="max-w-3xl">
-          Indicadores del Sistema de Alertas de {ENTIDAD_PROPIA} tal como los publica SHCP, con un recálculo propio separado
-          para verificar que el método es reproducible. El prototipo no calcula un semáforo propio.
-        </Text>
-        <Tile as="section" aria-label="Medición del Sistema de Alertas">
+      {!embebido && <NavegacionEstrategica />}
+      {(!embebido || embebido.mostrarSelector) && (
+      <div className="flex flex-col gap-3" role="group" aria-label="Medición del Sistema de Alertas">
           <div className="flex min-w-0 max-w-full flex-col gap-1.5">
             <Text variant="label-medium" color="on-surface-variant" id="medicion-label">
               Medición
@@ -86,8 +97,8 @@ export default function SistemaAlertas() {
               no se recalculan a otro corte.
             </InlineNotice>
           )}
-        </Tile>
       </div>
+      )}
 
       <div className="flex flex-col gap-6">
       {!publicado || !pub || !fuente ? (
@@ -99,13 +110,7 @@ export default function SistemaAlertas() {
         <ComparativoEstatal medicion={medicion} />
       ) : (
         <>
-          <InlineNotice tone="info">
-            <strong>Dato oficial publicado por SHCP.</strong> {fuente.titulo}. Archivo{' '}
-            <a href={fuente.url} target="_blank" rel="noreferrer" className="underline">
-              {fuente.archivo}
-            </a>
-            , descargado el {formatDateLong(FECHA_DESCARGA_SDA)}. El archivo no indica fecha de publicación.
-          </InlineNotice>
+
 
           <BentoGrid>
           <Tile
@@ -138,10 +143,6 @@ export default function SistemaAlertas() {
           >
             <Text variant="headline-medium" as="p" style={{ fontWeight: 'var(--md-ref-weight-semibold)' }}>
               Código {pub.resultadoCodigo}
-            </Text>
-            <Text variant="body-small">
-              Resultado oficial en el archivo de SHCP. Lectura propuesta: «{ETIQUETA_RESULTADO[pub.resultadoCodigo] ?? 'Sin etiqueta'}»
-              (etiqueta deducida; el archivo no trae leyenda). Interpretación pendiente de validar con Víctor y Julia.
             </Text>
             <Text variant="body-small" color="on-surface-variant">
               Permite consultar el seguimiento publicado de la entidad. La medición trimestral no determina por sí sola el
@@ -189,6 +190,7 @@ export default function SistemaAlertas() {
                   )}
                   </div>
 
+                  <Expandible>
                   <Divider />
                   <LecturaIndicador lectura={{
                     queMide: `(${d.numerador}) / (${d.denominador}) × 100.`,
@@ -200,6 +202,7 @@ export default function SistemaAlertas() {
                   }} />
 
                   {repro && <Recalculo r={repro[i]} />}
+                  </Expandible>
                 </Tile>
               )
             })}
@@ -213,7 +216,7 @@ export default function SistemaAlertas() {
               <div className="overflow-x-auto scrollbar-thin">
                 <table className="w-full border-collapse text-[13px] tabular-nums">
                   <thead>
-                    <tr className="border-b border-outline-variant text-xs text-on-surface-variant">
+                    <tr className="border-b border-divider-tabla text-xs text-on-surface-variant">
                       <th className="px-2 py-2 text-left">Trimestre</th>
                       {PERIODOS_SDA.map((p) => (
                         <th key={p} className="px-2 py-2 text-right">
@@ -224,7 +227,7 @@ export default function SistemaAlertas() {
                   </thead>
                   <tbody>
                     {diferenciasArchivos.map((d) => (
-                      <tr key={d.trimestre} className="border-b border-outline-variant">
+                      <tr key={d.trimestre} className="border-b border-divider-tabla">
                         <td className="px-2 py-1.5">{etiquetaPeriodoSda(d.trimestre)}</td>
                         {PERIODOS_SDA.map((p) => (
                           <td key={p} className="px-2 py-1.5 text-right">
@@ -240,22 +243,34 @@ export default function SistemaAlertas() {
           )}
 
           <Tile title="Notas de la fuente" icon="notes" variant="tonal">
-            <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-on-surface-variant [overflow-wrap:anywhere]">
-              <li>{fuente.notas}</li>
-              {notasVariables(medicion).map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
+            <Expandible>
+              <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-on-surface-variant [overflow-wrap:anywhere]">
+                <li>{fuente.notas}</li>
+                {notasVariables(medicion).map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </Expandible>
           </Tile>
           </BentoGrid>
+
+          <InlineNotice tone="info" bordered={false}>
+            <strong>Dato oficial publicado por SHCP.</strong> {fuente.titulo}. Archivo{' '}
+            <a href={fuente.url} target="_blank" rel="noreferrer" className="underline">
+              {fuente.archivo}
+            </a>
+            , descargado el {formatDateLong(FECHA_DESCARGA_SDA)}. El archivo no indica fecha de publicación.
+          </InlineNotice>
         </>
       )}
       </div>
 
+      {(!embebido || embebido.mostrarPie) && (
       <p className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
         <Tag label="Valores publicados por SHCP" icon="verified" tone="success" /> con recálculos y referencias propios identificados. El resto de la
         plataforma usa datos de demostración: los saldos de ejemplo no corresponden a la deuda real de {ENTIDAD_PROPIA}.
       </p>
+      )}
     </div>
   )
 }
@@ -290,7 +305,7 @@ function Recalculo({ r }: { r: ReproduccionIndicador }) {
               </tr>
             ))}
             <tr>
-              <td colSpan={2} className="border-t border-outline-variant pt-1 text-xs font-medium text-on-surface-variant">
+              <td colSpan={2} className="border-t border-divider-tabla pt-1 text-xs font-medium text-on-surface-variant">
                 Denominador
               </td>
             </tr>

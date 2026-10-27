@@ -5,6 +5,7 @@ import { AppStateProvider } from '@/context/AppStateContext'
 import SistemaAlertas from './SistemaAlertas'
 import CostoFinanciero from './CostoFinanciero'
 import Proyeccion from './Proyeccion'
+import InteligenciaFinanciera from './InteligenciaFinanciera'
 import { costoPorCredito, proyectar } from '@/data'
 import { comparativoIndicador, posicionDe } from '@/data/sda/comparativo'
 import { medicionPublicada } from '@/data/sda'
@@ -87,11 +88,13 @@ describe('lectura estratégica: integración entre pantalla, periodo y motor exi
     expect(html).toContain('histórico simulado')
   })
 
-  it('ofrece los cuatro destinos de la navegación global y marca el actual', () => {
-    const html = render(<CostoFinanciero />, '/costo?periodo=2025')
-    // La preservación efectiva del periodo se aplica en RouterLink; aquí verificamos los destinos globales.
-    expect(html).toContain('aria-label="Análisis estratégico"')
-    for (const ruta of ['/alertas', '/alertas?vista=comparativo', '/costo', '/proyeccion']) expect(html).toContain(`href="${ruta.replaceAll('&', '&amp;')}"`)
-    expect(html).toContain('aria-current="page"')
+  it('página única: submenú con las cuatro secciones, todas renderizadas y la pedida marcada', () => {
+    const html = render(<InteligenciaFinanciera />, '/inteligencia?seccion=costo&periodo=2025')
+    expect(html).toContain('aria-label="Secciones de inteligencia financiera"')
+    for (const id of ['alertas', 'comparativo', 'costo', 'proyeccion']) expect(html).toContain(`id="seccion-inteligencia-${id}"`)
+    expect(html).toContain('aria-current="location"')
+    expect(html.match(/aria-current="location"/g)).toHaveLength(1)
+    // Una sola medición SHCP para Alertas y Comparativo: un solo selector de medición
+    expect(html.match(/id="medicion-label"/g)).toHaveLength(1)
   })
 })
