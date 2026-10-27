@@ -1,7 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Alert, Button, SegmentedButton, Tag, Text, Tile, type TileSpan } from '@ds/index'
 import { useAppState } from '@/context/AppStateContext'
-import { IconCheck } from '@/components/icons'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { ATRIBUTO_NO_EXPORTAR, exportarNodoComoImagen, nombreArchivo, type FormatoImagen } from '@/utils/exportarGrafica'
 import { formatDateLong } from '@/utils/format'
@@ -13,7 +12,7 @@ export interface ElementoLeyenda {
 
 export function Leyenda({ items }: { items: ElementoLeyenda[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant" aria-label="Leyenda">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-on-surface-variant" aria-label="Leyenda">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: i.color }} aria-hidden />
@@ -47,11 +46,11 @@ export function TablaDatos<T>({
   const alinear = (a?: 'left' | 'right') => (a === 'right' ? 'text-right' : 'text-left')
   return (
     <div className="overflow-x-auto scrollbar-thin">
-      <table className="w-full border-collapse text-xs">
+      <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="border-b border-outline-variant">
             {columnas.map((c) => (
-              <th key={c.header} scope="col" className={`whitespace-nowrap px-2 py-2 font-semibold uppercase tracking-wide text-on-surface-variant ${alinear(c.align)}`}>
+              <th key={c.header} scope="col" className={`whitespace-nowrap px-2 py-2.5 font-medium text-on-surface-variant ${alinear(c.align)}`}>
                 {c.header}
               </th>
             ))}
@@ -61,7 +60,7 @@ export function TablaDatos<T>({
           {filas.map((f) => (
             <tr key={filaKey(f)} className={`border-b border-outline-variant ${claseFila?.(f) ?? ''}`}>
               {columnas.map((c) => (
-                <td key={c.header} className={`px-2 py-1.5 tabular-nums text-on-surface ${alinear(c.align)}`}>
+                <td key={c.header} className={`px-2 py-2 tabular-nums text-on-surface ${alinear(c.align)}`}>
                   {c.render(f)}
                 </td>
               ))}
@@ -90,9 +89,6 @@ function fechaLocalHoy(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-const botonSecundario =
-  'rounded-md border border-outline-variant bg-tile px-2.5 py-1.5 text-xs font-medium text-on-surface hover:border-outline-variant hover:bg-surface-container-low disabled:opacity-50'
-
 /**
  * Marco común de las gráficas exportables: título, unidades, corte, leyenda,
  * conmutador gráfica/tabla, descarga PNG/SVG y "Agregar al reporte".
@@ -110,6 +106,8 @@ export function ChartFrame({
   origen = { tipo: 'demo' },
   ayuda,
   fichaId,
+  span = 12,
+  spanMedium,
   children,
 }: {
   graficaId: string
@@ -128,6 +126,9 @@ export function ChartFrame({
   ayuda?: string
   /** Ficha técnica del indicador que muestra la gráfica (botón ⓘ, no se exporta). */
   fichaId?: string
+  /** Columnas del tile en la rejilla bento (12 = ancho completo). */
+  span?: TileSpan
+  spanMedium?: 1 | 2 | 3 | 4 | 5 | 6
   children: ReactNode
 }) {
   const areaRef = useRef<HTMLDivElement>(null)
@@ -152,104 +153,104 @@ export function ChartFrame({
 
   const tituloId = `titulo-${graficaId}`
 
+  const origenTag =
+    origen.tipo === 'simulacion' ? (
+      <Tag label="Simulación · escenario hipotético" icon="science" tone="info" />
+    ) : origen.tipo === 'oficial' ? (
+      <Tag label="Dato oficial publicado" icon="verified" tone="success" />
+    ) : (
+      <Tag label="Demostración · datos no oficiales" icon="science" tone="warning" />
+    )
+
   return (
-    <section aria-labelledby={tituloId} className="rounded-lg border border-outline-variant bg-tile shadow-panel">
-      <div ref={areaRef} className="bg-tile p-5">
-        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-1">
-              <h2 id={tituloId} className="text-sm font-semibold text-on-surface">
-                {titulo}
-              </h2>
-              {fichaId && (
-                <span {...{ [ATRIBUTO_NO_EXPORTAR]: true }}>
-                  <FichaBoton fichaId={fichaId} />
-                </span>
-              )}
-            </div>
-            <p className="mt-0.5 text-xs text-on-surface-variant">{subtitulo}</p>
+    <Tile span={span} spanMedium={spanMedium} as="section" aria-labelledby={tituloId} padding="none">
+      <div ref={areaRef} className="flex flex-col gap-4 bg-tile p-6 max-sm:p-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <Text variant="title-medium" as="h2" id={tituloId}>
+              {titulo}
+            </Text>
+            {fichaId && (
+              <span {...{ [ATRIBUTO_NO_EXPORTAR]: true }}>
+                <FichaBoton fichaId={fichaId} />
+              </span>
+            )}
           </div>
-          <div {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="flex flex-wrap items-center gap-1.5">
-            <div role="radiogroup" aria-label="Vista" className="flex gap-0.5 rounded-md bg-surface-container-high p-0.5">
-              {(['grafica', 'tabla'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="radio"
-                  aria-checked={vista === v}
-                  onClick={() => setVista(v)}
-                  className={`rounded px-2.5 py-1 text-xs font-medium ${vista === v ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-                >
-                  {v === 'grafica' ? 'Gráfica' : 'Tabla'}
-                </button>
-              ))}
-            </div>
-            <button type="button" className={botonSecundario} onClick={() => descargar('png')} disabled={exportando !== null}>
-              {exportando === 'png' ? 'Generando…' : 'PNG'}
-            </button>
-            <button type="button" className={botonSecundario} onClick={() => descargar('svg')} disabled={exportando !== null}>
-              {exportando === 'svg' ? 'Generando…' : 'SVG'}
-            </button>
-            <Link
-              to={`/reportes/seccion/${encodeURIComponent(graficaId)}?p=${encodeURIComponent(periodo)}`}
-              className={botonSecundario}
-              title="Vista previa institucional con PDF y Excel"
-            >
-              PDF / Excel
-            </Link>
-            <button
-              type="button"
-              aria-pressed={enReporte}
-              onClick={() => alternarEnReporte({ graficaId, titulo, periodo, etiquetaPeriodo })}
-              className={`${botonSecundario} ${enReporte ? 'border-outline-variant bg-primary-container text-primary' : ''} flex items-center gap-1`}
-            >
-              {enReporte && <IconCheck width={12} height={12} />}
-              {enReporte ? 'En el reporte' : 'Agregar al reporte'}
-            </button>
-          </div>
+          <Text variant="body-small" color="on-surface-variant">
+            {subtitulo}
+          </Text>
         </div>
 
-        {leyenda && leyenda.length > 1 && vista === 'grafica' && (
-          <div className="mb-3">
-            <Leyenda items={leyenda} />
-          </div>
-        )}
+        <div {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="flex flex-wrap items-center gap-2">
+          <SegmentedButton
+            size="small"
+            aria-label="Vista"
+            options={[
+              { value: 'grafica', label: 'Gráfica' },
+              { value: 'tabla', label: 'Tabla' },
+            ]}
+            value={vista}
+            onChange={setVista}
+          />
+          <span className="flex-1" />
+          <Button variant="text" size="small" icon="image" onClick={() => descargar('png')} disabled={exportando !== null}>
+            {exportando === 'png' ? 'Generando…' : 'PNG'}
+          </Button>
+          <Button variant="text" size="small" icon="polyline" onClick={() => descargar('svg')} disabled={exportando !== null}>
+            {exportando === 'svg' ? 'Generando…' : 'SVG'}
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
+            icon="picture_as_pdf"
+            href={`/reportes/seccion/${encodeURIComponent(graficaId)}?p=${encodeURIComponent(periodo)}`}
+            title="Vista previa institucional con PDF y Excel"
+          >
+            PDF / Excel
+          </Button>
+          <Button
+            variant="tonal"
+            size="small"
+            icon={enReporte ? 'check' : 'playlist_add'}
+            aria-pressed={enReporte}
+            onClick={() => alternarEnReporte({ graficaId, titulo, periodo, etiquetaPeriodo })}
+          >
+            {enReporte ? 'En el reporte' : 'Agregar al reporte'}
+          </Button>
+        </div>
+
+        {leyenda && leyenda.length > 1 && vista === 'grafica' && <Leyenda items={leyenda} />}
 
         {ayuda && vista === 'grafica' && (
-          <p {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="mb-2 text-[11px] text-on-surface-variant">
+          <Text {...{ [ATRIBUTO_NO_EXPORTAR]: true }} variant="body-small" color="on-surface-variant">
             {ayuda}
-          </p>
+          </Text>
         )}
 
         {vista === 'grafica' ? children : tabla}
 
-        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-outline-variant pt-2 text-[10.5px] text-on-surface-variant">
-          <span>
-            {origen.tipo === 'simulacion' ? (
-              <>
-                <span className="font-semibold uppercase tracking-wide">Simulación · escenario hipotético</span> · Con datos de
-                demostración; no es una obligación contractual
-              </>
-            ) : origen.tipo === 'oficial' ? (
-              <>
-                <span className="font-semibold uppercase tracking-wide">Dato oficial publicado</span> · Fuente: {origen.fuente}
-              </>
-            ) : (
-              <>
-                <span className="font-semibold uppercase tracking-wide">Demostración · datos no oficiales</span> · Fuente: prototipo
-                Deuda Pública SAFIN (datos simulados)
-              </>
-            )}
-            {nota ? ` · ${nota}` : ''}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-3">
+          <span className="flex flex-wrap items-center gap-2">
+            {origenTag}
+            <Text variant="body-small" color="on-surface-variant" as="span">
+              {origen.tipo === 'simulacion'
+                ? 'Con datos de demostración; no es una obligación contractual'
+                : origen.tipo === 'oficial'
+                  ? `Fuente: ${origen.fuente}`
+                  : 'Fuente: prototipo Deuda Pública SAFIN (datos simulados)'}
+              {nota ? ` · ${nota}` : ''}
+            </Text>
           </span>
-          <span>Generado el {formatDateLong(fechaLocalHoy())}</span>
+          <Text variant="body-small" color="on-surface-variant" as="span">
+            Generado el {formatDateLong(fechaLocalHoy())}
+          </Text>
         </div>
       </div>
       {error && (
-        <p role="alert" className="px-5 pb-4 text-xs text-error">
-          {error}
-        </p>
+        <div className="px-6 pb-6">
+          <Alert tone="error">{error}</Alert>
+        </div>
       )}
-    </section>
+    </Tile>
   )
 }

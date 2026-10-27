@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { BentoGrid, SegmentedButton, Text, type TileSpan } from '@ds/index'
 import { ChartFrame } from '@/components/charts/ChartFrame'
 import { DonaAcreedores, DonaBanca, GraficaDeBloque, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
@@ -27,11 +28,13 @@ function leerPreferencia(): TipoGrafica {
   }
 }
 
-function Bloque({ bloque, periodoId, ayuda }: { bloque: BloqueReporte; periodoId: string; ayuda?: string }) {
+function Bloque({ bloque, periodoId, ayuda, span = 12 }: { bloque: BloqueReporte; periodoId: string; ayuda?: string; span?: TileSpan }) {
   const v = variante(bloque.id)
   return (
     <ChartFrame
       graficaId={bloque.id}
+      span={span}
+      spanMedium={6}
       fichaId={FICHA_DE_BLOQUE[v.base]}
       titulo={bloque.titulo}
       subtitulo={bloque.subtitulo}
@@ -74,35 +77,25 @@ export default function Composicion() {
 
   const encabezado = (
     <div className="flex flex-col gap-3">
-      <p className="max-w-2xl text-xs text-on-surface-variant">
+      <Text variant="body-medium" color="on-surface-variant" className="max-w-3xl">
         Composición del saldo insoluto al cierre del periodo. Cada gráfica se puede ver como tabla, descargar como imagen o
         agregar a la previsualización del reporte.
-      </p>
+      </Text>
       <div className="flex flex-wrap items-end gap-4">
         <PeriodoSelector mostrarComparacion={false} />
-        <div className="flex flex-col gap-1 text-xs">
-          <span className="font-medium text-on-surface-variant" id="tipo-grafica">
+        <div className="flex flex-col gap-1.5">
+          <Text variant="label-medium" color="on-surface-variant" id="tipo-grafica">
             Tipo de gráfica (banca y acreedores)
-          </span>
-          <div role="radiogroup" aria-labelledby="tipo-grafica" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
-            {(
-              [
-                ['barras', 'Barras'],
-                ['circular', 'Circular'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={tipo === id}
-                onClick={() => setTipo(id)}
-                className={`rounded px-3 py-1.5 text-xs font-medium ${tipo === id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          </Text>
+          <SegmentedButton
+            aria-labelledby="tipo-grafica"
+            options={[
+              { value: 'barras', label: 'Barras', icon: 'bar_chart' },
+              { value: 'circular', label: 'Circular', icon: 'donut_large' },
+            ]}
+            value={tipo}
+            onChange={setTipo}
+          />
         </div>
       </div>
       <PeriodoEstadoNotice resuelto={resuelto} />
@@ -112,7 +105,7 @@ export default function Composicion() {
   const corte = resuelto.corteSaldo
   if (!corte || !bloques['composicion-banca']) {
     return (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         {encabezado}
         <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
         <SimulatedDataNotice />
@@ -123,13 +116,12 @@ export default function Composicion() {
   const comparativo = bloques['comparativo-saldo-anio-anterior']
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {encabezado}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <Bloque bloque={bloques['composicion-banca']!} periodoId={periodoId} />
-        <Bloque bloque={bloques['composicion-financiamiento']!} periodoId={periodoId} />
-      </div>
+      <BentoGrid>
+        <Bloque bloque={bloques['composicion-banca']!} periodoId={periodoId} span={6} />
+        <Bloque bloque={bloques['composicion-financiamiento']!} periodoId={periodoId} span={6} />
 
       <Bloque
         bloque={bloques['composicion-acreedor']!}
@@ -144,11 +136,14 @@ export default function Composicion() {
       {comparativo ? (
         <Bloque bloque={comparativo} periodoId={periodoId} />
       ) : (
-        <EmptyState
-          title="Sin comparativo contra diciembre anterior"
-          description={`No hay corte de diciembre ${Number(corte.slice(0, 4)) - 1} en los datos disponibles.`}
-        />
+        <div className="col-span-full">
+          <EmptyState
+            title="Sin comparativo contra diciembre anterior"
+            description={`No hay corte de diciembre ${Number(corte.slice(0, 4)) - 1} en los datos disponibles.`}
+          />
+        </div>
       )}
+      </BentoGrid>
 
       <SimulatedDataNotice />
     </div>

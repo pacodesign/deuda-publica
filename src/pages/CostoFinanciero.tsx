@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BentoGrid, SegmentedButton, Text } from '@ds/index'
 import { ChartFrame } from '@/components/charts/ChartFrame'
 import { HBarChart } from '@/components/charts/HBarChart'
 import { SERIE_1 } from '@/components/charts/paleta'
@@ -28,12 +29,12 @@ export default function CostoFinanciero() {
   const totalIntereses = creditos.reduce((s, c) => s + c.intereses, 0)
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <p className="max-w-3xl text-xs text-on-surface-variant">
+        <Text variant="body-medium" color="on-surface-variant" className="max-w-3xl">
           Costo financiero descriptivo de la cartera y de cada crédito: lo pagado (capital e intereses), la tasa vigente al
           cierre y los cambios contractuales. La tasa implícita anualizada es una estimación y se señala como tal.
-        </p>
+        </Text>
         <PeriodoSelector mostrarComparacion={false} />
         <PeriodoEstadoNotice resuelto={resuelto} />
       </div>
@@ -48,31 +49,22 @@ export default function CostoFinanciero() {
         <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
       ) : (
         <>
-          <div className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-on-surface-variant" id="granularidad-label">
+          <div className="flex flex-col gap-1.5">
+            <Text variant="label-medium" color="on-surface-variant" id="granularidad-label">
               Serie de la cartera
-            </span>
-            <div role="radiogroup" aria-labelledby="granularidad-label" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
-              {(
-                [
-                  ['trimestre', 'Trimestral'],
-                  ['anio', 'Anual'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={granularidad === id}
-                  onClick={() => setGranularidad(id)}
-                  className={`rounded px-3 py-1.5 text-xs font-medium ${granularidad === id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            </Text>
+            <SegmentedButton
+              aria-labelledby="granularidad-label"
+              options={[
+                { value: 'trimestre', label: 'Trimestral' },
+                { value: 'anio', label: 'Anual' },
+              ]}
+              value={granularidad}
+              onChange={(g) => setGranularidad(g as Granularidad)}
+            />
           </div>
 
+          <BentoGrid>
           <ChartFrame
             graficaId={bloqueCartera.id}
             fichaId="tasa-promedio-ponderada"
@@ -94,9 +86,9 @@ export default function CostoFinanciero() {
             etiquetaPeriodo={resuelto.etiqueta}
             tabla={<TablaBloqueVista tabla={bloqueCreditos.tabla} />}
           >
-            <p className="mb-3 text-xs text-on-surface-variant">
+            <Text variant="body-small" color="on-surface-variant">
               Intereses pagados en el periodo por crédito · total {formatCurrency(totalIntereses)}
-            </p>
+            </Text>
             <HBarChart
               anchoEtiqueta={170}
               filas={creditos
@@ -109,7 +101,7 @@ export default function CostoFinanciero() {
                 }))}
               vacio={<p className="text-xs text-on-surface-variant">Sin intereses pagados en el periodo.</p>}
             />
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs" data-export-ignore>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]" data-export-ignore>
               {creditos.map((c) => (
                 <li key={c.creditoId}>
                   <Link to={`/deuda/${c.creditoId}`} className="text-primary hover:underline">
@@ -119,6 +111,7 @@ export default function CostoFinanciero() {
               ))}
             </ul>
           </ChartFrame>
+          </BentoGrid>
         </>
       )}
 
