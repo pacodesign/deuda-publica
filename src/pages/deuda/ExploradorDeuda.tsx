@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card } from '@/components/ui/Card'
+import { BentoGrid, Text, TextField, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { EstatusBadge } from '@/components/ui/Badge'
 import { SimulatedDataNotice } from '@/components/ui/States'
-import { IconSearch } from '@/components/icons'
 import { CREDITOS, CORTE_ACTUAL, saldoCreditoEnCorte, estatusCreditoEnCorte, sobretasaVigente } from '@/data'
 import { formatCurrency, formatDate, formatPercent } from '@/utils/format'
 import type { Credito, EstatusCredito } from '@/types'
@@ -62,47 +61,48 @@ export default function ExploradorDeuda() {
       key: 'credito',
       header: 'Crédito',
       render: (r) => (
-        <div>
-          <div className="font-medium text-on-surface">{r.credito.nombre}</div>
-          <div className="text-[11px] text-on-surface-variant">{r.credito.srpu}</div>
-        </div>
+        <span className="flex flex-col">
+          <span>{r.credito.nombre}</span>
+          <span className="text-xs font-normal text-on-surface-variant">{r.credito.srpu}</span>
+        </span>
       ),
     },
     { key: 'banco', header: 'Banco', render: (r) => r.credito.acreedor },
-    { key: 'tipo', header: 'Tipo', render: (r) => r.credito.categoria },
+    { key: 'tipo', header: 'Tipo', render: (r) => r.credito.categoria, hideBelow: 'expanded' },
     {
       key: 'monto',
       header: 'Monto contratado',
       align: 'right',
+      hideBelow: 'expanded',
       render: (r) => formatCurrency(r.credito.montoContratado),
     },
     { key: 'saldo', header: 'Saldo actual', align: 'right', render: (r) => formatCurrency(r.saldo) },
     {
       key: 'tasa',
       header: 'Tasa vigente',
+      hideBelow: 'medium',
       render: (r) => `${r.credito.tasaReferenciaNombre} + ${formatPercent(sobretasaVigente(r.credito.historialSobretasa, CORTE_ACTUAL), 2)}`,
     },
-    { key: 'vencimiento', header: 'Vencimiento', render: (r) => formatDate(r.credito.fechaVencimiento) },
+    { key: 'vencimiento', header: 'Vencimiento', render: (r) => formatDate(r.credito.fechaVencimiento), hideBelow: 'medium' },
     { key: 'estatus', header: 'Estatus', render: (r) => <EstatusBadge estatus={r.estatus} /> },
   ]
 
   return (
-    <div className="space-y-4">
-      <Card padded={false} className="p-4">
+    <div className="flex flex-col gap-6">
+      <BentoGrid>
+      <Tile variant="tonal" padding="dense" role="search" aria-label="Filtros">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs">
-            <span className="font-medium text-on-surface-variant">Buscar</span>
-            <span className="relative">
-              <IconSearch width={15} height={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant" />
-              <input
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar crédito, banco, SRPU…"
-                className="w-full rounded-md border border-outline-variant bg-tile py-2 pl-8 pr-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-              />
-            </span>
-          </label>
-          <div className="w-40">
+          <div className="min-w-[220px] flex-1">
+            <TextField
+              label="Buscar"
+              leadingIcon="search"
+              fullWidth
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Crédito, banco o SRPU"
+            />
+          </div>
+          <div>
             <Select label="Periodo" value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
               {periodos.map((p) => (
                 <option key={p} value={p}>
@@ -111,7 +111,7 @@ export default function ExploradorDeuda() {
               ))}
             </Select>
           </div>
-          <div className="w-40">
+          <div>
             <Select label="Banco" value={banco} onChange={(e) => setBanco(e.target.value)}>
               {bancos.map((b) => (
                 <option key={b} value={b}>
@@ -120,7 +120,7 @@ export default function ExploradorDeuda() {
               ))}
             </Select>
           </div>
-          <div className="w-48">
+          <div>
             <Select label="Tipo de deuda" value={tipo} onChange={(e) => setTipo(e.target.value)}>
               {tipos.map((t) => (
                 <option key={t} value={t}>
@@ -129,7 +129,7 @@ export default function ExploradorDeuda() {
               ))}
             </Select>
           </div>
-          <div className="w-40">
+          <div>
             <Select label="Estatus" value={estatus} onChange={(e) => setEstatus(e.target.value)}>
               {[TODOS, 'Vigente', 'Próximo a vencer', 'Liquidado'].map((e) => (
                 <option key={e} value={e}>
@@ -139,23 +139,21 @@ export default function ExploradorDeuda() {
             </Select>
           </div>
         </div>
-      </Card>
+      </Tile>
 
-      <Card padded={false}>
+      <Tile padding="none" title="Créditos" icon="account_balance" subtitle={`${filasFiltradas.length} de ${filas.length} créditos · saldo al corte actual`}>
         <DataTable
+          caption="Créditos"
           columns={columnas}
           rows={filasFiltradas}
           rowKey={(r) => r.credito.id}
+          rowLabel="ver detalle del crédito"
           onRowClick={(r) => navigate(`/deuda/${r.credito.id}`)}
         />
-      </Card>
+      </Tile>
+      </BentoGrid>
 
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-on-surface-variant">
-          {filasFiltradas.length} de {filas.length} créditos
-        </p>
-        <SimulatedDataNotice />
-      </div>
+      <SimulatedDataNotice />
     </div>
   )
 }

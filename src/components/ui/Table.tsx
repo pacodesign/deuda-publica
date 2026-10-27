@@ -44,12 +44,12 @@ export function DataTable<T>({
     rowHeader: i === 0,
     cell: (row: T) =>
       i === 0 && onRowClick ? (
-        <button type="button" className="text-left font-semibold text-primary underline-offset-2 hover:underline" onClick={() => onRowClick(row)}>
+        <button type="button" className="min-w-[9rem] text-left font-semibold text-primary underline-offset-2 hover:underline" onClick={() => onRowClick(row)}>
           {c.render(row)}
           {rowLabel && <span className="ds-visually-hidden"> · {rowLabel}</span>}
         </button>
       ) : (
-        <span className={c.align === 'right' ? 'tabular-nums' : undefined}>{c.render(row)}</span>
+        <span className={`whitespace-nowrap ${c.align === 'right' ? 'tabular-nums' : ''}`}>{c.render(row)}</span>
       ),
   }))
   return (

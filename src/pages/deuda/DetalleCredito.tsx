@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { BentoGrid, Breadcrumbs, Button, Icon, Tag, Text, Tile } from '@ds/index'
 import { DataTable, type Column } from '@/components/ui/Table'
-import { Badge, EstatusBadge } from '@/components/ui/Badge'
+import { EstatusBadge } from '@/components/ui/Badge'
 import { StatCard } from '@/components/ui/StatCard'
 import { SimulatedDataNotice, EmptyState, InlineNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
@@ -11,7 +11,6 @@ import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
 import { TasaLineChart } from '@/components/charts/TasaLineChart'
 import { TablaDatos, type ColumnaTabla } from '@/components/charts/ChartFrame'
-import { IconArrowLeft, IconFileText } from '@/components/icons'
 import { useAppState } from '@/context/AppStateContext'
 import {
   creditoPorId,
@@ -97,8 +96,8 @@ export default function DetalleCredito() {
       render: (v) => (
         <span className="flex flex-wrap items-center gap-1.5">
           {v.nota}
-          {v.esDemo && <Badge>Ilustrativo</Badge>}
-          {v === historial.vigente && <Badge tone="brand">Vigente en el periodo</Badge>}
+          {v.esDemo && <Tag label="Ilustrativo" icon="science" />}
+          {v === historial.vigente && <Tag label="Vigente en el periodo" icon="check" tone="primary" />}
         </span>
       ),
     },
@@ -156,19 +155,17 @@ export default function DetalleCredito() {
   ]
 
   return (
-    <div className="space-y-6">
-      <button
-        onClick={() => navigate('/deuda')}
-        className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface"
-      >
-        <IconArrowLeft width={14} height={14} />
-        Volver al explorador de deuda
-      </button>
+    <div className="flex flex-col gap-6">
+      <Breadcrumbs items={[{ label: 'Deuda', href: '/deuda' }, { label: credito.nombre }]} />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">{credito.acreedor}</p>
-          <h2 className="text-xl font-semibold text-on-surface">{credito.nombre}</h2>
+          <Text variant="label-large" color="on-surface-variant">
+            {credito.acreedor}
+          </Text>
+          <Text variant="headline-medium" as="h2">
+            {credito.nombre}
+          </Text>
         </div>
         {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
       </div>
@@ -179,7 +176,7 @@ export default function DetalleCredito() {
       </div>
 
       {alCorte && corte ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <BentoGrid>
           <StatCard
             label="Saldo insoluto"
             value={formatCurrency(alCorte.saldo)}
@@ -202,23 +199,24 @@ export default function DetalleCredito() {
             hint={`Desde ${formatDate(alCorte.tasa.version.desde)}${alCorte.tasa.version.esDemo ? ' · cambio ilustrativo' : ''}`}
           />
           <StatCard label="Vencimiento" value={formatDate(credito.fechaVencimiento)} hint={`Contratado el ${formatDate(credito.fechaContratacion)}`} />
-        </div>
+        </BentoGrid>
       ) : (
         <EmptyState title="Sin información al corte" description="Elige un periodo con cortes disponibles para ver saldo y tasa." />
       )}
 
-      <Card>
-        <CardHeader
-          title="Expediente del crédito"
-          subtitle={`${campos.length} campos · ${pendientes} pendientes de información · cada dato indica su origen`}
-        />
-        <div className="space-y-5">
+      <BentoGrid>
+      <Tile
+        title="Expediente del crédito"
+        icon="folder_open"
+        subtitle={`${campos.length} campos · ${pendientes} pendientes de información · cada dato indica su origen`}
+      >
+        <div className="space-y-6">
           {SECCIONES.map((sec) => (
             <section key={sec} aria-labelledby={`sec-${sec}`}>
-              <h3 id={`sec-${sec}`} className="mb-2 border-b border-outline-variant pb-1 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
+              <Text variant="title-small" color="on-surface-variant" as="h3" id={`sec-${sec}`} className="mb-3 border-b border-outline-variant pb-2">
                 {sec}
-              </h3>
-              <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2 xl:grid-cols-3">
+              </Text>
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
                 {campos
                   .filter((c) => c.seccion === sec)
                   .map((c) => (
@@ -228,31 +226,27 @@ export default function DetalleCredito() {
             </section>
           ))}
         </div>
-      </Card>
+      </Tile>
 
-      <div className="space-y-5">
-        <Card>
-          <CardHeader
-            title="Historial de sobretasa"
-            subtitle="Cada versión con su periodo de vigencia; el corte usa la vigente en esa fecha"
-          />
+        <Tile title="Historial de sobretasa" icon="history" subtitle="Cada versión con su periodo de vigencia; el corte usa la vigente en esa fecha">
           <TablaDatos columnas={columnasHistorial} filas={historial.versiones} filaKey={(v) => v.desde} />
           {historial.posteriores > 0 && (
-            <p className="mt-3 text-xs text-on-surface-variant">
+            <p className="text-[13px] text-on-surface-variant">
               {historial.posteriores} modificación(es) posterior(es) al periodo seleccionado: no se muestran para no mezclar tasas de otro periodo.
             </p>
           )}
           {credito.historialSobretasa.length === 1 && historial.posteriores === 0 && (
-            <p className="mt-3 text-xs text-on-surface-variant">Sin modificaciones registradas en el prototipo.</p>
+            <p className="text-[13px] text-on-surface-variant">Sin modificaciones registradas en el prototipo.</p>
           )}
-        </Card>
+        </Tile>
 
-        <Card>
-          <CardHeader
-            title="Tasa integrada por mes"
-            subtitle={corte ? `TIIE 28 + sobretasa vigente, hasta ${mesMin(corte)}` : 'TIIE 28 + sobretasa vigente'}
-            action={<FichaBoton fichaId="tasa-integrada" />}
-          />
+        <Tile
+          span={6}
+          title="Tasa integrada por mes"
+          icon="percent"
+          subtitle={corte ? `TIIE 28 + sobretasa vigente, hasta ${mesMin(corte)}` : 'TIIE 28 + sobretasa vigente'}
+          actions={<FichaBoton fichaId="tasa-integrada" />}
+        >
           {!alCorte ? (
             <EmptyState title="Sin cortes en el periodo" />
           ) : alCorte.tasa.aplica ? (
@@ -260,29 +254,27 @@ export default function DetalleCredito() {
           ) : (
             <InlineNotice tone="info">Bono cupón cero: no tiene tasa variable periódica.</InlineNotice>
           )}
-        </Card>
-      </div>
+        </Tile>
 
-      {alCorte && corte && (
-        <Card>
-          <CardHeader title="Evolución" subtitle={`Saldo insoluto al cierre de cada mes, hasta ${mesMin(corte)}`} />
+      {alCorte && corte ? (
+        <Tile span={6} title="Evolución" icon="show_chart" subtitle={`Saldo insoluto al cierre de cada mes, hasta ${mesMin(corte)}`}>
           <SaldoLineChart data={alCorte.evolucion} />
-        </Card>
-      )}
+        </Tile>
+      ) : null}
 
-      <Card>
-        <CardHeader
-          title="Costo financiero del crédito"
-          subtitle="Por año: pagos observados, tasa vigente al cierre y tasa implícita anualizada (estimación)"
-          action={
-            <span className="flex items-center gap-2">
-              <FichaBoton fichaId="tasa-implicita" />
-              <Link to="/costo" className="whitespace-nowrap text-xs font-medium text-primary hover:underline">
-                Ver cartera
-              </Link>
-            </span>
-          }
-        />
+      <Tile
+        title="Costo financiero del crédito"
+        icon="payments"
+        subtitle="Por año: pagos observados, tasa vigente al cierre y tasa implícita anualizada (estimación)"
+        actions={
+          <span className="flex items-center gap-1">
+            <FichaBoton fichaId="tasa-implicita" />
+            <Button variant="text" size="small" href="/costo" trailingIcon="arrow_forward">
+              Ver cartera
+            </Button>
+          </span>
+        }
+      >
         <TablaBloqueVista
           tabla={{
             columnas: [
@@ -307,13 +299,12 @@ export default function DetalleCredito() {
             })),
           }}
         />
-      </Card>
+      </Tile>
 
-      <Card padded={false}>
-        <div className="p-5 pb-0">
-          <CardHeader title="Disposiciones" subtitle="Selecciona una disposición con datos para ver su historial de pagos" />
+      <Tile padding="none" title="Disposiciones" icon="account_tree" subtitle="Selecciona una disposición con datos para ver su historial de pagos">
+        <div className="px-6 max-sm:px-4">
           {registro.archivo && (
-            <div className="mb-4">
+            <div className="pb-4">
               <InlineNotice tone={registro.difiereDelArchivo ? 'warning' : 'info'}>
                 El archivo fuente <strong>{registro.archivo}</strong> registra{' '}
                 {registro.filas.filter((f) => f.enArchivo).length} disposición(es) para este crédito; el prototipo tiene datos de{' '}
@@ -324,25 +315,29 @@ export default function DetalleCredito() {
           )}
         </div>
         <DataTable
+          caption="Disposiciones del crédito"
           columns={columnasDisp}
           rows={registro.filas}
           rowKey={(f) => `${f.numero}-${f.enArchivo}`}
+          rowLabel="ver pagos de la disposición"
           onRowClick={(f) => f.disposicion && navigate(`/deuda/${credito.id}/${f.disposicion.id}`)}
         />
-      </Card>
+      </Tile>
 
-      <Card>
-        <CardHeader
-          title="Documentos del expediente"
-          subtitle={`Vinculados a ${credito.nombre} · ${documentos.filter((d) => d.estado === 'pendiente').length} pendientes de información; sin ligas inventadas`}
-        />
-        <div className="space-y-4">
+      <Tile
+        title="Documentos del expediente"
+        icon="description"
+        subtitle={`Vinculados a ${credito.nombre} · ${documentos.filter((d) => d.estado === 'pendiente').length} pendientes de información; sin ligas inventadas`}
+      >
+        <div className="space-y-5">
           {GRUPOS_DOCUMENTO.map((g) => {
             const delGrupo = documentos.filter((d) => d.grupo === g)
             if (delGrupo.length === 0) return null
             return (
               <section key={g}>
-                <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">{g}</h3>
+                <Text variant="title-small" color="on-surface-variant" as="h3" className="mb-1">
+                  {g}
+                </Text>
                 <ul className="divide-y divide-outline-variant">
                   {delGrupo.map((d) => (
                     <DocumentoFila key={d.id} d={d} />
@@ -352,7 +347,8 @@ export default function DetalleCredito() {
             )
           })}
         </div>
-      </Card>
+      </Tile>
+      </BentoGrid>
 
       <SimulatedDataNotice />
     </div>
@@ -378,9 +374,9 @@ const ETIQUETA_ORIGEN: Record<OrigenDato, string> = {
 function CampoFila({ c }: { c: CampoExpediente }) {
   return (
     <div>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">{c.etiqueta}</dt>
+      <dt className="text-xs font-medium text-on-surface-variant">{c.etiqueta}</dt>
       <dd className="mt-0.5 text-on-surface">{c.valor === null ? <span className="italic text-on-surface-variant">{PENDIENTE}</span> : c.valor}</dd>
-      <dd className="mt-0.5 text-[10.5px] leading-snug text-on-surface-variant">
+      <dd className="mt-0.5 text-[11px] leading-snug text-on-surface-variant">
         <span className="font-medium">{ETIQUETA_ORIGEN[c.origen]}</span> · {c.trazabilidad}
       </dd>
     </div>
@@ -389,23 +385,27 @@ function CampoFila({ c }: { c: CampoExpediente }) {
 
 function DocumentoFila({ d }: { d: DocumentoExpediente }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-      <div className="flex min-w-0 items-start gap-2.5">
-        <IconFileText width={16} height={16} className="mt-0.5 shrink-0 text-on-surface-variant" />
+    <li className="flex flex-wrap items-center justify-between gap-2 py-3">
+      <div className="flex min-w-0 items-start gap-3">
+        <Icon name="description" size={20} className="mt-0.5 shrink-0 text-on-surface-variant" />
         <div className="min-w-0">
-          <div className="text-sm font-medium text-on-surface">{d.titulo}</div>
-          <div className="text-xs text-on-surface-variant">{d.descripcion}</div>
-          <div className="font-mono text-[10px] text-on-surface-variant">{d.id}</div>
+          <Text variant="title-small" as="div">
+            {d.titulo}
+          </Text>
+          <Text variant="body-small" color="on-surface-variant" as="div">
+            {d.descripcion}
+          </Text>
+          <div className="font-mono text-[11px] text-on-surface-variant">{d.id}</div>
         </div>
       </div>
       {d.estado === 'disponible-prototipo' && d.rutaInterna ? (
-        <Link to={d.rutaInterna} className="rounded-md border border-outline-variant px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary-container">
-          Abrir (demostración) →
-        </Link>
+        <Button variant="outlined" size="small" href={d.rutaInterna} trailingIcon="arrow_forward">
+          Abrir (demostración)
+        </Button>
       ) : d.estado === 'referencia-origen' ? (
-        <Badge>Referencia de origen · fuera del prototipo</Badge>
+        <Tag label="Referencia de origen · fuera del prototipo" icon="link_off" />
       ) : (
-        <Badge>{PENDIENTE}</Badge>
+        <Tag label={PENDIENTE} icon="pending" />
       )}
     </li>
   )

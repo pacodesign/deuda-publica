@@ -1,17 +1,16 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { useParams } from 'react-router-dom'
+import { BentoGrid, Breadcrumbs, Button, Text, Tile } from '@ds/index'
+import { StatCard } from '@/components/ui/StatCard'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { Drawer } from '@/components/ui/Drawer'
 import { SimulatedDataNotice, EmptyState, InlineNotice } from '@/components/ui/States'
-import { IconArrowLeft, IconFileText } from '@/components/icons'
 import { disposicionPorId, CORTES } from '@/data'
 import { formatCurrency, formatDate, formatPercent } from '@/utils/format'
 import type { Pago } from '@/types'
 
 export default function DetalleDisposicion() {
   const { creditoId, disposicionId } = useParams()
-  const navigate = useNavigate()
   const [pagoSeleccionado, setPagoSeleccionado] = useState<Pago | null>(null)
   const [verOrigen, setVerOrigen] = useState(false)
 
@@ -36,57 +35,50 @@ export default function DetalleDisposicion() {
   ]
 
   return (
-    <div className="space-y-6">
-      <button
-        onClick={() => navigate(`/deuda/${credito.id}`)}
-        className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface"
-      >
-        <IconArrowLeft width={14} height={14} />
-        Volver a {credito.nombre}
-      </button>
+    <div className="flex flex-col gap-6">
+      <Breadcrumbs
+        items={[
+          { label: 'Deuda', href: '/deuda' },
+          { label: credito.nombre, href: `/deuda/${credito.id}` },
+          { label: disposicion.numero },
+        ]}
+      />
 
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">
+        <Text variant="label-large" color="on-surface-variant">
           {credito.nombre} · Disposición
-        </p>
-        <h2 className="text-xl font-semibold text-on-surface">{disposicion.numero}</h2>
+        </Text>
+        <Text variant="headline-medium" as="h2">
+          {disposicion.numero}
+        </Text>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card>
-          <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Monto dispuesto</div>
-          <div className="mt-1 text-xl font-semibold tabular-nums text-on-surface">{formatCurrency(disposicion.montoDispuesto)}</div>
-        </Card>
-        <Card>
-          <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Saldo inicial</div>
-          <div className="mt-1 text-xl font-semibold tabular-nums text-on-surface">{formatCurrency(disposicion.saldoInicial)}</div>
-        </Card>
-        <Card>
-          <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Saldo actual</div>
-          <div className="mt-1 text-xl font-semibold tabular-nums text-on-surface">{formatCurrency(saldoActual)}</div>
-        </Card>
-      </div>
+      <BentoGrid>
+        <StatCard span={4} spanMedium={2} label="Monto dispuesto" value={formatCurrency(disposicion.montoDispuesto)} />
+        <StatCard span={4} spanMedium={2} label="Saldo inicial" value={formatCurrency(disposicion.saldoInicial)} />
+        <StatCard span={4} spanMedium={2} label="Saldo actual" value={formatCurrency(saldoActual)} />
 
-      <Card padded={false}>
-        <div className="p-5 pb-0">
-          <CardHeader title="Historial de pagos" subtitle="Selecciona un pago para ver su detalle y trazabilidad" />
-        </div>
-        {disposicion.esCuponCero && disposicion.pagos.length === 0 ? (
-          <div className="px-5 pb-5">
-            <InlineNotice tone="info">
-              Este instrumento es un bono cupón cero: no genera pagos periódicos de capital ni de intereses.
-              El saldo se liquida íntegramente al vencimiento del crédito.
-            </InlineNotice>
-          </div>
-        ) : (
-          <DataTable
-            columns={columnas}
-            rows={disposicion.pagos}
-            rowKey={(p) => p.id}
-            onRowClick={(p) => setPagoSeleccionado(p)}
-          />
-        )}
-      </Card>
+        <Tile padding="none" title="Historial de pagos" icon="receipt_long" subtitle="Selecciona un pago para ver su detalle y trazabilidad">
+          {disposicion.esCuponCero && disposicion.pagos.length === 0 ? (
+            <div className="px-6 pb-6">
+              <InlineNotice tone="info">
+                Este instrumento es un bono cupón cero: no genera pagos periódicos de capital ni de intereses.
+                El saldo se liquida íntegramente al vencimiento del crédito.
+              </InlineNotice>
+            </div>
+          ) : (
+            <DataTable
+              caption="Historial de pagos"
+              columns={columnas}
+              rows={disposicion.pagos}
+              rowKey={(p) => p.id}
+              rowLabel="ver detalle del pago"
+              activeRowKey={pagoSeleccionado?.id}
+              onRowClick={(p) => setPagoSeleccionado(p)}
+            />
+          )}
+        </Tile>
+      </BentoGrid>
 
       <SimulatedDataNotice />
 
@@ -101,7 +93,7 @@ export default function DetalleDisposicion() {
       >
         {pagoSeleccionado && (
           <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-2 gap-4">
               <DetailField label="Capital" value={formatCurrency(pagoSeleccionado.capital)} />
               <DetailField label="Interés" value={formatCurrency(pagoSeleccionado.intereses)} />
               <DetailField label="Saldo posterior" value={formatCurrency(pagoSeleccionado.saldoPosterior)} />
@@ -111,23 +103,19 @@ export default function DetalleDisposicion() {
             </div>
 
             <div className="border-t border-outline-variant pt-4">
-              <button
-                onClick={() => setVerOrigen((v) => !v)}
-                className="flex items-center gap-2 rounded-md border border-outline-variant px-3.5 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-low"
-              >
-                <IconFileText width={15} height={15} />
-                Ver origen
-              </button>
+              <Button variant="outlined" size="small" icon="source" aria-expanded={verOrigen} onClick={() => setVerOrigen((v) => !v)}>
+                {verOrigen ? 'Ocultar origen' : 'Ver origen'}
+              </Button>
 
               {verOrigen && (
-                <div className="mt-3 space-y-2 rounded-md bg-surface-container-low p-3.5 text-xs">
+                <div className="mt-3 space-y-2 rounded-nested bg-surface-container-high p-4 text-[13px]">
                   <Row label="Archivo de origen" value={pagoSeleccionado.archivoOrigen} />
                   <Row label="Hoja" value={pagoSeleccionado.hojaOrigen} />
                   <Row
                     label="Corte importado"
                     value={CORTES.find((c) => c.id === pagoSeleccionado.corteCarga)?.label ?? pagoSeleccionado.corteCarga}
                   />
-                  <p className="pt-1 text-[11px] leading-relaxed text-on-surface-variant">
+                  <p className="pt-1 text-xs leading-relaxed text-on-surface-variant">
                     Este dato proviene del archivo operativo cargado por el área para el corte indicado. La
                     aplicación referencia el origen para dar trazabilidad; no reproduce el archivo Excel original.
                   </p>
@@ -144,8 +132,12 @@ export default function DetalleDisposicion() {
 function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">{label}</div>
-      <div className="mt-0.5 font-medium tabular-nums text-on-surface">{value}</div>
+      <Text variant="label-medium" color="on-surface-variant">
+        {label}
+      </Text>
+      <Text variant="title-medium" className="mt-0.5 tabular-nums">
+        {value}
+      </Text>
     </div>
   )
 }
