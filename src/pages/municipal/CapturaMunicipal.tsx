@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import { MessageBanner, SegmentedButton, Text } from '@ds/index'
 import { useEstadoMunicipal } from './useEstadoMunicipal'
 import { VistaCoordinador } from './VistaCoordinador'
 import { VistaEnlace } from './VistaEnlace'
@@ -28,36 +29,27 @@ export default function CapturaMunicipal() {
     )
 
   return (
-    <div className="space-y-6">
-      <div role="note" data-no-imprimir className="rounded-md border-2 border-dashed border-warning bg-warning-container px-4 py-3 text-sm text-on-warning-container">
-        <strong>Flujo conceptual · hipótesis por validar con SAFIN.</strong> No es un proceso aprobado: la periodicidad mensual, los
-        campos y el rol del Enlace municipal están por confirmar. No hay correo ni servidor: lo capturado se guarda solo en este
-        navegador.
+    <div className="flex flex-col gap-6">
+      <div data-no-imprimir className="ds-no-print">
+        <MessageBanner level="advertencia" title="Flujo conceptual · hipótesis por validar con SAFIN">
+          No es un proceso aprobado: la periodicidad mensual, los campos y el rol del Enlace municipal están por confirmar. No hay
+          correo ni servidor: lo capturado se guarda solo en este navegador.
+        </MessageBanner>
       </div>
 
-      <div className="flex flex-col gap-1 text-xs" data-no-imprimir>
-        <span className="font-medium text-on-surface-variant" id="rol-label">
+      <div className="ds-no-print flex flex-col gap-1.5" data-no-imprimir>
+        <Text variant="label-medium" color="on-surface-variant" id="rol-label">
           Rol simulado
-        </span>
-        <div role="radiogroup" aria-labelledby="rol-label" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
-          {(
-            [
-              ['coordinador', 'Coordinador SAFIN'],
-              ['enlace', 'Enlace municipal'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={rol === id}
-              onClick={() => fijar('rol', id)}
-              className={`rounded px-3 py-1.5 text-xs font-medium ${rol === id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        </Text>
+        <SegmentedButton
+          aria-labelledby="rol-label"
+          options={[
+            { value: 'coordinador', label: 'Coordinador SAFIN', icon: 'admin_panel_settings' },
+            { value: 'enlace', label: 'Enlace municipal', icon: 'person' },
+          ]}
+          value={rol}
+          onChange={(r) => fijar('rol', r)}
+        />
       </div>
 
       {rol === 'coordinador' ? (

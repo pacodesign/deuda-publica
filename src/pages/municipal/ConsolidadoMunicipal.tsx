@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { BentoGrid, SegmentedButton, Text, Tile } from '@ds/index'
+import { Select } from '@/components/ui/Select'
 import { EmptyState, InlineNotice } from '@/components/ui/States'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
@@ -48,73 +49,60 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
   }
 
   return (
-    <div className="space-y-5">
-      <div data-no-imprimir>
-      <Card>
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-on-surface-variant" id="vista-cons">
-              Vista
-            </span>
-            <div role="radiogroup" aria-labelledby="vista-cons" className="flex gap-1 rounded-md bg-surface-container-high p-0.5">
-              {(['trimestral', 'mensual'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="radio"
-                  aria-checked={vista === v}
-                  onClick={() => setVista(v)}
-                  className={`rounded px-3 py-1.5 text-xs font-medium ${vista === v ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-                >
-                  {v === 'trimestral' ? 'Trimestral' : 'Mensual'}
-                </button>
-              ))}
+    <div className="flex flex-col gap-6">
+      <BentoGrid data-no-imprimir className="ds-no-print">
+        <Tile variant="tonal" padding="dense">
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Text variant="label-medium" color="on-surface-variant" id="vista-cons">
+                Vista
+              </Text>
+              <SegmentedButton
+                aria-labelledby="vista-cons"
+                options={[
+                  { value: 'trimestral', label: 'Trimestral' },
+                  { value: 'mensual', label: 'Mensual' },
+                ]}
+                value={vista}
+                onChange={setVista}
+              />
             </div>
-          </div>
-          <label className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-on-surface-variant">{vista === 'mensual' ? 'Mes' : 'Trimestre'}</span>
             {vista === 'mensual' ? (
-              <select value={mesActivo} onChange={(e) => setMes(e.target.value)} className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-sm">
+              <Select label="Mes" value={mesActivo} onChange={(e) => setMes(e.target.value)}>
                 {periodos.map((p) => (
                   <option key={p} value={p}>
                     {monthLabel(p)}
                   </option>
                 ))}
-              </select>
+              </Select>
             ) : (
-              <select value={trimActivo} onChange={(e) => setTrim(e.target.value)} className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-sm">
+              <Select label="Trimestre" value={trimActivo} onChange={(e) => setTrim(e.target.value)}>
                 {trimestres.map((t) => (
                   <option key={t} value={t}>
                     {t.split('-')[1]}T {t.split('-')[0]}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
-          </label>
-          <div className="ml-auto">
-            <AccionesReporte nombreArchivo={nombreArchivo('analisis-municipal', bloque.etiquetaPeriodo)} construirExcel={() => construirLibroEjecutivo(meta, [bloque])} />
+            <div className="ml-auto">
+              <AccionesReporte nombreArchivo={nombreArchivo('analisis-municipal', bloque.etiquetaPeriodo)} construirExcel={() => construirLibroEjecutivo(meta, [bloque])} />
+            </div>
           </div>
-        </div>
-        <div className="mt-3">
           <InlineNotice tone="info">
             Solo entran capturas <strong>validadas o congeladas</strong>; cada municipio cuenta una vez por mes con su versión vigente. Saldos al
             cierre no se suman entre meses; los flujos sí. Los municipios faltantes aparecen sin cifras.
           </InlineNotice>
-        </div>
-      </Card>
-      </div>
+        </Tile>
 
-      <div data-no-imprimir>
-        <Card>
-          <CardHeader title={bloque.titulo} subtitle={bloque.subtitulo} />
+        <Tile title={bloque.titulo} subtitle={bloque.subtitulo} icon="summarize">
           <TablaBloqueVista tabla={bloque.tabla} />
-          <ul className="mt-3 space-y-0.5 text-[11px] text-on-surface-variant">
+          <ul className="list-disc space-y-0.5 pl-5 text-xs text-on-surface-variant">
             {bloque.notas.map((n) => (
-              <li key={n}>• {n}</li>
+              <li key={n}>{n}</li>
             ))}
           </ul>
-        </Card>
-      </div>
+        </Tile>
+      </BentoGrid>
 
       <div className="hidden print:block">
         <DocumentoImprimible meta={meta} orientacion="horizontal">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Card, CardHeader } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
+import { Button, Card, Divider, Tag, Text, TextField, Tile } from '@ds/index'
+import { Select } from '@/components/ui/Select'
 import { InlineNotice } from '@/components/ui/States'
 import { conciliar, resumirCaptura, type Captura, type Observacion } from '@/data/municipal'
 import { compararVersiones, puede } from '@/data/municipal/flujo'
@@ -44,22 +44,23 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
   }
 
   return (
-    <Card>
-      <CardHeader
-        title={`Revisión · ${c.municipio} · ${monthLabel(c.periodo)}`}
-        subtitle={`${etiquetaEstado(c.estado)} · versión ${c.versiones.length || '—'}${c.enviado ? ` · enviado ${fechaCorta(c.enviado)}` : ''}`}
-        action={
-          <button type="button" onClick={onCerrar} className="text-xs font-medium text-on-surface-variant hover:text-on-surface">
-            Cerrar
-          </button>
-        }
-      />
+    <Tile
+      as="section"
+      title={`Revisión · ${c.municipio} · ${monthLabel(c.periodo)}`}
+      icon="rate_review"
+      subtitle={`${etiquetaEstado(c.estado)} · versión ${c.versiones.length || '—'}${c.enviado ? ` · enviado ${fechaCorta(c.enviado)}` : ''}`}
+      actions={
+        <Button variant="text" size="small" icon="close" onClick={onCerrar}>
+          Cerrar
+        </Button>
+      }
+    >
 
       {c.estado === 'congelado' && (
         <InlineNotice tone="success">Versión congelada: es la definitiva del prototipo y ya no se modifica.</InlineNotice>
       )}
 
-      <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           ['Declaración', c.declaracion === 'sin-deuda' ? 'Sin deuda' : c.declaracion === 'sin-movimientos' ? 'Sin movimientos' : 'Con obligaciones'],
           ['Saldo inicial', formatCurrency(r.saldoInicial)],
@@ -67,24 +68,24 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
           ['Saldo final', formatCurrency(r.saldoFinal)],
         ].map(([k, v]) => (
           <div key={k}>
-            <dt className="text-[10px] font-medium uppercase tracking-wide text-on-surface-variant">{k}</dt>
-            <dd className="tabular-nums text-on-surface">{v}</dd>
+            <dt className="text-xs font-medium text-on-surface-variant">{k}</dt>
+            <dd className="text-[15px] font-medium tabular-nums text-on-surface">{v}</dd>
           </div>
         ))}
       </dl>
 
       {c.declaracion !== 'sin-deuda' && c.obligaciones.length > 0 && (
-        <div className="mt-4 overflow-x-auto scrollbar-thin">
-          <table className="w-full border-collapse text-xs tabular-nums">
+        <div className="overflow-x-auto scrollbar-thin">
+          <table className="w-full border-collapse text-[13px] tabular-nums">
             <thead>
-              <tr className="border-b border-outline-variant text-left text-[10.5px] uppercase text-on-surface-variant">
-                <th className="px-2 py-1.5">Acreedor</th>
-                <th className="px-2 py-1.5 text-right">Saldo inicial</th>
-                <th className="px-2 py-1.5 text-right">Amortizaciones</th>
-                <th className="px-2 py-1.5 text-right">Intereses</th>
-                <th className="px-2 py-1.5 text-right">Saldo final</th>
-                <th className="px-2 py-1.5">Control de saldo</th>
-                <th className="px-2 py-1.5">Evidencia</th>
+              <tr className="border-b border-outline-variant text-left text-xs font-medium text-on-surface-variant">
+                <th className="px-2 py-2">Acreedor</th>
+                <th className="px-2 py-2 text-right">Saldo inicial</th>
+                <th className="px-2 py-2 text-right">Amortizaciones</th>
+                <th className="px-2 py-2 text-right">Intereses</th>
+                <th className="px-2 py-2 text-right">Saldo final</th>
+                <th className="px-2 py-2">Control de saldo</th>
+                <th className="px-2 py-2">Evidencia</th>
               </tr>
             </thead>
             <tbody>
@@ -92,15 +93,15 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
                 const k = conciliar(o)
                 return (
                   <tr key={o.id} className="border-b border-outline-variant align-top">
-                    <td className="px-2 py-1.5">{o.acreedor}</td>
-                    <td className="px-2 py-1.5 text-right">{valorTexto(o.saldoInicial)}</td>
-                    <td className="px-2 py-1.5 text-right">{valorTexto(o.amortizaciones)}</td>
-                    <td className="px-2 py-1.5 text-right">{valorTexto(o.intereses)}</td>
-                    <td className="px-2 py-1.5 text-right">{valorTexto(o.saldoFinal)}</td>
-                    <td className="px-2 py-1.5">
+                    <td className="px-2 py-2">{o.acreedor}</td>
+                    <td className="px-2 py-2 text-right">{valorTexto(o.saldoInicial)}</td>
+                    <td className="px-2 py-2 text-right">{valorTexto(o.amortizaciones)}</td>
+                    <td className="px-2 py-2 text-right">{valorTexto(o.intereses)}</td>
+                    <td className="px-2 py-2 text-right">{valorTexto(o.saldoFinal)}</td>
+                    <td className="px-2 py-2">
                       {k.diferencia === null ? '—' : k.requiereExplicacion ? `Diferencia ${formatCurrency(k.diferencia)}: ${o.explicacionDiferencia}` : 'Cuadra'}
                     </td>
-                    <td className="px-2 py-1.5">{o.evidencias.length ? o.evidencias.join(', ') : 'Sin evidencia'}</td>
+                    <td className="px-2 py-2">{o.evidencias.length ? o.evidencias.join(', ') : 'Sin evidencia'}</td>
                   </tr>
                 )
               })}
@@ -110,12 +111,14 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
       )}
 
       {c.observaciones.length > 0 && (
-        <div className="mt-4">
-          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Observaciones</p>
-          <ul className="space-y-1 text-xs">
+        <div>
+          <Text variant="title-small" as="h3" className="mb-2">
+            Observaciones
+          </Text>
+          <ul className="space-y-2 text-[13px]">
             {c.observaciones.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-2">
-                <Badge tone={o.atendida ? 'neutral' : 'brand'}>{o.atendida ? 'Atendida' : 'Pendiente'}</Badge>
+                <Tag label={o.atendida ? 'Atendida' : 'Pendiente'} tone={o.atendida ? 'success' : 'warning'} icon={o.atendida ? 'check_circle' : 'schedule'} />
                 <span className="text-on-surface-variant">
                   v{o.version} · {etiquetaCampo(o.campo)}
                   {o.obligacionId ? ` · ${c.obligaciones.find((x) => x.id === o.obligacionId)?.acreedor ?? 'obligación'}` : ''}:
@@ -128,89 +131,90 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
       )}
 
       {puede(c, 'safin', 'observar') && (
-        <div className="mt-5 rounded-md border border-outline-variant p-3">
-          <p className="mb-2 text-xs font-medium text-on-surface">Observar y devolver al Enlace municipal</p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <select value={obligacionId} onChange={(e) => setObligacionId(e.target.value)} aria-label="Obligación" className="rounded-md border border-outline-variant bg-tile px-2 py-1.5 text-xs">
+        <Card variant="outlined">
+          <Text variant="title-small" as="h3" className="mb-3">
+            Observar y devolver al Enlace municipal
+          </Text>
+          <div className="flex flex-wrap items-start gap-3">
+            <Select label="Obligación" value={obligacionId} onChange={(e) => setObligacionId(e.target.value)}>
               <option value="">General (toda la captura)</option>
               {c.obligaciones.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.acreedor || o.id}
                 </option>
               ))}
-            </select>
-            <select value={campo} onChange={(e) => setCampo(e.target.value)} aria-label="Campo" disabled={!obligacionId} className="rounded-md border border-outline-variant bg-tile px-2 py-1.5 text-xs disabled:opacity-50">
+            </Select>
+            <Select label="Campo" value={campo} onChange={(e) => setCampo(e.target.value)} disabled={!obligacionId}>
               <option value="">Sin campo específico</option>
               {CAMPOS.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.label}
                 </option>
               ))}
-            </select>
-            <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Comentario para el Enlace" aria-label="Comentario" className="rounded-md border border-outline-variant px-2 py-1.5 text-xs" />
+            </Select>
+            <div className="min-w-[220px] flex-1">
+              <TextField label="Comentario para el Enlace" fullWidth value={texto} onChange={(e) => setTexto(e.target.value)} />
+            </div>
           </div>
-          <button
-            type="button"
-            disabled={!texto.trim()}
-            onClick={() => {
-              setPendientes((p) => [...p, { id: crypto.randomUUID(), obligacionId: obligacionId || null, campo: obligacionId ? campo || null : null, texto: texto.trim() }])
-              setTexto('')
-            }}
-            className="mt-2 rounded-md border border-outline-variant bg-tile px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-low disabled:opacity-50"
-          >
-            + Añadir observación
-          </button>
+          <div className="mt-3">
+            <Button
+              variant="outlined"
+              size="small"
+              icon="add_comment"
+              disabled={!texto.trim()}
+              onClick={() => {
+                setPendientes((p) => [...p, { id: crypto.randomUUID(), obligacionId: obligacionId || null, campo: obligacionId ? campo || null : null, texto: texto.trim() }])
+                setTexto('')
+              }}
+            >
+              Añadir observación
+            </Button>
+          </div>
           {pendientes.length > 0 && (
-            <ul className="mt-2 space-y-0.5 text-xs text-on-surface">
+            <ul className="mt-3 list-disc space-y-0.5 pl-5 text-[13px] text-on-surface">
               {pendientes.map((p) => (
                 <li key={p.id}>
-                  • {etiquetaCampo(p.campo)}: {p.texto}
+                  {etiquetaCampo(p.campo)}: {p.texto}
                 </li>
               ))}
             </ul>
           )}
-        </div>
+        </Card>
       )}
 
-      {error && (
-        <p role="alert" className="mt-3 text-xs text-error">
-          {error}
-        </p>
-      )}
+      {error && <InlineNotice tone="error">{error}</InlineNotice>}
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {puede(c, 'safin', 'observar') && (
-          <button
-            type="button"
-            disabled={pendientes.length === 0}
-            onClick={() => accion(() => api.observarCaptura(c.periodo, c.municipio, pendientes))}
-            className="rounded-md border border-warning/30 bg-warning-container px-4 py-2 text-sm font-medium text-on-warning-container hover:bg-warning-container disabled:opacity-50"
-          >
-            Observar y devolver ({pendientes.length})
-          </button>
-        )}
-        {puede(c, 'safin', 'validar') && (
-          <button type="button" onClick={() => accion(() => api.validarCapturaSafin(c.periodo, c.municipio))} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary">
-            Validar
-          </button>
-        )}
+      <div className="flex flex-wrap justify-end gap-2">
         {puede(c, 'safin', 'congelar') && (
-          <button
-            type="button"
+          <Button
+            variant="outlined"
+            icon="lock"
             onClick={() => {
               if (window.confirm(`¿Congelar la versión ${c.versiones.length} de ${c.municipio}? Ya no se podrá modificar.`)) accion(() => api.congelarCaptura(c.periodo, c.municipio))
             }}
-            className="rounded-md border border-outline-variant bg-tile px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-low"
           >
             Congelar versión
-          </button>
+          </Button>
+        )}
+        {puede(c, 'safin', 'observar') && (
+          <Button variant="tonal" icon="undo" disabled={pendientes.length === 0} onClick={() => accion(() => api.observarCaptura(c.periodo, c.municipio, pendientes))}>
+            Observar y devolver ({pendientes.length})
+          </Button>
+        )}
+        {puede(c, 'safin', 'validar') && (
+          <Button icon="check" onClick={() => accion(() => api.validarCapturaSafin(c.periodo, c.municipio))}>
+            Validar
+          </Button>
         )}
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <Divider />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div>
-          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Historial (simulado)</p>
-          <ol className="space-y-1.5 text-xs">
+          <Text variant="title-small" as="h3" className="mb-2">
+            Historial (simulado)
+          </Text>
+          <ol className="space-y-2 text-[13px]">
             {c.eventos.map((e, i) => (
               <li key={i} className="border-l-2 border-outline-variant pl-2">
                 <span className="text-on-surface-variant">{fechaCorta(e.fecha)} · {e.rol === 'safin' ? 'SAFIN' : 'Enlace municipal'}</span>
@@ -224,22 +228,24 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
           </ol>
         </div>
         <div>
-          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Versiones enviadas</p>
-          <ul className="space-y-1 text-xs">
+          <Text variant="title-small" as="h3" className="mb-2">
+            Versiones enviadas
+          </Text>
+          <ul className="space-y-1 text-[13px]">
             {c.versiones.map((v) => (
               <li key={v.numero} className="flex flex-wrap items-center gap-2">
                 <span className="font-medium text-on-surface">v{v.numero}</span>
                 <span className="text-on-surface-variant">{fechaCorta(v.fecha)}</span>
                 {v.numero > 1 && (
-                  <button type="button" onClick={() => setComparar(comparar === v.numero ? null : v.numero)} className="text-primary hover:underline">
+                  <Button variant="text" size="small" icon="compare_arrows" onClick={() => setComparar(comparar === v.numero ? null : v.numero)}>
                     {comparar === v.numero ? 'Ocultar cambios' : `Comparar con v${v.numero - 1}`}
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
           </ul>
           {comparar && c.versiones[comparar - 1] && c.versiones[comparar - 2] && (
-            <table className="mt-2 w-full text-[11px]">
+            <table className="mt-2 w-full text-xs">
               <thead>
                 <tr className="text-left text-on-surface-variant">
                   <th className="py-1 pr-2">Obligación</th>
@@ -262,6 +268,6 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
           )}
         </div>
       </div>
-    </Card>
+    </Tile>
   )
 }
