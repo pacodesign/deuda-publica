@@ -123,6 +123,8 @@ export interface ResolutorNombres {
   credito: (id: string) => { nombre: string; acreedor: string } | undefined
   disposicion: (creditoId: string, disposicionId: string) => { numero: string } | undefined
   reporte: (id: string) => string | undefined
+  /** Enlace al explorador (con la última búsqueda) y al explorador filtrado por banco. */
+  explorador?: (banco?: string) => string
 }
 
 const destino = (id: string) => GRUPOS_NAV.flatMap((g) => g.items).find((i) => i.id === id)!
@@ -140,9 +142,10 @@ export function migas(pathname: string, search: string, nombres: ResolutorNombre
 
   if (partes[0] === 'deuda' && partes.length >= 2) {
     const credito = nombres.credito(partes[1])
-    const explorador = { label: destino('deuda').label, href: '/deuda' }
+    const aExplorador = nombres.explorador ?? ((b?: string) => (b ? `/deuda?banco=${encodeURIComponent(b)}` : '/deuda'))
+    const explorador = { label: destino('deuda').label, href: aExplorador() }
     if (!credito) return [...base, explorador, { label: 'Crédito no encontrado' }]
-    const banco = { label: credito.acreedor, href: `/deuda?banco=${encodeURIComponent(credito.acreedor)}` }
+    const banco = { label: credito.acreedor, href: aExplorador(credito.acreedor) }
     if (partes.length === 2) return [...base, explorador, banco, { label: credito.nombre }]
     const disp = nombres.disposicion(partes[1], partes[2])
     return [...base, explorador, banco, { label: credito.nombre, href: `/deuda/${partes[1]}` }, { label: disp ? `Disposición ${disp.numero}` : 'Disposición no encontrada' }]

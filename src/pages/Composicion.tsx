@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
-import { BentoGrid, SegmentedButton, Text, type TileSpan } from '@ds/index'
+import { useNavigate } from 'react-router-dom'
+import { BentoGrid, Chip, SegmentedButton, Text, type TileSpan } from '@ds/index'
 import { ChartFrame } from '@/components/charts/ChartFrame'
 import { DonaAcreedores, DonaBanca, GraficaDeBloque, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { useAppState } from '@/context/AppStateContext'
-import { DISPONIBILIDAD } from '@/data'
+import { DISPONIBILIDAD, composicionAcreedorConCreditos, composicionPorCategoria } from '@/data'
 import { SUFIJO_CIRCULAR, construirBloque, variante, type BloqueReporte } from '@/data/reportes/bloques'
 import { resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
 
@@ -51,7 +52,35 @@ function Bloque({ bloque, periodoId, ayuda, span = 12 }: { bloque: BloqueReporte
       ) : (
         <DonaAcreedores key={bloque.corte} corte={bloque.corte} interactiva />
       )}
+      <IrAlDesglose base={v.base} corte={bloque.corte} />
     </ChartFrame>
+  )
+}
+
+/**
+ * Acceso contextual del agregado a su desglose en Deuda: cada banco (o tipo de banca) lleva al
+ * explorador ya filtrado. No sale en la imagen exportada.
+ */
+function IrAlDesglose({ base, corte }: { base: string; corte: string }) {
+  const navigate = useNavigate()
+  const destinos =
+    base === 'composicion-acreedor'
+      ? composicionAcreedorConCreditos(corte)
+          .filter((a) => a.saldo > 0)
+          .map((a) => ({ etiqueta: a.acreedor, href: `/deuda?banco=${encodeURIComponent(a.acreedor)}&vista=creditos`, icono: 'account_balance' }))
+      : base === 'composicion-banca'
+        ? composicionPorCategoria(corte).map((c) => ({ etiqueta: c.clave, href: `/deuda?tipo=${encodeURIComponent(c.clave)}&vista=bancos`, icono: 'category' }))
+        : []
+  if (destinos.length === 0) return null
+  return (
+    <nav aria-label="Ver créditos en Deuda" data-export-ignore className="flex flex-wrap items-center gap-2">
+      <Text variant="label-medium" color="on-surface-variant" as="span">
+        Ver créditos de:
+      </Text>
+      {destinos.map((d) => (
+        <Chip key={d.href} label={d.etiqueta} icon={d.icono} onClick={() => navigate(d.href)} />
+      ))}
+    </nav>
   )
 }
 

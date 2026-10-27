@@ -158,8 +158,8 @@ export default function Inicio() {
                   <Button variant="text" size="small" icon="donut_large" href="/composicion">
                     Composición
                   </Button>
-                  <Button variant="text" size="small" icon="account_balance" href="/deuda">
-                    Créditos y expedientes
+                  <Button variant="text" size="small" icon="account_balance" href="/deuda?vista=bancos">
+                    Saldo por banco y créditos
                   </Button>
                 </div>
               </div>
@@ -174,8 +174,8 @@ export default function Inicio() {
           >
             <BentoGrid>
               {[
-                { id: 'capital', titulo: 'Amortizaciones de capital', ficha: 'amortizaciones-periodo', valor: resumen.flujos.capital, ref: flujosRef?.flujos.capital ?? null },
-                { id: 'intereses', titulo: 'Intereses pagados', ficha: 'intereses-periodo', valor: resumen.flujos.intereses, ref: flujosRef?.flujos.intereses ?? null },
+                { id: 'capital', titulo: 'Amortizaciones de capital', ficha: 'amortizaciones-periodo', valor: resumen.flujos.capital, ref: flujosRef?.flujos.capital ?? null, consulta: 'Amortizaciones' },
+                { id: 'intereses', titulo: 'Intereses pagados', ficha: 'intereses-periodo', valor: resumen.flujos.intereses, ref: flujosRef?.flujos.intereses ?? null, consulta: 'Intereses' },
               ].map((f) => (
                 <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`}>
                   <div className="flex items-center gap-1">
@@ -198,8 +198,8 @@ export default function Inicio() {
                     )}
                   </Text>
                   <div className="-mb-2 -ml-3 mt-auto">
-                    <Button variant="text" size="small" trailingIcon="arrow_forward" href="/pagos">
-                      Consultar por banco o crédito
+                    <Button variant="text" size="small" trailingIcon="arrow_forward" href={`/pagos?consulta=${f.consulta}&agrupar=Banco`}>
+                      {f.id === 'capital' ? 'Capital pagado por banco' : 'Intereses pagados por banco'}
                     </Button>
                   </div>
                 </Tile>
@@ -226,7 +226,7 @@ export default function Inicio() {
                       {
                         header: 'Acreedor',
                         render: (a) => (
-                          <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?banco=${encodeURIComponent(a.acreedor)}`)}>
+                          <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?banco=${encodeURIComponent(a.acreedor)}&vista=creditos`)}>
                             {a.acreedor}
                             <span className="ds-visually-hidden"> · ver créditos</span>
                           </button>
@@ -268,7 +268,7 @@ export default function Inicio() {
                       {
                         header: 'Tipo de banca',
                         render: (c) => (
-                          <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?tipo=${encodeURIComponent(c.clave)}`)}>
+                          <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?tipo=${encodeURIComponent(c.clave)}&vista=bancos`)}>
                             {c.clave}
                             <span className="ds-visually-hidden"> · ver créditos</span>
                           </button>

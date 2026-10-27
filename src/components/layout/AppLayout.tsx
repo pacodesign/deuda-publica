@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Badge, Breadcrumbs, Button, Drawer, Icon, IconButton, NavigationList, Tag, Text } from '@ds/index'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, REPORTES, creditoPorId, disposicionPorId } from '@/data'
+import { hrefExplorador } from '@/navegacion/contexto'
 import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
 import { usePageTitle } from '@/shared/usePageTitle'
 import { useRouteFocus } from '@/shared/useRouteFocus'
@@ -13,6 +14,7 @@ const NOMBRES: ResolutorNombres = {
   credito: (id) => creditoPorId(id),
   disposicion: (c, d) => disposicionPorId(c, d).disposicion,
   reporte: (id) => REPORTES.find((r) => r.id === id)?.nombre,
+  explorador: hrefExplorador,
 }
 
 /**

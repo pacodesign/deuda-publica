@@ -12,6 +12,8 @@ import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
 import { TasaLineChart } from '@/components/charts/TasaLineChart'
 import { TablaDatos, type ColumnaTabla } from '@/components/charts/ChartFrame'
 import { useAppState } from '@/context/AppStateContext'
+import { MarcaNivel, NIVELES } from '@/navegacion/niveles'
+import { hrefExplorador } from '@/navegacion/contexto'
 import {
   creditoPorId,
   saldoCreditoEnCorte,
@@ -135,7 +137,7 @@ export default function DetalleCredito() {
   ]
 
   const columnasDisp: Column<FilaDisposicionExpediente>[] = [
-    { key: 'numero', header: 'Disposición', render: (f) => f.numero },
+    { key: 'numero', header: 'Disposición', render: (f) => <MarcaNivel nivel="disposicion">{f.numero}</MarcaNivel> },
     {
       key: 'estado',
       header: 'Estado en el prototipo',
@@ -180,15 +182,29 @@ export default function DetalleCredito() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Text variant="label-large" color="on-surface-variant">
-            {credito.acreedor}
-          </Text>
-          <Text variant="headline-medium" as="h2">
+        <div className="flex flex-col gap-1">
+          <Button variant="text" size="small" icon={NIVELES.banco.icono} href={hrefExplorador(credito.acreedor)} className="-ml-3 self-start">
+            {`Banco: ${credito.acreedor}`}
+          </Button>
+          <Text variant="headline-medium" as="h2" className="flex items-center gap-2">
+            <Icon name={NIVELES.credito.icono} className="text-primary" />
             {credito.nombre}
           </Text>
+          <Text variant="body-small" color="on-surface-variant">
+            Crédito · {credito.srpu} · {credito.categoria}
+          </Text>
         </div>
-        {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
+        <div className="flex flex-col items-end gap-2">
+          {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
+          <Button
+            variant="outlined"
+            size="small"
+            icon="query_stats"
+            href={`/pagos?consulta=Pagos&agrupar=${encodeURIComponent('Crédito')}&resaltar=${encodeURIComponent(credito.nombre)}`}
+          >
+            Pagos de este crédito en el periodo
+          </Button>
+        </div>
       </div>
 
       <nav aria-label="Secciones del crédito" className="flex flex-wrap gap-2">
@@ -351,6 +367,7 @@ export default function DetalleCredito() {
           rows={registro.filas}
           rowKey={(f) => `${f.numero}-${f.enArchivo}`}
           rowLabel="ver pagos de la disposición"
+          rowClickable={(f) => f.disposicion !== null}
           onRowClick={(f) => f.disposicion && navigate(`/deuda/${credito.id}/${f.disposicion.id}`)}
         />
       </Tile>

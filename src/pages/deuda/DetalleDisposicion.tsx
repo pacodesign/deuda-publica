@@ -1,11 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { BentoGrid, Button, Text, Tile } from '@ds/index'
+import { BentoGrid, Button, Icon, Text, Tile } from '@ds/index'
 import { StatCard } from '@/components/ui/StatCard'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { Drawer } from '@/components/ui/Drawer'
 import { SimulatedDataNotice, EmptyState, InlineNotice } from '@/components/ui/States'
-import { disposicionPorId, CORTES } from '@/data'
+import { disposicionPorId, saldoDisposicionEnCorte, CORTES, DISPONIBILIDAD } from '@/data'
+import { useAppState } from '@/context/AppStateContext'
+import { NIVELES } from '@/navegacion/niveles'
+import { hrefExplorador } from '@/navegacion/contexto'
+import { monthKey, monthLabel } from '@/utils/dates'
+import { resolverPeriodo } from '@/utils/periodos'
 import { formatCurrency, formatDate, formatPercent } from '@/utils/format'
 import type { Pago } from '@/types'
 
@@ -17,11 +22,11 @@ export default function DetalleDisposicion() {
   const { credito, disposicion } =
     creditoId && disposicionId ? disposicionPorId(creditoId, disposicionId) : { credito: undefined, disposicion: undefined }
 
-  const saldoActual = useMemo(() => {
-    if (!disposicion) return 0
-    const ultimo = disposicion.pagos[disposicion.pagos.length - 1]
-    return ultimo ? ultimo.saldoPosterior : disposicion.saldoInicial
-  }, [disposicion])
+  // Mismo corte que el resto de la plataforma (periodo compartido): saldo y movimientos hasta ese cierre.
+  const { periodo } = useAppState()
+  const corte = useMemo(() => resolverPeriodo(periodo, DISPONIBILIDAD).corteSaldo, [periodo])
+  const saldoAlCorte = useMemo(() => (disposicion && corte ? saldoDisposicionEnCorte(disposicion, corte) : null), [disposicion, corte])
+  const pagosAlCorte = useMemo(() => (disposicion && corte ? disposicion.pagos.filter((p) => monthKey(p.fecha) <= corte) : []), [disposicion, corte])
 
   if (!credito || !disposicion) {
     return <EmptyState title="Disposición no encontrada" description="Verifica el crédito y la disposición seleccionados." />
@@ -31,18 +36,34 @@ export default function DetalleDisposicion() {
     { key: 'fecha', header: 'Fecha', render: (p) => formatDate(p.fecha) },
     { key: 'capital', header: 'Capital', align: 'right', render: (p) => formatCurrency(p.capital) },
     { key: 'intereses', header: 'Intereses', align: 'right', render: (p) => formatCurrency(p.intereses) },
+    { key: 'tasa', header: 'Tasa integrada', align: 'right', hideBelow: 'medium', render: (p) => formatPercent(p.tasaIntegrada, 2) },
     { key: 'saldo', header: 'Saldo posterior', align: 'right', render: (p) => formatCurrency(p.saldoPosterior) },
   ]
+  const hermanas = credito.disposiciones
+  const indice = hermanas.findIndex((d) => d.id === disposicion.id)
+  const anterior = hermanas[indice - 1]
+  const siguiente = hermanas[indice + 1]
+  const posteriores = disposicion.pagos.length - pagosAlCorte.length
+  const mesCorte = corte ? monthLabel(corte).toLowerCase() : null
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Text variant="label-large" color="on-surface-variant">
-            {credito.nombre} · Disposición
+        <div className="flex flex-col gap-1">
+          <div className="-ml-3 flex flex-wrap">
+            <Button variant="text" size="small" icon={NIVELES.banco.icono} href={hrefExplorador(credito.acreedor)}>
+              {`Banco: ${credito.acreedor}`}
+            </Button>
+            <Button variant="text" size="small" icon={NIVELES.credito.icono} href={`/deuda/${credito.id}`}>
+              {`Crédito: ${credito.nombre}`}
+            </Button>
+          </div>
+          <Text variant="headline-medium" as="h2" className="flex items-center gap-2">
+            <Icon name={NIVELES.disposicion.icono} className="text-primary" />
+            Disposición {disposicion.numero}
           </Text>
-          <Text variant="headline-medium" as="h2">
-            {disposicion.numero}
+          <Text variant="body-small" color="on-surface-variant">
+            Disposición {indice + 1} de {hermanas.length} con datos en el prototipo
           </Text>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -58,9 +79,20 @@ export default function DetalleDisposicion() {
       <BentoGrid>
         <StatCard span={4} spanMedium={2} label="Monto dispuesto" value={formatCurrency(disposicion.montoDispuesto)} />
         <StatCard span={4} spanMedium={2} label="Saldo inicial" value={formatCurrency(disposicion.saldoInicial)} />
-        <StatCard span={4} spanMedium={2} label="Saldo actual" value={formatCurrency(saldoActual)} />
+        <StatCard
+          span={4}
+          spanMedium={2}
+          label={mesCorte ? `Saldo al cierre de ${mesCorte}` : 'Saldo al cierre'}
+          value={saldoAlCorte === null ? 'Sin corte' : formatCurrency(saldoAlCorte)}
+          hint="Existencia al cierre del periodo compartido"
+        />
 
-        <Tile padding="none" title="Historial de pagos" icon="receipt_long" subtitle="Selecciona un pago para ver su detalle y trazabilidad">
+        <Tile
+          padding="none"
+          title="Movimientos: pagos de capital e intereses"
+          icon="receipt_long"
+          subtitle={`${pagosAlCorte.length} pagos hasta el cierre de ${mesCorte ?? '—'}${posteriores > 0 ? ` · ${posteriores} posteriores no se muestran` : ''} · selecciona uno para ver su trazabilidad`}
+        >
           {disposicion.esCuponCero && disposicion.pagos.length === 0 ? (
             <div className="px-6 pb-6">
               <InlineNotice tone="info">
@@ -72,7 +104,7 @@ export default function DetalleDisposicion() {
             <DataTable
               caption="Historial de pagos"
               columns={columnas}
-              rows={disposicion.pagos}
+              rows={pagosAlCorte}
               rowKey={(p) => p.id}
               rowLabel="ver detalle del pago"
               activeRowKey={pagoSeleccionado?.id}
@@ -81,6 +113,21 @@ export default function DetalleDisposicion() {
           )}
         </Tile>
       </BentoGrid>
+
+      <nav aria-label="Otras disposiciones del crédito" className="flex flex-wrap justify-between gap-2">
+        {anterior ? (
+          <Button variant="outlined" icon="chevron_left" href={`/deuda/${credito.id}/${anterior.id}`}>
+            {`Disposición ${anterior.numero}`}
+          </Button>
+        ) : (
+          <span />
+        )}
+        {siguiente && (
+          <Button variant="outlined" trailingIcon="chevron_right" href={`/deuda/${credito.id}/${siguiente.id}`}>
+            {`Disposición ${siguiente.numero}`}
+          </Button>
+        )}
+      </nav>
 
       <SimulatedDataNotice />
 

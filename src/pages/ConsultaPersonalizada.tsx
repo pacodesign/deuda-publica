@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BentoGrid, Button, Card, Divider, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
-import { DataTable, type Column } from '@/components/ui/Table'
+import { DataTable, ordenATexto, ordenDesdeTexto, type Column } from '@/components/ui/Table'
 import { EmptyState, LoadingState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { ResultBarChart } from '@/components/charts/ResultBarChart'
 import { useAppState } from '@/context/AppStateContext'
 import {
+  CREDITOS,
   agrupacionesPermitidas,
   ejecutarConsulta,
   ESCENARIOS_RAPIDOS,
@@ -27,27 +29,88 @@ const DEFAULT_PARAMS: ConsultaParams = {
   agruparPor: 'Banco',
 }
 
+const TIPOS: TipoConsulta[] = ['Pagos', 'Saldos', 'Intereses', 'Amortizaciones']
+const MOSTRAR: Mostrar[] = ['Capital', 'Intereses', 'Capital + intereses']
+
+/**
+ * Parámetros de la consulta en la URL (?consulta=, ?mostrar=, ?agrupar=, ?resaltar=): otras vistas
+ * enlazan una consulta ya armada, y al volver de un detalle el resultado se restaura.
+ * El cálculo es siempre el del motor existente (ejecutarConsulta).
+ */
+function leerConsulta(sp: URLSearchParams): ConsultaParams | null {
+  const tipo = sp.get('consulta') as TipoConsulta | null
+  if (!tipo || !TIPOS.includes(tipo)) return null
+  const mostrar = (MOSTRAR as string[]).includes(sp.get('mostrar') ?? '') ? (sp.get('mostrar') as Mostrar) : DEFAULT_PARAMS.mostrar
+  const agrupar = sp.get('agrupar') as AgruparPor | null
+  return { tipo, mostrar, agruparPor: agrupar && agrupacionesPermitidas(tipo).includes(agrupar) ? agrupar : 'Banco' }
+}
+
+/** Destino de profundidad de una fila del resultado, según cómo se agrupó. */
+function detalleDeFila(agruparPor: AgruparPor, clave: string): string | undefined {
+  if (agruparPor === 'Banco') return `/deuda?banco=${encodeURIComponent(clave)}&vista=creditos`
+  if (agruparPor === 'Tipo de deuda') return `/deuda?tipo=${encodeURIComponent(clave)}&vista=creditos`
+  if (agruparPor === 'Crédito') {
+    const c = CREDITOS.find((x) => x.nombre === clave)
+    return c ? `/deuda/${c.id}` : undefined
+  }
+  return undefined
+}
+
 export default function ConsultaPersonalizada() {
-  const [params, setParams] = useState<ConsultaParams>(DEFAULT_PARAMS)
+  const navigate = useNavigate()
+  const [sp, setSp] = useSearchParams()
+  const desdeUrl = leerConsulta(sp)
+  const [params, setParams] = useState<ConsultaParams>(desdeUrl ?? DEFAULT_PARAMS)
   const [resultado, setResultado] = useState<ResultadoConsulta | null>(null)
   const [cargando, setCargando] = useState(false)
   const { periodo, setPeriodo } = useAppState()
+  const resaltar = sp.get('resaltar') ?? undefined
+  const orden = ordenDesdeTexto(sp.get('orden'))
 
   function correr(p: ConsultaParams, per: Periodo) {
     setCargando(true)
     setResultado(null)
+    setSp(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('consulta', p.tipo)
+        next.set('mostrar', p.mostrar)
+        next.set('agrupar', p.agruparPor)
+        return next
+      },
+      { replace: true },
+    )
     window.setTimeout(() => {
       setResultado(ejecutarConsulta(p, per))
       setCargando(false)
     }, 300)
   }
 
+  // Llegada con una consulta en la URL (enlace o regreso desde un detalle): se ejecuta sola.
+  const ejecutadaDesdeUrl = useRef(false)
+  useEffect(() => {
+    if (desdeUrl && !ejecutadaDesdeUrl.current) {
+      ejecutadaDesdeUrl.current = true
+      correr(desdeUrl, periodo)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const mostrarDeshabilitado = params.tipo !== 'Pagos'
 
+  // Capital e intereses en columnas separadas cuando el resultado los trae (nunca se mezclan en una sola cifra sin desglose).
+  const conDesglose = params.tipo === 'Pagos' && params.mostrar === 'Capital + intereses'
   const columnas: Column<FilaResultado>[] = [
-    { key: 'clave', header: params.agruparPor, render: (f) => f.clave },
-    { key: 'valor', header: resultado?.etiquetaValor ?? 'Valor', align: 'right', render: (f) => formatCurrency(f.valor) },
+    { key: 'clave', header: params.agruparPor, sortValue: (f) => f.clave, render: (f) => f.clave },
+    ...(conDesglose
+      ? [
+          { key: 'capital', header: 'Capital', align: 'right' as const, sortValue: (f: FilaResultado) => f.capital ?? 0, render: (f: FilaResultado) => formatCurrency(f.capital ?? 0) },
+          { key: 'intereses', header: 'Intereses', align: 'right' as const, sortValue: (f: FilaResultado) => f.intereses ?? 0, render: (f: FilaResultado) => formatCurrency(f.intereses ?? 0) },
+        ]
+      : []),
+    { key: 'valor', header: resultado?.etiquetaValor ?? 'Valor', align: 'right', sortValue: (f) => f.valor, render: (f) => formatCurrency(f.valor) },
   ]
+  const conDetalle = ['Banco', 'Crédito', 'Tipo de deuda'].includes(params.agruparPor)
 
   return (
     <div className="flex flex-col gap-6">
@@ -168,9 +231,35 @@ export default function ConsultaPersonalizada() {
           {resultado.filas.length === 0 ? (
             <EmptyState title="Sin resultados" description="No hay movimientos para los parámetros seleccionados." />
           ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-6 ${conDesglose ? '' : 'lg:grid-cols-2'}`}>
               <ResultBarChart data={resultado.filas} />
-              <DataTable columns={columnas} rows={resultado.filas} rowKey={(f) => f.clave} caption={`Resultado por ${params.agruparPor.toLowerCase()}`} />
+              <DataTable
+                columns={columnas}
+                rows={resultado.filas}
+                rowKey={(f) => f.clave}
+                caption={`Resultado por ${params.agruparPor.toLowerCase()}`}
+                activeRowKey={resaltar}
+                orden={orden}
+                onOrdenChange={(o) =>
+                  setSp(
+                    (prev) => {
+                      const next = new URLSearchParams(prev)
+                      next.set('orden', ordenATexto(o))
+                      return next
+                    },
+                    { replace: true },
+                  )
+                }
+                rowLabel={conDetalle ? 'ver detalle' : undefined}
+                onRowClick={
+                  conDetalle
+                    ? (f) => {
+                        const destino = detalleDeFila(params.agruparPor, f.clave)
+                        if (destino) navigate(destino)
+                      }
+                    : undefined
+                }
+              />
             </div>
           )}
         </Tile>
