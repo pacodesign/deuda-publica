@@ -66,7 +66,7 @@ export function HBarChart({
           const visibles = f.segmentos.filter((s) => s.valor > 0)
           return (
             <li key={f.clave} className="flex items-center gap-3">
-              <span className="shrink-0 truncate text-xs font-medium text-ink-700" style={{ width: anchoEtiqueta }} title={f.clave}>
+              <span className="shrink-0 truncate text-xs font-medium text-on-surface" style={{ width: anchoEtiqueta }} title={f.clave}>
                 {f.clave}
               </span>
               <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -78,7 +78,7 @@ export function HBarChart({
                       tabIndex={0}
                       role="img"
                       aria-label={`${f.clave} · ${s.label}: ${s.detalle}`}
-                      className={`h-full outline-none focus-visible:ring-2 focus-visible:ring-ink-700 ${i === visibles.length - 1 ? 'rounded-r' : ''}`}
+                      className={`h-full outline-none focus-visible:ring-2 focus-visible:ring-on-surface ${i === visibles.length - 1 ? 'rounded-r' : ''}`}
                       style={{ flexGrow: s.valor, flexBasis: 0, minWidth: 2, backgroundColor: s.color }}
                       onMouseMove={(e) => mostrar(e, s.label === f.clave ? f.clave : `${f.clave} · ${s.label}`, s.detalle)}
                       onFocus={(e) => mostrarEnFoco(e.currentTarget, s.label === f.clave ? f.clave : `${f.clave} · ${s.label}`, s.detalle)}
@@ -86,7 +86,7 @@ export function HBarChart({
                     />
                   ))}
                 </div>
-                <span className="whitespace-nowrap text-xs tabular-nums text-ink-600">{f.etiquetaValor}</span>
+                <span className="whitespace-nowrap text-xs tabular-nums text-on-surface-variant">{f.etiquetaValor}</span>
               </div>
             </li>
           )
@@ -97,11 +97,11 @@ export function HBarChart({
         <div
           role="tooltip"
           data-export-ignore
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel"
           style={{ left: tooltip.x, top: tooltip.y - 8 }}
         >
-          <div className="font-medium text-ink-700">{tooltip.titulo}</div>
-          <div className="mt-0.5 tabular-nums text-ink-900">{tooltip.detalle}</div>
+          <div className="font-medium text-on-surface">{tooltip.titulo}</div>
+          <div className="mt-0.5 tabular-nums text-on-surface">{tooltip.detalle}</div>
         </div>
       )}
     </div>

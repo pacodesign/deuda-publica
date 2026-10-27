@@ -9,10 +9,10 @@ function TooltipContent({ active, payload }: { active?: boolean; payload?: { pay
   if (!active || !payload?.length) return null
   const p = payload[0].payload
   return (
-    <div className="rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel">
-      <div className="font-medium text-ink-700">{monthShortLabel(p.corte)}</div>
-      <div className="mt-0.5 tabular-nums text-ink-900">Tasa integrada: {fmt(p.tasaIntegrada)}</div>
-      <div className="tabular-nums text-ink-600">
+    <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
+      <div className="font-medium text-on-surface">{monthShortLabel(p.corte)}</div>
+      <div className="mt-0.5 tabular-nums text-on-surface">Tasa integrada: {fmt(p.tasaIntegrada)}</div>
+      <div className="tabular-nums text-on-surface-variant">
         TIIE {fmt(p.tiie)} + sobretasa {fmt(p.sobretasa)}
       </div>
     </div>

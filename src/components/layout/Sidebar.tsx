@@ -18,14 +18,14 @@ const NAV_ITEMS = [
 
 export function Sidebar() {
   return (
-    <aside data-no-imprimir className="hidden md:flex w-60 shrink-0 flex-col border-r border-ink-200 bg-white">
-      <div className="flex items-center gap-2.5 px-5 py-5 border-b border-ink-100">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-800 text-white font-mono text-sm font-semibold">
+    <aside data-no-imprimir className="hidden md:flex w-60 shrink-0 flex-col border-r border-outline-variant bg-tile">
+      <div className="flex items-center gap-2.5 px-5 py-5 border-b border-outline-variant">
+        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-on-primary font-mono text-sm font-semibold">
           DP
         </div>
         <div className="leading-tight">
-          <div className="text-sm font-semibold text-ink-900">Deuda Pública</div>
-          <div className="text-[11px] text-ink-500">Plataforma de consulta</div>
+          <div className="text-sm font-semibold text-on-surface">Deuda Pública</div>
+          <div className="text-[11px] text-on-surface-variant">Plataforma de consulta</div>
         </div>
       </div>
 
@@ -39,8 +39,8 @@ export function Sidebar() {
               [
                 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-brand-50 text-brand-800'
-                  : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900',
+                  ? 'bg-primary-container text-primary'
+                  : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
               ].join(' ')
             }
           >
@@ -50,8 +50,8 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="px-4 py-4 border-t border-ink-100 text-[11px] leading-relaxed text-ink-400">
-        <span className="font-semibold uppercase tracking-wide text-ink-500">Demostración</span>
+      <div className="px-4 py-4 border-t border-outline-variant text-[11px] leading-relaxed text-on-surface-variant">
+        <span className="font-semibold uppercase tracking-wide text-on-surface-variant">Demostración</span>
         <br />
         Datos no oficiales, simulados para validar la experiencia.
       </div>

@@ -22,7 +22,7 @@ export default function Historico() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <p className="max-w-xl text-xs text-ink-500">
+        <p className="max-w-xl text-xs text-on-surface-variant">
           Consulta el estado de la deuda tal como se veía en una fecha pasada. La información histórica se
           consulta, no se modifica: cada corte es una fotografía independiente.
         </p>
@@ -61,13 +61,13 @@ export default function Historico() {
           title="Desglose"
           subtitle={`Saldo al ${corte.label.toLowerCase()}`}
           action={
-            <div className="flex gap-1 rounded-md bg-ink-100 p-0.5">
+            <div className="flex gap-1 rounded-md bg-surface-container-high p-0.5">
               {(['Banco', 'Crédito', 'Tipo de deuda'] as Desglose[]).map((d) => (
                 <button
                   key={d}
                   onClick={() => setDesglose(d)}
                   className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
-                    desglose === d ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'
+                    desglose === d ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
                   {d}

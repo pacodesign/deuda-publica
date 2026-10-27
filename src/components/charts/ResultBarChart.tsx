@@ -7,9 +7,9 @@ function TooltipContent({ active, payload }: any) {
   if (!active || !payload?.length) return null
   const row = payload[0].payload
   return (
-    <div className="rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel">
-      <div className="font-medium text-ink-700">{row.clave}</div>
-      <div className="mt-0.5 tabular-nums text-ink-900">{formatCurrency(row.valor)}</div>
+    <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
+      <div className="font-medium text-on-surface">{row.clave}</div>
+      <div className="mt-0.5 tabular-nums text-on-surface">{formatCurrency(row.valor)}</div>
     </div>
   )
 }

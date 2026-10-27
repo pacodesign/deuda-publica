@@ -25,12 +25,12 @@ export function DataTable<T>({
     <div className="overflow-x-auto scrollbar-thin">
       <table className="w-full min-w-[720px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-ink-200 text-left">
+          <tr className="border-b border-outline-variant text-left">
             {columns.map((col) => (
               <th
                 key={col.key}
                 style={{ width: col.width }}
-                className={`whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink-500 ${
+                className={`whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant ${
                   col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
                 }`}
               >
@@ -42,7 +42,7 @@ export function DataTable<T>({
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="px-3 py-10 text-center text-xs text-ink-400">
+              <td colSpan={columns.length} className="px-3 py-10 text-center text-xs text-on-surface-variant">
                 {emptyMessage}
               </td>
             </tr>
@@ -51,14 +51,14 @@ export function DataTable<T>({
             <tr
               key={rowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={`border-b border-ink-100 last:border-0 ${
-                onRowClick ? 'cursor-pointer hover:bg-brand-50/60' : ''
+              className={`border-b border-outline-variant last:border-0 ${
+                onRowClick ? 'cursor-pointer hover:bg-primary-container/60' : ''
               }`}
             >
               {columns.map((col) => (
                 <td
                   key={col.key}
-                  className={`px-3 py-2.5 text-ink-800 ${
+                  className={`px-3 py-2.5 text-on-surface ${
                     col.align === 'right' ? 'text-right tabular-nums' : col.align === 'center' ? 'text-center' : 'text-left'
                   }`}
                 >

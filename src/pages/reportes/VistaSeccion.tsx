@@ -36,7 +36,7 @@ export default function VistaSeccion() {
   const bloque = useMemo(() => construirBloque(graficaId, periodo), [graficaId, periodo])
 
   const volver = (
-    <button type="button" onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800">
+    <button type="button" onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
       <IconArrowLeft width={14} height={14} />
       Volver a la sección
     </button>
@@ -64,10 +64,10 @@ export default function VistaSeccion() {
           <CardHeader title="Vista previa de la sección" subtitle={`${bloque.titulo} · ${bloque.etiquetaPeriodo}`} />
           {tieneGrafica && (
             <div className="mb-4 flex flex-col gap-1 text-xs">
-              <span className="font-medium text-ink-600" id="vista-seccion">
+              <span className="font-medium text-on-surface-variant" id="vista-seccion">
                 Contenido
               </span>
-              <div role="radiogroup" aria-labelledby="vista-seccion" className="flex w-fit gap-1 rounded-md bg-ink-100 p-0.5">
+              <div role="radiogroup" aria-labelledby="vista-seccion" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
                 {VISTAS.map((v) => (
                   <button
                     key={v.id}
@@ -75,7 +75,7 @@ export default function VistaSeccion() {
                     role="radio"
                     aria-checked={vista === v.id}
                     onClick={() => setVista(v.id)}
-                    className={`rounded px-3 py-1.5 text-xs font-medium ${vista === v.id ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}
+                    className={`rounded px-3 py-1.5 text-xs font-medium ${vista === v.id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
                   >
                     {v.label}
                   </button>
@@ -84,7 +84,7 @@ export default function VistaSeccion() {
             </div>
           )}
           <EditorFirmantes />
-          <div className="mt-5 border-t border-ink-100 pt-4">
+          <div className="mt-5 border-t border-outline-variant pt-4">
             <AccionesReporte
               nombreArchivo={nombreArchivo(bloque.titulo, bloque.etiquetaPeriodo)}
               construirExcel={async () => construirLibroEjecutivo(meta, [bloque], await capturarGraficas(secciones))}

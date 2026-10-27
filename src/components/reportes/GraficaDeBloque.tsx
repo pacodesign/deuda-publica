@@ -128,13 +128,13 @@ export function DonaAcreedores({ corte, interactiva }: { corte: string; interact
     return (
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs" data-export-ignore>
-          <button type="button" onClick={() => setAbierto(null)} className="font-medium text-brand-800 hover:underline">
+          <button type="button" onClick={() => setAbierto(null)} className="font-medium text-primary hover:underline">
             ← Todos los acreedores
           </button>
-          <span className="text-ink-400">/</span>
-          <span className="font-medium text-ink-800">{seleccionado.acreedor}</span>
+          <span className="text-on-surface-variant">/</span>
+          <span className="font-medium text-on-surface">{seleccionado.acreedor}</span>
         </div>
-        <p className="mb-2 text-xs text-ink-600">
+        <p className="mb-2 text-xs text-on-surface-variant">
           {seleccionado.acreedor}: {formatCurrency(seleccionado.saldo)} ({pct(seleccionado.porcentaje)} del saldo total). Porcentajes sobre el saldo del acreedor.
         </p>
         <DonutChart segmentos={segmentosCreditos(seleccionado)} total={seleccionado.saldo} etiquetaCentro={`Saldo de ${seleccionado.acreedor}`} />
@@ -154,11 +154,11 @@ export function DonaAcreedores({ corte, interactiva }: { corte: string; interact
       />
       {!interactiva && conVarios.length > 0 && (
         <div>
-          <p className="mb-2 text-xs font-medium text-ink-600">Desglose de créditos dentro de cada acreedor (% sobre el acreedor)</p>
+          <p className="mb-2 text-xs font-medium text-on-surface-variant">Desglose de créditos dentro de cada acreedor (% sobre el acreedor)</p>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {conVarios.map((a) => (
-              <div key={a.acreedor} className="no-cortar rounded-md border border-ink-100 p-3">
-                <p className="mb-2 text-xs font-semibold text-ink-800">
+              <div key={a.acreedor} className="no-cortar rounded-md border border-outline-variant p-3">
+                <p className="mb-2 text-xs font-semibold text-on-surface">
                   {a.acreedor} · {pct(a.porcentaje)} del total
                 </p>
                 <DonutChart segmentos={segmentosCreditos(a)} total={a.saldo} etiquetaCentro={a.acreedor} alto={150} compacta />
@@ -204,14 +204,14 @@ export function GraficaCostoCartera({ filas }: { filas: FilaCostoPeriodo[] }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="mb-1 text-xs font-medium text-ink-600">Capital e intereses pagados por periodo (MXN)</p>
+        <p className="mb-1 text-xs font-medium text-on-surface-variant">Capital e intereses pagados por periodo (MXN)</p>
         <CostoFlujosChart filas={filas} />
       </div>
       <div className="break-inside-avoid">
-        <p className="mb-1 text-xs font-medium text-ink-600">Tasas (% anual)</p>
+        <p className="mb-1 text-xs font-medium text-on-surface-variant">Tasas (% anual)</p>
         <TasasCarteraChart filas={filas} />
       </div>
-      {filas.some((f) => f.parcial) && <p className="text-[11px] text-ink-500">* Periodo parcial.</p>}
+      {filas.some((f) => f.parcial) && <p className="text-[11px] text-on-surface-variant">* Periodo parcial.</p>}
     </div>
   )
 }
@@ -255,26 +255,26 @@ export function GraficaDeBloque({ id, corte }: { id: string; corte: string }): R
       const maxComp = Math.max(...comp.porAcreedor.flatMap((f) => [f.anterior, f.actual]), 1)
       return (
         <>
-          <div className="mb-5 grid grid-cols-1 gap-3 rounded-md bg-ink-50 px-4 py-3 sm:grid-cols-3">
+          <div className="mb-5 grid grid-cols-1 gap-3 rounded-md bg-surface-container-low px-4 py-3 sm:grid-cols-3">
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-ink-500">Cierre {mesMin(comp.corteAnterior)}</div>
-              <div className="text-lg font-semibold tabular-nums text-ink-900">{formatCurrency(comp.total.anterior)}</div>
+              <div className="text-[11px] uppercase tracking-wide text-on-surface-variant">Cierre {mesMin(comp.corteAnterior)}</div>
+              <div className="text-lg font-semibold tabular-nums text-on-surface">{formatCurrency(comp.total.anterior)}</div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-ink-500">Cierre {mesMin(comp.corteActual)}</div>
-              <div className="text-lg font-semibold tabular-nums text-ink-900">{formatCurrency(comp.total.actual)}</div>
+              <div className="text-[11px] uppercase tracking-wide text-on-surface-variant">Cierre {mesMin(comp.corteActual)}</div>
+              <div className="text-lg font-semibold tabular-nums text-on-surface">{formatCurrency(comp.total.actual)}</div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-ink-500">{comp.total.diferencia <= 0 ? 'Reducción' : 'Aumento'}</div>
-              <div className="text-lg font-semibold tabular-nums text-ink-900">{variacionTexto(comp.total)}</div>
+              <div className="text-[11px] uppercase tracking-wide text-on-surface-variant">{comp.total.diferencia <= 0 ? 'Reducción' : 'Aumento'}</div>
+              <div className="text-lg font-semibold tabular-nums text-on-surface">{variacionTexto(comp.total)}</div>
             </div>
           </div>
           <ul className="space-y-4">
             {comp.porAcreedor.map((f) => (
               <li key={f.clave} className="break-inside-avoid">
                 <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                  <span className="font-medium text-ink-800">{f.clave}</span>
-                  <span className="tabular-nums text-ink-600">{variacionTexto(f)}</span>
+                  <span className="font-medium text-on-surface">{f.clave}</span>
+                  <span className="tabular-nums text-on-surface-variant">{variacionTexto(f)}</span>
                 </div>
                 <HBarChart
                   anchoEtiqueta={64}
@@ -291,7 +291,7 @@ export function GraficaDeBloque({ id, corte }: { id: string; corte: string }): R
                       etiquetaValor: formatMillones(f.actual),
                     },
                   ]}
-                  vacio={<p className="text-xs text-ink-400">Sin saldo en ambos cortes.</p>}
+                  vacio={<p className="text-xs text-on-surface-variant">Sin saldo en ambos cortes.</p>}
                 />
               </li>
             ))}

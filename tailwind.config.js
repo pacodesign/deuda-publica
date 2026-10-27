@@ -1,45 +1,66 @@
+/**
+ * Tailwind solo para layout (grid, flex, gap, tamaños). El color, la tipografía, la forma y la
+ * elevación vienen del design system (src/design-system): cada color es un rol M3
+ * (`var(--md-sys-color-*)`), así claro/oscuro y la marca se generan desde brand.config.ts.
+ * No hay hex aquí: no agregar colores fuera de estos roles.
+ */
+const rol = (v) => `color-mix(in srgb, var(${v}) calc(<alpha-value> * 100%), transparent)`
+const sys = (nombre) => rol(`--md-sys-color-${nombre}`)
+
+const acento = (k) => ({
+  [k]: sys(k),
+  [`on-${k}`]: sys(`on-${k}`),
+  [`${k}-container`]: sys(`${k}-container`),
+  [`on-${k}-container`]: sys(`on-${k}-container`),
+})
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      inherit: 'inherit',
+      ...acento('primary'),
+      ...acento('secondary'),
+      ...acento('tertiary'),
+      ...acento('error'),
+      ...acento('success'),
+      ...acento('warning'),
+      ...acento('info'),
+      surface: sys('surface'),
+      'on-surface': sys('on-surface'),
+      'on-surface-variant': sys('on-surface-variant'),
+      'surface-container-lowest': sys('surface-container-lowest'),
+      'surface-container-low': sys('surface-container-low'),
+      'surface-container': sys('surface-container'),
+      'surface-container-high': sys('surface-container-high'),
+      'surface-container-highest': sys('surface-container-highest'),
+      'inverse-surface': sys('inverse-surface'),
+      'inverse-on-surface': sys('inverse-on-surface'),
+      outline: sys('outline'),
+      'outline-variant': sys('outline-variant'),
+      scrim: sys('scrim'),
+      /* Lenguaje bento: lienzo (nivel 0) y tile (nivel 1). */
+      canvas: rol('--ds-color-canvas'),
+      tile: rol('--ds-color-tile'),
+      'tile-tonal': rol('--ds-color-tile-tonal'),
+    },
+    fontFamily: {
+      sans: ['var(--md-ref-typeface-plain)'],
+      mono: ['var(--md-ref-typeface-mono)'],
+    },
     extend: {
-      colors: {
-        ink: {
-          950: '#222222',
-          900: '#222222',
-          800: '#2E2F31',
-          700: '#3D3F42',
-          600: '#53565A',
-          500: '#6E7175',
-          400: '#888B8D',
-          300: '#D8D8D8',
-          200: '#E4E3E0',
-          100: '#EFEEEB',
-          50: '#F7F6F3',
-        },
-        brand: {
-          900: '#691C32',
-          800: '#9F2241',
-          700: '#8A1D39',
-          600: '#9F2241',
-          500: '#B4415E',
-          400: '#C9788C',
-          300: '#D8D8D8',
-          100: '#EDEBE6',
-          50: '#F7F6F3',
-        },
-        accent: {
-          amber: '#AB9470',
-          green: '#235B4E',
-          red: '#9F2241',
-        },
-      },
-      fontFamily: {
-        sans: ['Aptos', '"Segoe UI"', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+      borderRadius: {
+        tile: 'var(--ds-container-radius)',
+        nested: 'var(--ds-container-radius-nested)',
       },
       boxShadow: {
-        panel: '0 1px 2px 0 rgba(34, 34, 34, 0.05), 0 1px 3px 0 rgba(34, 34, 34, 0.07)',
+        panel: 'var(--md-sys-elevation-level1)',
+        'ds-1': 'var(--md-sys-elevation-level1)',
+        'ds-2': 'var(--md-sys-elevation-level2)',
+        'ds-3': 'var(--md-sys-elevation-level3)',
       },
     },
   },

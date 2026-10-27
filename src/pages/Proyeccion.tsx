@@ -35,7 +35,7 @@ export default function Proyeccion() {
 
   return (
     <div className="space-y-6">
-      <div role="note" className="rounded-md border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div role="note" className="rounded-md border-2 border-dashed border-warning bg-warning-container px-4 py-3 text-sm text-on-warning-container">
         <strong className="tracking-wide">SIMULACIÓN · escenario hipotético.</strong> Pagos futuros calculados con supuestos
         declarados sobre datos de demostración. No es una obligación contractual ni un calendario confirmado.
       </div>
@@ -49,7 +49,7 @@ export default function Proyeccion() {
               type="button"
               onClick={() => setSupuestos(SUPUESTOS_INICIALES)}
               disabled={esInicial}
-              className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50 disabled:opacity-40"
+              className="rounded-md border border-outline-variant bg-tile px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-low disabled:opacity-40"
             >
               Restablecer supuestos
             </button>
@@ -57,8 +57,8 @@ export default function Proyeccion() {
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="text-xs">
-            <span className="font-medium text-ink-600">TIIE 28 base (último valor observado)</span>
-            <p className="mt-1.5 text-sm tabular-nums text-ink-800">
+            <span className="font-medium text-on-surface-variant">TIIE 28 base (último valor observado)</span>
+            <p className="mt-1.5 text-sm tabular-nums text-on-surface">
               {r.tiieBase.toFixed(2)} % → supuesta {r.tiieSupuesta.toFixed(2)} %
             </p>
           </div>
@@ -74,10 +74,10 @@ export default function Proyeccion() {
             ))}
           </Select>
           <div className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-ink-600" id="horizonte-label">
+            <span className="font-medium text-on-surface-variant" id="horizonte-label">
               Horizonte
             </span>
-            <div role="radiogroup" aria-labelledby="horizonte-label" className="flex w-fit gap-1 rounded-md bg-ink-100 p-0.5">
+            <div role="radiogroup" aria-labelledby="horizonte-label" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
               {HORIZONTES.map((h) => (
                 <button
                   key={String(h)}
@@ -85,7 +85,7 @@ export default function Proyeccion() {
                   role="radio"
                   aria-checked={supuestos.horizonte === h}
                   onClick={() => setSupuestos((s) => ({ ...s, horizonte: h }))}
-                  className={`rounded px-3 py-1.5 text-xs font-medium ${supuestos.horizonte === h ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}
+                  className={`rounded px-3 py-1.5 text-xs font-medium ${supuestos.horizonte === h ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
                 >
                   {etiquetaHorizonte(h)}
                 </button>
@@ -93,9 +93,9 @@ export default function Proyeccion() {
             </div>
           </div>
         </div>
-        <div className="mt-4 border-t border-ink-100 pt-3">
-          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-ink-500">Supuestos fijos</p>
-          <ul className="space-y-1 text-xs text-ink-600">
+        <div className="mt-4 border-t border-outline-variant pt-3">
+          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Supuestos fijos</p>
+          <ul className="space-y-1 text-xs text-on-surface-variant">
             {SUPUESTOS_FIJOS.map((t) => (
               <li key={t}>• {t}</li>
             ))}

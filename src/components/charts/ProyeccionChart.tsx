@@ -17,8 +17,8 @@ function TooltipMes({ active, payload }: { active?: boolean; payload?: { payload
   if (!active || !payload?.length) return null
   const p = payload[0].payload
   return (
-    <div className="rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel">
-      <div className="font-medium text-ink-700">
+    <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
+      <div className="font-medium text-on-surface">
         {monthLabel(p.mes)} · {p.simulado ? 'SIMULACIÓN' : 'observado'}
       </div>
       <div className="tabular-nums">Capital: {formatCurrency(p.capital)}</div>

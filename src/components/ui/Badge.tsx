@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import type { EstatusCredito } from '@/types'
 
 const ESTATUS_STYLES: Record<EstatusCredito, string> = {
-  Vigente: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
-  'Próximo a vencer': 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200',
-  Liquidado: 'bg-ink-100 text-ink-600 ring-1 ring-inset ring-ink-200',
+  Vigente: 'bg-success-container text-on-success-container ring-1 ring-inset ring-success/30',
+  'Próximo a vencer': 'bg-warning-container text-on-warning-container ring-1 ring-inset ring-warning/30',
+  Liquidado: 'bg-surface-container-high text-on-surface-variant ring-1 ring-inset ring-outline-variant',
 }
 
 export function EstatusBadge({ estatus }: { estatus: EstatusCredito }) {
@@ -18,7 +18,7 @@ export function EstatusBadge({ estatus }: { estatus: EstatusCredito }) {
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'brand' }) {
   const cls =
     tone === 'brand'
-      ? 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100'
-      : 'bg-ink-100 text-ink-600 ring-1 ring-inset ring-ink-200'
+      ? 'bg-primary-container text-primary ring-1 ring-inset ring-primary-container'
+      : 'bg-surface-container-high text-on-surface-variant ring-1 ring-inset ring-outline-variant'
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${cls}`}>{children}</span>
 }

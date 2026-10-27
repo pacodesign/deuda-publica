@@ -105,7 +105,7 @@ export default function DetalleCredito() {
     {
       header: 'Documento de respaldo',
       render: (v) => (
-        <span className="text-ink-500">
+        <span className="text-on-surface-variant">
           {v === credito.historialSobretasa[0] ? 'Contrato de crédito' : 'Convenio modificatorio'} · <span className="italic">{PENDIENTE}</span>
         </span>
       ),
@@ -119,16 +119,16 @@ export default function DetalleCredito() {
       header: 'Estado en el prototipo',
       render: (f) =>
         f.disposicion === null ? (
-          <span className="text-ink-500">Sin importes cargados</span>
+          <span className="text-on-surface-variant">Sin importes cargados</span>
         ) : !f.enArchivo && registro.archivo ? (
-          <span className="text-amber-700">Solo en datos de ejemplo · revisar</span>
+          <span className="text-on-warning-container">Solo en datos de ejemplo · revisar</span>
         ) : (
           'Con datos de ejemplo'
         ),
     },
-    { key: 'fecha', header: 'Fecha de disposición', render: (f) => (f.disposicion ? formatDate(f.disposicion.fechaDisposicion) : <span className="italic text-ink-400">{PENDIENTE}</span>) },
+    { key: 'fecha', header: 'Fecha de disposición', render: (f) => (f.disposicion ? formatDate(f.disposicion.fechaDisposicion) : <span className="italic text-on-surface-variant">{PENDIENTE}</span>) },
     { key: 'hoja', header: 'Hoja en archivo fuente', render: (f) => (registro.archivo ? (f.enArchivo ? f.numero : 'No está en el archivo') : '—') },
-    { key: 'monto', header: 'Importe dispuesto', align: 'right', render: (f) => (f.disposicion ? formatCurrency(f.disposicion.montoDispuesto) : <span className="italic text-ink-400">{PENDIENTE}</span>) },
+    { key: 'monto', header: 'Importe dispuesto', align: 'right', render: (f) => (f.disposicion ? formatCurrency(f.disposicion.montoDispuesto) : <span className="italic text-on-surface-variant">{PENDIENTE}</span>) },
     {
       key: 'amortizado',
       header: 'Capital amortizado al corte',
@@ -159,7 +159,7 @@ export default function DetalleCredito() {
     <div className="space-y-6">
       <button
         onClick={() => navigate('/deuda')}
-        className="flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800"
+        className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface"
       >
         <IconArrowLeft width={14} height={14} />
         Volver al explorador de deuda
@@ -167,8 +167,8 @@ export default function DetalleCredito() {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-500">{credito.acreedor}</p>
-          <h2 className="text-xl font-semibold text-ink-900">{credito.nombre}</h2>
+          <p className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">{credito.acreedor}</p>
+          <h2 className="text-xl font-semibold text-on-surface">{credito.nombre}</h2>
         </div>
         {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
       </div>
@@ -215,7 +215,7 @@ export default function DetalleCredito() {
         <div className="space-y-5">
           {SECCIONES.map((sec) => (
             <section key={sec} aria-labelledby={`sec-${sec}`}>
-              <h3 id={`sec-${sec}`} className="mb-2 border-b border-ink-100 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-500">
+              <h3 id={`sec-${sec}`} className="mb-2 border-b border-outline-variant pb-1 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
                 {sec}
               </h3>
               <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2 xl:grid-cols-3">
@@ -238,12 +238,12 @@ export default function DetalleCredito() {
           />
           <TablaDatos columnas={columnasHistorial} filas={historial.versiones} filaKey={(v) => v.desde} />
           {historial.posteriores > 0 && (
-            <p className="mt-3 text-xs text-ink-500">
+            <p className="mt-3 text-xs text-on-surface-variant">
               {historial.posteriores} modificación(es) posterior(es) al periodo seleccionado: no se muestran para no mezclar tasas de otro periodo.
             </p>
           )}
           {credito.historialSobretasa.length === 1 && historial.posteriores === 0 && (
-            <p className="mt-3 text-xs text-ink-500">Sin modificaciones registradas en el prototipo.</p>
+            <p className="mt-3 text-xs text-on-surface-variant">Sin modificaciones registradas en el prototipo.</p>
           )}
         </Card>
 
@@ -277,7 +277,7 @@ export default function DetalleCredito() {
           action={
             <span className="flex items-center gap-2">
               <FichaBoton fichaId="tasa-implicita" />
-              <Link to="/costo" className="whitespace-nowrap text-xs font-medium text-brand-800 hover:underline">
+              <Link to="/costo" className="whitespace-nowrap text-xs font-medium text-primary hover:underline">
                 Ver cartera
               </Link>
             </span>
@@ -342,8 +342,8 @@ export default function DetalleCredito() {
             if (delGrupo.length === 0) return null
             return (
               <section key={g}>
-                <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-500">{g}</h3>
-                <ul className="divide-y divide-ink-100">
+                <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">{g}</h3>
+                <ul className="divide-y divide-outline-variant">
                   {delGrupo.map((d) => (
                     <DocumentoFila key={d.id} d={d} />
                   ))}
@@ -378,9 +378,9 @@ const ETIQUETA_ORIGEN: Record<OrigenDato, string> = {
 function CampoFila({ c }: { c: CampoExpediente }) {
   return (
     <div>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{c.etiqueta}</dt>
-      <dd className="mt-0.5 text-ink-800">{c.valor === null ? <span className="italic text-ink-400">{PENDIENTE}</span> : c.valor}</dd>
-      <dd className="mt-0.5 text-[10.5px] leading-snug text-ink-400">
+      <dt className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">{c.etiqueta}</dt>
+      <dd className="mt-0.5 text-on-surface">{c.valor === null ? <span className="italic text-on-surface-variant">{PENDIENTE}</span> : c.valor}</dd>
+      <dd className="mt-0.5 text-[10.5px] leading-snug text-on-surface-variant">
         <span className="font-medium">{ETIQUETA_ORIGEN[c.origen]}</span> · {c.trazabilidad}
       </dd>
     </div>
@@ -391,15 +391,15 @@ function DocumentoFila({ d }: { d: DocumentoExpediente }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-2.5">
       <div className="flex min-w-0 items-start gap-2.5">
-        <IconFileText width={16} height={16} className="mt-0.5 shrink-0 text-ink-400" />
+        <IconFileText width={16} height={16} className="mt-0.5 shrink-0 text-on-surface-variant" />
         <div className="min-w-0">
-          <div className="text-sm font-medium text-ink-800">{d.titulo}</div>
-          <div className="text-xs text-ink-500">{d.descripcion}</div>
-          <div className="font-mono text-[10px] text-ink-400">{d.id}</div>
+          <div className="text-sm font-medium text-on-surface">{d.titulo}</div>
+          <div className="text-xs text-on-surface-variant">{d.descripcion}</div>
+          <div className="font-mono text-[10px] text-on-surface-variant">{d.id}</div>
         </div>
       </div>
       {d.estado === 'disponible-prototipo' && d.rutaInterna ? (
-        <Link to={d.rutaInterna} className="rounded-md border border-ink-200 px-2.5 py-1 text-xs font-medium text-brand-800 hover:bg-brand-50">
+        <Link to={d.rutaInterna} className="rounded-md border border-outline-variant px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary-container">
           Abrir (demostración) →
         </Link>
       ) : d.estado === 'referencia-origen' ? (

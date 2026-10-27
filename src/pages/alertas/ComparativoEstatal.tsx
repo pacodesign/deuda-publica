@@ -37,9 +37,9 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
       </InlineNotice>
 
       <fieldset>
-        <legend className="text-xs font-medium text-ink-600">
+        <legend className="text-xs font-medium text-on-surface-variant">
           Entidades a comparar con {ENTIDAD_PROPIA} ({seleccion.length} de {MAX_ENTIDADES_COMPARADAS})
-          {esInicial && <span className="ml-2 font-normal text-ink-500">Selección inicial: vecinos regionales; cámbiala.</span>}
+          {esInicial && <span className="ml-2 font-normal text-on-surface-variant">Selección inicial: vecinos regionales; cámbiala.</span>}
         </legend>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {ENTIDADES_FEDERATIVAS.filter((e) => e !== ENTIDAD_PROPIA).map((e) => {
@@ -55,7 +55,7 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
                 onClick={() => alternar(e)}
                 title={noMedida ? 'No medida en este periodo' : lleno ? `Máximo ${MAX_ENTIDADES_COMPARADAS} entidades` : undefined}
                 className={`rounded-full border px-2.5 py-1 text-xs ${
-                  activa ? 'border-accent-green bg-emerald-50 text-ink-900' : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'
+                  activa ? 'border-secondary bg-success-container text-on-surface' : 'border-outline-variant bg-tile text-on-surface-variant hover:bg-surface-container-low'
                 } disabled:cursor-not-allowed disabled:opacity-40`}
               >
                 {e}
@@ -86,7 +86,7 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
             tabla={<TablaBloqueVista tabla={bloque.tabla} />}
           >
             <GraficaComparativo id={bloque.id} medicion={medicion} />
-            <ul className="mt-3 space-y-1 text-xs text-ink-700">
+            <ul className="mt-3 space-y-1 text-xs text-on-surface">
               {[ENTIDAD_PROPIA, ...seleccion].map((e) => (
                 <li key={e}>{explicacionRelativa(c, e)}</li>
               ))}

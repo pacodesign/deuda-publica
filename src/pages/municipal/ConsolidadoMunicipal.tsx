@@ -53,10 +53,10 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
       <Card>
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-ink-600" id="vista-cons">
+            <span className="font-medium text-on-surface-variant" id="vista-cons">
               Vista
             </span>
-            <div role="radiogroup" aria-labelledby="vista-cons" className="flex gap-1 rounded-md bg-ink-100 p-0.5">
+            <div role="radiogroup" aria-labelledby="vista-cons" className="flex gap-1 rounded-md bg-surface-container-high p-0.5">
               {(['trimestral', 'mensual'] as const).map((v) => (
                 <button
                   key={v}
@@ -64,7 +64,7 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
                   role="radio"
                   aria-checked={vista === v}
                   onClick={() => setVista(v)}
-                  className={`rounded px-3 py-1.5 text-xs font-medium ${vista === v ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}
+                  className={`rounded px-3 py-1.5 text-xs font-medium ${vista === v ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
                 >
                   {v === 'trimestral' ? 'Trimestral' : 'Mensual'}
                 </button>
@@ -72,9 +72,9 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
             </div>
           </div>
           <label className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-ink-600">{vista === 'mensual' ? 'Mes' : 'Trimestre'}</span>
+            <span className="font-medium text-on-surface-variant">{vista === 'mensual' ? 'Mes' : 'Trimestre'}</span>
             {vista === 'mensual' ? (
-              <select value={mesActivo} onChange={(e) => setMes(e.target.value)} className="rounded-md border border-ink-200 bg-white px-3 py-2 text-sm">
+              <select value={mesActivo} onChange={(e) => setMes(e.target.value)} className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-sm">
                 {periodos.map((p) => (
                   <option key={p} value={p}>
                     {monthLabel(p)}
@@ -82,7 +82,7 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
                 ))}
               </select>
             ) : (
-              <select value={trimActivo} onChange={(e) => setTrim(e.target.value)} className="rounded-md border border-ink-200 bg-white px-3 py-2 text-sm">
+              <select value={trimActivo} onChange={(e) => setTrim(e.target.value)} className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-sm">
                 {trimestres.map((t) => (
                   <option key={t} value={t}>
                     {t.split('-')[1]}T {t.split('-')[0]}
@@ -108,7 +108,7 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
         <Card>
           <CardHeader title={bloque.titulo} subtitle={bloque.subtitulo} />
           <TablaBloqueVista tabla={bloque.tabla} />
-          <ul className="mt-3 space-y-0.5 text-[11px] text-ink-500">
+          <ul className="mt-3 space-y-0.5 text-[11px] text-on-surface-variant">
             {bloque.notas.map((n) => (
               <li key={n}>• {n}</li>
             ))}
@@ -119,10 +119,10 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
       <div className="hidden print:block">
         <DocumentoImprimible meta={meta} orientacion="horizontal">
           <section>
-            <h2 className="text-sm font-semibold text-ink-900">{bloque.titulo}</h2>
-            <p className="mb-3 text-xs text-ink-500">{bloque.subtitulo}</p>
+            <h2 className="text-sm font-semibold text-on-surface">{bloque.titulo}</h2>
+            <p className="mb-3 text-xs text-on-surface-variant">{bloque.subtitulo}</p>
             <TablaBloqueVista tabla={bloque.tabla} />
-            <ul className="mt-2 text-[10.5px] text-ink-500">
+            <ul className="mt-2 text-[10.5px] text-on-surface-variant">
               {bloque.notas.map((n) => (
                 <li key={n}>{n}</li>
               ))}

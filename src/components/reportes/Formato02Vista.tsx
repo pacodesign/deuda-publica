@@ -12,8 +12,8 @@ function CeldasTotales({ t }: { t: TotalesF02 }) {
       <td className="px-1.5 py-1 text-right">{t.montoAnterior === null ? 'Sin corte' : m(t.montoAnterior)}</td>
       <td className="px-1.5 py-1 text-right">{m(t.endeudamiento)}</td>
       <td className="px-1.5 py-1 text-right">{m(t.desendeudamiento)}</td>
-      <td className="px-1.5 py-1 text-right text-ink-400">—</td>
-      <td className="px-1.5 py-1 text-right text-ink-400">—</td>
+      <td className="px-1.5 py-1 text-right text-on-surface-variant">—</td>
+      <td className="px-1.5 py-1 text-right text-on-surface-variant">—</td>
       <td className="px-1.5 py-1 text-right">{m(t.interesesPagados)}</td>
       <td className="px-1.5 py-1 text-right">{m(t.saldoAlCorte)}</td>
       <td />
@@ -24,19 +24,19 @@ function CeldasTotales({ t }: { t: TotalesF02 }) {
 
 function FilaCredito({ f }: { f: FilaCreditoF02 }) {
   return (
-    <tr className="border-b border-ink-100">
+    <tr className="border-b border-outline-variant">
       <td className="px-1.5 py-1 pl-4">{f.acreedor}</td>
       <td className="px-1.5 py-1">{f.credito}</td>
-      <td className="px-1.5 py-1 text-ink-500">{f.claveRpu}</td>
+      <td className="px-1.5 py-1 text-on-surface-variant">{f.claveRpu}</td>
       <td className="px-1.5 py-1 text-right">{f.montoAnterior === null ? 'Sin corte' : m(f.montoAnterior)}</td>
       <td className="px-1.5 py-1 text-right">{m(f.endeudamiento)}</td>
       <td className="px-1.5 py-1 text-right">{m(f.desendeudamiento)}</td>
-      <td className="px-1.5 py-1 text-right text-ink-400">{m(f.descuentos)}</td>
-      <td className="px-1.5 py-1 text-right text-ink-400">{m(f.revaluaciones)}</td>
+      <td className="px-1.5 py-1 text-right text-on-surface-variant">{m(f.descuentos)}</td>
+      <td className="px-1.5 py-1 text-right text-on-surface-variant">{m(f.revaluaciones)}</td>
       <td className="px-1.5 py-1 text-right">{m(f.interesesPagados)}</td>
       <td className="px-1.5 py-1 text-right font-medium">{m(f.saldoAlCorte)}</td>
       <td className="px-1.5 py-1">{formatDate(f.vencimiento)}</td>
-      <td className="px-1.5 py-1 text-right text-ink-500">{f.diferenciaConciliacion === null ? '—' : m(f.diferenciaConciliacion)}</td>
+      <td className="px-1.5 py-1 text-right text-on-surface-variant">{f.diferenciaConciliacion === null ? '—' : m(f.diferenciaConciliacion)}</td>
     </tr>
   )
 }
@@ -61,21 +61,21 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
     <div className="space-y-4">
       <div className="text-center text-xs">
         <p className="font-semibold uppercase">Estado de la deuda pública a cargo del Poder Ejecutivo del Estado de Campeche</p>
-        <p className="uppercase text-ink-600">En periodo de amortización · (en pesos)</p>
+        <p className="uppercase text-on-surface-variant">En periodo de amortización · (en pesos)</p>
       </div>
       <div className="overflow-x-auto scrollbar-thin print:overflow-visible">
         <table className="tabla-f02 w-full border-collapse text-[10.5px] tabular-nums">
           <thead>
-            <tr className="border-y border-ink-300 bg-ink-50">
+            <tr className="border-y border-outline-variant bg-surface-container-low">
               {columnas.map((c, i) => (
-                <th key={c} scope="col" className={`px-1.5 py-1.5 font-semibold uppercase text-ink-600 ${i >= 3 && i !== 10 ? 'text-right' : 'text-left'}`}>
+                <th key={c} scope="col" className={`px-1.5 py-1.5 font-semibold uppercase text-on-surface-variant ${i >= 3 && i !== 10 ? 'text-right' : 'text-left'}`}>
                   {c}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-ink-300 bg-brand-50/40 font-semibold">
+            <tr className="border-b border-outline-variant bg-primary-container/40 font-semibold">
               <td className="px-1.5 py-1" colSpan={3}>
                 CONSOLIDADO
               </td>
@@ -85,26 +85,26 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
               <SeccionFilas key={s.id} s={s} />
             ))}
             {[...f.sinInformacion, f.municipal].map((s) => (
-              <tr key={s.titulo} className="border-b border-ink-100">
+              <tr key={s.titulo} className="border-b border-outline-variant">
                 <td className="px-1.5 py-1.5 font-semibold uppercase" colSpan={3}>
                   {s.titulo}
                 </td>
-                <td className="px-1.5 py-1.5 italic text-ink-500" colSpan={9}>
+                <td className="px-1.5 py-1.5 italic text-on-surface-variant" colSpan={9}>
                   {s.nota}
                 </td>
               </tr>
             ))}
             {f.municipal.consolidado?.filas.map((mun) => (
-              <tr key={mun.municipio} className="border-b border-ink-100 bg-amber-50/40">
+              <tr key={mun.municipio} className="border-b border-outline-variant bg-warning-container/40">
                 <td className="px-1.5 py-1 pl-4">{mun.municipio}</td>
-                <td className="px-1.5 py-1 text-ink-500" colSpan={2}>
+                <td className="px-1.5 py-1 text-on-surface-variant" colSpan={2}>
                   Captura simulada · {mun.mesesIncluidos.length} de 3 meses{mun.completo ? '' : ' (incompleto)'}
                 </td>
-                <td className="px-1.5 py-1 text-right text-ink-400">Sin dato</td>
+                <td className="px-1.5 py-1 text-right text-on-surface-variant">Sin dato</td>
                 <td className="px-1.5 py-1 text-right">{m(mun.disposiciones)}</td>
                 <td className="px-1.5 py-1 text-right">{m(mun.amortizaciones)}</td>
-                <td className="px-1.5 py-1 text-right text-ink-400">—</td>
-                <td className="px-1.5 py-1 text-right text-ink-400">—</td>
+                <td className="px-1.5 py-1 text-right text-on-surface-variant">—</td>
+                <td className="px-1.5 py-1 text-right text-on-surface-variant">—</td>
                 <td className="px-1.5 py-1 text-right">{m(mun.intereses)}</td>
                 <td className="px-1.5 py-1 text-right font-medium">{mun.saldoFinal === null ? 'Sin dato' : m(mun.saldoFinal)}</td>
                 <td />
@@ -115,23 +115,23 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
         </table>
       </div>
 
-      <div className="no-cortar grid grid-cols-1 gap-3 rounded-md bg-ink-50 px-4 py-3 text-xs sm:grid-cols-3">
+      <div className="no-cortar grid grid-cols-1 gap-3 rounded-md bg-surface-container-low px-4 py-3 text-xs sm:grid-cols-3">
         <div>
-          <div className="text-[10px] uppercase tracking-wide text-ink-500">Saldo total en la plataforma</div>
+          <div className="text-[10px] uppercase tracking-wide text-on-surface-variant">Saldo total en la plataforma</div>
           <div className="font-semibold tabular-nums">{m(f.conciliacion.saldoPlataforma)}</div>
         </div>
         <div>
-          <div className="text-[10px] uppercase tracking-wide text-ink-500">Consolidado del formato</div>
+          <div className="text-[10px] uppercase tracking-wide text-on-surface-variant">Consolidado del formato</div>
           <div className="font-semibold tabular-nums">{m(f.conciliacion.saldoFormato)}</div>
         </div>
         <div>
-          <div className="text-[10px] uppercase tracking-wide text-ink-500">Diferencia</div>
+          <div className="text-[10px] uppercase tracking-wide text-on-surface-variant">Diferencia</div>
           <div className="font-semibold tabular-nums">{m(f.conciliacion.diferencia)}</div>
         </div>
-        <p className="text-ink-600 sm:col-span-3">{f.conciliacion.explicacion}</p>
+        <p className="text-on-surface-variant sm:col-span-3">{f.conciliacion.explicacion}</p>
       </div>
 
-      <ul className="space-y-0.5 text-[10.5px] text-ink-500">
+      <ul className="space-y-0.5 text-[10.5px] text-on-surface-variant">
         {f.notas.map((n) => (
           <li key={n}>• {n}</li>
         ))}
@@ -145,15 +145,15 @@ function SeccionFilas({ s }: { s: Formato02['secciones'][number] }) {
   return (
     <>
       <tr>
-        <td className="px-1.5 pb-1 pt-3 font-semibold uppercase text-ink-800" colSpan={12}>
+        <td className="px-1.5 pb-1 pt-3 font-semibold uppercase text-on-surface" colSpan={12}>
           {s.titulo}
-          {!s.sumaEnConsolidado && <span className="ml-2 font-normal normal-case text-ink-500">(no se suma al consolidado)</span>}
+          {!s.sumaEnConsolidado && <span className="ml-2 font-normal normal-case text-on-surface-variant">(no se suma al consolidado)</span>}
         </td>
       </tr>
       {s.subsecciones.map((sub) => (
         <FragmentoSub key={sub.titulo} sub={sub} />
       ))}
-      <tr className="border-b border-ink-300 font-semibold">
+      <tr className="border-b border-outline-variant font-semibold">
         <td className="px-1.5 py-1" colSpan={3}>
           Total
         </td>
@@ -161,7 +161,7 @@ function SeccionFilas({ s }: { s: Formato02['secciones'][number] }) {
       </tr>
       {s.nota && (
         <tr>
-          <td className="px-1.5 py-1 text-[10px] italic text-ink-500" colSpan={12}>
+          <td className="px-1.5 py-1 text-[10px] italic text-on-surface-variant" colSpan={12}>
             {s.nota}
           </td>
         </tr>
@@ -174,9 +174,9 @@ function FragmentoSub({ sub }: { sub: Formato02['secciones'][number]['subseccion
   return (
     <>
       <tr>
-        <td className="px-1.5 py-1 pl-3 text-ink-600" colSpan={12}>
+        <td className="px-1.5 py-1 pl-3 text-on-surface-variant" colSpan={12}>
           {sub.titulo}
-          {sub.filas.length === 0 && sub.sinFilas && <span className="ml-2 italic text-ink-400">· {sub.sinFilas}</span>}
+          {sub.filas.length === 0 && sub.sinFilas && <span className="ml-2 italic text-on-surface-variant">· {sub.sinFilas}</span>}
         </td>
       </tr>
       {sub.filas.map((f) => (

@@ -74,17 +74,17 @@ export default function Composicion() {
 
   const encabezado = (
     <div className="flex flex-col gap-3">
-      <p className="max-w-2xl text-xs text-ink-500">
+      <p className="max-w-2xl text-xs text-on-surface-variant">
         Composición del saldo insoluto al cierre del periodo. Cada gráfica se puede ver como tabla, descargar como imagen o
         agregar a la previsualización del reporte.
       </p>
       <div className="flex flex-wrap items-end gap-4">
         <PeriodoSelector mostrarComparacion={false} />
         <div className="flex flex-col gap-1 text-xs">
-          <span className="font-medium text-ink-600" id="tipo-grafica">
+          <span className="font-medium text-on-surface-variant" id="tipo-grafica">
             Tipo de gráfica (banca y acreedores)
           </span>
-          <div role="radiogroup" aria-labelledby="tipo-grafica" className="flex w-fit gap-1 rounded-md bg-ink-100 p-0.5">
+          <div role="radiogroup" aria-labelledby="tipo-grafica" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
             {(
               [
                 ['barras', 'Barras'],
@@ -97,7 +97,7 @@ export default function Composicion() {
                 role="radio"
                 aria-checked={tipo === id}
                 onClick={() => setTipo(id)}
-                className={`rounded px-3 py-1.5 text-xs font-medium ${tipo === id ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}
+                className={`rounded px-3 py-1.5 text-xs font-medium ${tipo === id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
               >
                 {label}
               </button>

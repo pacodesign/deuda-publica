@@ -6,7 +6,7 @@ import { FICHAS_TECNICAS } from '@/data'
 export default function FichasTecnicas() {
   return (
     <div className="space-y-6">
-      <p className="max-w-2xl text-xs text-ink-500">
+      <p className="max-w-2xl text-xs text-on-surface-variant">
         Definición, fórmula, fuente y periodicidad de cada indicador del prototipo. También puedes abrir cada ficha desde el
         ícono ⓘ junto al indicador.
       </p>

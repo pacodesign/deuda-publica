@@ -51,7 +51,7 @@ export default function ConsultaPersonalizada() {
 
   return (
     <div className="space-y-6">
-      <p className="max-w-2xl text-xs text-ink-500">
+      <p className="max-w-2xl text-xs text-on-surface-variant">
         Genera consultas sobre pagos, saldos, intereses y amortizaciones sin reconstruir la información en Excel.
       </p>
 
@@ -103,18 +103,18 @@ export default function ConsultaPersonalizada() {
           </Select>
         </div>
 
-        <div className="mt-4 border-t border-ink-100 pt-4">
+        <div className="mt-4 border-t border-outline-variant pt-4">
           <PeriodoSelector mostrarComparacion={false} />
         </div>
 
         <div className="mt-4 flex items-center justify-between">
           <button
             onClick={() => correr(params, periodo)}
-            className="rounded-md bg-brand-800 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary"
           >
             Consultar
           </button>
-          <span className="text-xs text-ink-400">
+          <span className="text-xs text-on-surface-variant">
             {params.tipo === 'Saldos' ? 'Saldo al último cierre del periodo' : 'Suma de pagos del periodo'}
           </span>
         </div>
@@ -131,10 +131,10 @@ export default function ConsultaPersonalizada() {
                 setPeriodo(esc.periodo)
                 correr(esc.params, esc.periodo)
               }}
-              className="rounded-md border border-ink-200 px-4 py-3 text-left text-sm transition-colors hover:border-brand-300 hover:bg-brand-50/60"
+              className="rounded-md border border-outline-variant px-4 py-3 text-left text-sm transition-colors hover:border-outline-variant hover:bg-primary-container/60"
             >
-              <div className="font-medium text-ink-800">{esc.nombre}</div>
-              <div className="mt-0.5 text-xs text-ink-500">{esc.descripcion}</div>
+              <div className="font-medium text-on-surface">{esc.nombre}</div>
+              <div className="mt-0.5 text-xs text-on-surface-variant">{esc.descripcion}</div>
             </button>
           ))}
         </div>
@@ -155,11 +155,11 @@ export default function ConsultaPersonalizada() {
           <div className="mb-4">
             <PeriodoEstadoNotice resuelto={resultado.resuelto} />
           </div>
-          <div className="mb-5 rounded-md bg-brand-50 px-4 py-3">
-            <div className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+          <div className="mb-5 rounded-md bg-primary-container px-4 py-3">
+            <div className="text-[11px] font-medium uppercase tracking-wide text-primary">
               Total — {resultado.etiquetaValor}
             </div>
-            <div className="mt-1 text-2xl font-semibold tabular-nums text-brand-900">
+            <div className="mt-1 text-2xl font-semibold tabular-nums text-primary">
               {formatCurrency(resultado.total)}
             </div>
           </div>

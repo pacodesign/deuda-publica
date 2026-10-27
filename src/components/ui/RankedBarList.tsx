@@ -8,14 +8,14 @@ export function RankedBarList({ items }: { items: DesgloseItem[] }) {
       {items.map((item) => (
         <div key={item.clave}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-xs">
-            <span className="font-medium text-ink-700">{item.clave}</span>
-            <span className="tabular-nums text-ink-500">
+            <span className="font-medium text-on-surface">{item.clave}</span>
+            <span className="tabular-nums text-on-surface-variant">
               {formatCurrency(item.saldo)} · {item.porcentaje.toFixed(1)}%
             </span>
           </div>
-          <div className="h-2 rounded-full bg-ink-100">
+          <div className="h-2 rounded-full bg-surface-container-high">
             <div
-              className="h-2 rounded-full bg-brand-600"
+              className="h-2 rounded-full bg-primary"
               style={{ width: `${Math.max((item.saldo / max) * 100, 2)}%` }}
             />
           </div>

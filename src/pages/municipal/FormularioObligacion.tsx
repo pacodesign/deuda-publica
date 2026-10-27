@@ -9,14 +9,14 @@ const PROPUESTO = 'propuesto · por validar'
 function Campo({ etiqueta, requerido, error, ayuda, children }: { etiqueta: string; requerido?: boolean; error?: string; ayuda?: string; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1 text-xs">
-      <span className="font-medium text-ink-600">
+      <span className="font-medium text-on-surface-variant">
         {etiqueta}
-        {requerido ? <span className="text-brand-800"> *</span> : <span className="font-normal text-ink-400"> (opcional)</span>}
+        {requerido ? <span className="text-primary"> *</span> : <span className="font-normal text-on-surface-variant"> (opcional)</span>}
       </span>
       {children}
-      {ayuda && !error && <span className="text-[10.5px] text-ink-400">{ayuda}</span>}
+      {ayuda && !error && <span className="text-[10.5px] text-on-surface-variant">{ayuda}</span>}
       {error && (
-        <span role="alert" className="text-[11px] text-red-700">
+        <span role="alert" className="text-[11px] text-error">
           {error}
         </span>
       )}
@@ -25,9 +25,9 @@ function Campo({ etiqueta, requerido, error, ayuda, children }: { etiqueta: stri
 }
 
 const claseInput = (error?: string) =>
-  `w-full rounded-md border bg-white px-3 py-2 text-sm text-ink-800 outline-none focus:ring-1 ${
-    error ? 'border-red-400 focus:border-red-500 focus:ring-red-500' : 'border-ink-200 focus:border-brand-500 focus:ring-brand-500'
-  } disabled:bg-ink-50 disabled:text-ink-500`
+  `w-full rounded-md border bg-tile px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 ${
+    error ? 'border-error focus:border-error focus:ring-error' : 'border-outline-variant focus:border-primary focus:ring-primary'
+  } disabled:bg-surface-container-low disabled:text-on-surface-variant`
 
 function Monto({ valor, onCambio, error, deshabilitado }: { valor: number | null; onCambio: (v: number | null) => void; error?: string; deshabilitado?: boolean }) {
   return (
@@ -71,13 +71,13 @@ export function FormularioObligacion({
   const c = conciliar(o)
 
   return (
-    <fieldset className="rounded-lg border border-ink-200 bg-white p-4" disabled={soloLectura}>
-      <legend className="px-1 text-sm font-semibold text-ink-900">
+    <fieldset className="rounded-lg border border-outline-variant bg-tile p-4" disabled={soloLectura}>
+      <legend className="px-1 text-sm font-semibold text-on-surface">
         Obligación {numero}
-        {o.acreedor && <span className="font-normal text-ink-500"> · {o.acreedor}</span>}
+        {o.acreedor && <span className="font-normal text-on-surface-variant"> · {o.acreedor}</span>}
       </legend>
       {observaciones.length > 0 && (
-        <ul className="mb-3 space-y-1 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-inset ring-amber-200">
+        <ul className="mb-3 space-y-1 rounded-md bg-warning-container px-3 py-2 text-xs text-on-warning-container ring-1 ring-inset ring-warning/30">
           {observaciones.map((x) => (
             <li key={x.id}>
               <strong>Observación de SAFIN · {etiquetaCampo(x.campo)}:</strong> {x.texto}
@@ -124,16 +124,16 @@ export function FormularioObligacion({
               set('evidencias', [...o.evidencias, ...Array.from(e.target.files ?? []).map((f) => f.name)])
               e.target.value = ''
             }}
-            className="text-xs text-ink-600 file:mr-2 file:rounded-md file:border file:border-ink-200 file:bg-white file:px-2 file:py-1 file:text-xs"
+            className="text-xs text-on-surface-variant file:mr-2 file:rounded-md file:border file:border-outline-variant file:bg-tile file:px-2 file:py-1 file:text-xs"
           />
           {o.evidencias.length > 0 && (
-            <ul className="mt-1 space-y-0.5 text-[11px] text-ink-600">
+            <ul className="mt-1 space-y-0.5 text-[11px] text-on-surface-variant">
               {o.evidencias.map((n, i) => (
                 <li key={`${n}-${i}`} className="flex items-center gap-2">
-                  <IconFileText width={12} height={12} className="text-ink-400" aria-hidden />
+                  <IconFileText width={12} height={12} className="text-on-surface-variant" aria-hidden />
                   {n}
                   {!soloLectura && (
-                    <button type="button" className="text-ink-400 hover:text-red-700" onClick={() => set('evidencias', o.evidencias.filter((_, j) => j !== i))} aria-label={`Quitar ${n}`}>
+                    <button type="button" className="text-on-surface-variant hover:text-error" onClick={() => set('evidencias', o.evidencias.filter((_, j) => j !== i))} aria-label={`Quitar ${n}`}>
                       ✕
                     </button>
                   )}
@@ -145,12 +145,12 @@ export function FormularioObligacion({
       </div>
 
       {err('movimientos') && (
-        <p role="alert" className="mt-3 text-xs text-red-700">
+        <p role="alert" className="mt-3 text-xs text-error">
           {err('movimientos')}
         </p>
       )}
 
-      <div className={`mt-4 rounded-md px-3 py-2.5 text-xs ${c.requiereExplicacion ? 'bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-200' : 'bg-ink-50 text-ink-700'}`}>
+      <div className={`mt-4 rounded-md px-3 py-2.5 text-xs ${c.requiereExplicacion ? 'bg-warning-container text-on-warning-container ring-1 ring-inset ring-warning/30' : 'bg-surface-container-low text-on-surface'}`}>
         <p className="font-medium">Control orientativo de saldo</p>
         {c.esperado === null ? (
           <p className="mt-0.5">Captura saldo inicial y saldo final para ver el control.</p>
@@ -172,14 +172,14 @@ export function FormularioObligacion({
               className={claseInput(err('explicacionDiferencia'))}
               aria-invalid={Boolean(err('explicacionDiferencia'))}
             />
-            {err('explicacionDiferencia') && <span className="text-[11px] text-red-700">{err('explicacionDiferencia')}</span>}
+            {err('explicacionDiferencia') && <span className="text-[11px] text-error">{err('explicacionDiferencia')}</span>}
           </label>
         )}
       </div>
 
       {!soloLectura && (
         <div className="mt-3 text-right">
-          <button type="button" onClick={onEliminar} className="text-xs font-medium text-ink-500 hover:text-red-700">
+          <button type="button" onClick={onEliminar} className="text-xs font-medium text-on-surface-variant hover:text-error">
             Eliminar obligación
           </button>
         </div>

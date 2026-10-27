@@ -99,7 +99,7 @@ export function VistaEnlace({
     <div className="space-y-5">
       <Card>
         {selectores}
-        <p className="mt-3 text-[11px] text-ink-500" aria-live="polite">
+        <p className="mt-3 text-[11px] text-on-surface-variant" aria-live="polite">
           {enviado
             ? `${etiquetaEstado(c.estado)} · último envío (simulado) el ${new Date(c.enviado!).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })} · versión ${c.versiones.length}`
             : !api.almacenDisponible
@@ -146,10 +146,10 @@ export function VistaEnlace({
               aria-current={pasoVisible === i ? 'step' : undefined}
               onClick={() => setPaso(i)}
               className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${
-                pasoVisible === i ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'
+                pasoVisible === i ? 'border-outline-variant bg-primary-container text-primary' : 'border-outline-variant bg-tile text-on-surface-variant hover:bg-surface-container-low'
               } disabled:opacity-40`}
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] ring-1 ring-inset ring-current">{i + 1}</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-tile text-[11px] ring-1 ring-inset ring-current">{i + 1}</span>
               {p}
               {omitido && ' (no aplica)'}
             </button>
@@ -160,13 +160,13 @@ export function VistaEnlace({
       {pasoVisible === 0 && (
         <Card>
           <CardHeader title="1. Confirma municipio y periodo" />
-          <label className="flex items-start gap-2 text-sm text-ink-800">
+          <label className="flex items-start gap-2 text-sm text-on-surface">
             <input
               type="checkbox"
               disabled={enviado}
               checked={c.confirmado}
               onChange={(e) => actualizar((x) => ({ ...x, confirmado: e.target.checked }))}
-              className="mt-0.5 h-4 w-4 rounded border-ink-300 text-brand-700"
+              className="mt-0.5 h-4 w-4 rounded border-outline-variant text-primary"
             />
             Confirmo que reporto por el municipio de <strong>{municipioActivo}</strong> el periodo <strong>{etiquetaMes}</strong>.
           </label>
@@ -192,10 +192,10 @@ export function VistaEnlace({
                     obligaciones: d.id !== 'sin-deuda' && x.obligaciones.length === 0 ? [nuevaObligacion(crypto.randomUUID())] : x.obligaciones,
                   }))
                 }
-                className={`rounded-lg border p-4 text-left ${c.declaracion === d.id ? 'border-brand-400 bg-brand-50/60 ring-1 ring-brand-300' : 'border-ink-200 bg-white hover:bg-ink-50'}`}
+                className={`rounded-lg border p-4 text-left ${c.declaracion === d.id ? 'border-primary bg-primary-container/60 ring-1 ring-outline-variant' : 'border-outline-variant bg-tile hover:bg-surface-container-low'}`}
               >
-                <div className="text-sm font-semibold text-ink-900">{d.titulo}</div>
-                <div className="mt-1 text-xs text-ink-600">{d.detalle}</div>
+                <div className="text-sm font-semibold text-on-surface">{d.titulo}</div>
+                <div className="mt-1 text-xs text-on-surface-variant">{d.detalle}</div>
               </button>
             ))}
           </div>
@@ -232,7 +232,7 @@ export function VistaEnlace({
             <button
               type="button"
               onClick={() => actualizar((x) => ({ ...x, obligaciones: [...x.obligaciones, nuevaObligacion(crypto.randomUUID())] }))}
-              className="rounded-md border border-dashed border-ink-300 bg-white px-4 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50"
+              className="rounded-md border border-dashed border-outline-variant bg-tile px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-low"
             >
               + Agregar obligación
             </button>
@@ -257,7 +257,7 @@ export function VistaEnlace({
             <Dato k="Comisiones y otros" v={formatCurrency(resumen.comisiones)} />
           </dl>
           {resumen.conDiferencia > 0 && (
-            <p className="mt-3 text-xs text-amber-800">{resumen.conDiferencia} obligación(es) con diferencia en el control orientativo (explicada para poder enviar).</p>
+            <p className="mt-3 text-xs text-on-warning-container">{resumen.conDiferencia} obligación(es) con diferencia en el control orientativo (explicada para poder enviar).</p>
           )}
           {errores.length > 0 ? (
             <div className="mt-4">
@@ -271,20 +271,20 @@ export function VistaEnlace({
               </InlineNotice>
             </div>
           ) : (
-            !enviado && <p className="mt-4 text-xs text-ink-600">Todo listo. El envío es simulado: no se transmite a ningún servidor.</p>
+            !enviado && <p className="mt-4 text-xs text-on-surface-variant">Todo listo. El envío es simulado: no se transmite a ningún servidor.</p>
           )}
           {!enviado && (
             <button
               type="button"
               disabled={errores.length > 0}
               onClick={() => setErrorEnvio(api.enviarCaptura(mesActivo, municipioActivo))}
-              className="mt-4 rounded-md bg-brand-800 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+              className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary disabled:opacity-50"
             >
               {observada ? 'Reenviar corrección (simulado)' : 'Enviar a SAFIN (simulado)'}
             </button>
           )}
           {errorEnvio && (
-            <p role="alert" className="mt-2 text-xs text-red-700">
+            <p role="alert" className="mt-2 text-xs text-error">
               {errorEnvio}
             </p>
           )}
@@ -297,7 +297,7 @@ export function VistaEnlace({
 function Siguiente({ onClick }: { onClick: () => void }) {
   return (
     <div className="mt-4">
-      <button type="button" onClick={onClick} className="rounded-md border border-ink-200 bg-white px-4 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50">
+      <button type="button" onClick={onClick} className="rounded-md border border-outline-variant bg-tile px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-low">
         Siguiente →
       </button>
     </div>
@@ -307,8 +307,8 @@ function Siguiente({ onClick }: { onClick: () => void }) {
 function Dato({ k, v }: { k: string; v: string }) {
   return (
     <div>
-      <dt className="text-[10px] font-medium uppercase tracking-wide text-ink-400">{k}</dt>
-      <dd className="tabular-nums text-ink-800">{v}</dd>
+      <dt className="text-[10px] font-medium uppercase tracking-wide text-on-surface-variant">{k}</dt>
+      <dd className="tabular-nums text-on-surface">{v}</dd>
     </div>
   )
 }

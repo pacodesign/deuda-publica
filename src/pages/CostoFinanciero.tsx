@@ -30,7 +30,7 @@ export default function CostoFinanciero() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3">
-        <p className="max-w-3xl text-xs text-ink-500">
+        <p className="max-w-3xl text-xs text-on-surface-variant">
           Costo financiero descriptivo de la cartera y de cada crédito: lo pagado (capital e intereses), la tasa vigente al
           cierre y los cambios contractuales. La tasa implícita anualizada es una estimación y se señala como tal.
         </p>
@@ -49,10 +49,10 @@ export default function CostoFinanciero() {
       ) : (
         <>
           <div className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-ink-600" id="granularidad-label">
+            <span className="font-medium text-on-surface-variant" id="granularidad-label">
               Serie de la cartera
             </span>
-            <div role="radiogroup" aria-labelledby="granularidad-label" className="flex w-fit gap-1 rounded-md bg-ink-100 p-0.5">
+            <div role="radiogroup" aria-labelledby="granularidad-label" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
               {(
                 [
                   ['trimestre', 'Trimestral'],
@@ -65,7 +65,7 @@ export default function CostoFinanciero() {
                   role="radio"
                   aria-checked={granularidad === id}
                   onClick={() => setGranularidad(id)}
-                  className={`rounded px-3 py-1.5 text-xs font-medium ${granularidad === id ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}
+                  className={`rounded px-3 py-1.5 text-xs font-medium ${granularidad === id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
                 >
                   {label}
                 </button>
@@ -94,7 +94,7 @@ export default function CostoFinanciero() {
             etiquetaPeriodo={resuelto.etiqueta}
             tabla={<TablaBloqueVista tabla={bloqueCreditos.tabla} />}
           >
-            <p className="mb-3 text-xs text-ink-600">
+            <p className="mb-3 text-xs text-on-surface-variant">
               Intereses pagados en el periodo por crédito · total {formatCurrency(totalIntereses)}
             </p>
             <HBarChart
@@ -107,12 +107,12 @@ export default function CostoFinanciero() {
                   segmentos: [{ id: c.creditoId, label: c.nombre, valor: c.intereses, color: SERIE_1, detalle: formatCurrency(c.intereses) }],
                   etiquetaValor: `${formatMillones(c.intereses)}${c.cambios.length ? ' · cambio de sobretasa en el periodo' : ''}`,
                 }))}
-              vacio={<p className="text-xs text-ink-500">Sin intereses pagados en el periodo.</p>}
+              vacio={<p className="text-xs text-on-surface-variant">Sin intereses pagados en el periodo.</p>}
             />
             <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs" data-export-ignore>
               {creditos.map((c) => (
                 <li key={c.creditoId}>
-                  <Link to={`/deuda/${c.creditoId}`} className="text-brand-800 hover:underline">
+                  <Link to={`/deuda/${c.creditoId}`} className="text-primary hover:underline">
                     {c.nombre}
                   </Link>
                 </li>

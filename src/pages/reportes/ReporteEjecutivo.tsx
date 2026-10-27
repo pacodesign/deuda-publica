@@ -52,7 +52,7 @@ export default function ReporteEjecutivo() {
   return (
     <div className="space-y-6">
       <div data-no-imprimir className="space-y-6">
-        <button onClick={() => navigate('/reportes')} className="flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800">
+        <button onClick={() => navigate('/reportes')} className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
           <IconArrowLeft width={14} height={14} />
           Volver al catálogo de reportes
         </button>
@@ -63,16 +63,16 @@ export default function ReporteEjecutivo() {
             subtitle="Elige qué gráficas y tablas incluir, en qué orden y cómo se muestran. Cada elemento conserva su periodo."
           />
           {seleccionReporte.length === 0 ? (
-            <p className="text-xs text-ink-500">Aún no hay elementos. Agrégalos desde Composición o con los botones de abajo.</p>
+            <p className="text-xs text-on-surface-variant">Aún no hay elementos. Agrégalos desde Composición o con los botones de abajo.</p>
           ) : (
-            <ol className="divide-y divide-ink-100">
+            <ol className="divide-y divide-outline-variant">
               {elementos.map(({ e, bloque, tieneGrafica }, i) => (
                 <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-ink-800">
+                    <div className="text-sm font-medium text-on-surface">
                       {i + 1}. {bloque?.titulo ?? e.titulo}
                     </div>
-                    <div className="text-xs text-ink-500">
+                    <div className="text-xs text-on-surface-variant">
                       {e.etiquetaPeriodo}
                       {!bloque && ' · sin datos para este periodo'}
                     </div>
@@ -83,7 +83,7 @@ export default function ReporteEjecutivo() {
                       value={tieneGrafica ? e.vista : 'tabla'}
                       disabled={!tieneGrafica}
                       onChange={(ev) => cambiarVistaEnReporte(e.id, ev.target.value as VistaElemento)}
-                      className="rounded-md border border-ink-200 bg-white px-2 py-1.5 text-xs text-ink-700"
+                      className="rounded-md border border-outline-variant bg-tile px-2 py-1.5 text-xs text-on-surface"
                     >
                       {VISTAS.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -106,8 +106,8 @@ export default function ReporteEjecutivo() {
             </ol>
           )}
 
-          <div className="mt-5 border-t border-ink-100 pt-4">
-            <p className="mb-2 text-xs font-medium text-ink-600">Agregar para el periodo seleccionado</p>
+          <div className="mt-5 border-t border-outline-variant pt-4">
+            <p className="mb-2 text-xs font-medium text-on-surface-variant">Agregar para el periodo seleccionado</p>
             <PeriodoSelector mostrarComparacion={false} />
             <div className="mt-3 flex flex-wrap gap-2">
               {BLOQUES_DISPONIBLES.map((b) => {
@@ -119,7 +119,7 @@ export default function ReporteEjecutivo() {
                     type="button"
                     disabled={!disponible || incluido}
                     onClick={() => agregarAReporte({ graficaId: b.id, titulo: b.titulo, periodo: periodoId, etiquetaPeriodo: etiquetaPeriodo(periodo) })}
-                    className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:border-brand-300 hover:bg-brand-50/60 disabled:opacity-50"
+                    className="rounded-md border border-outline-variant bg-tile px-3 py-1.5 text-xs font-medium text-on-surface hover:border-outline-variant hover:bg-primary-container/60 disabled:opacity-50"
                   >
                     {incluido ? '✓ ' : '+ '}
                     {b.titulo}
@@ -129,11 +129,11 @@ export default function ReporteEjecutivo() {
             </div>
           </div>
 
-          <div className="mt-5 border-t border-ink-100 pt-4">
+          <div className="mt-5 border-t border-outline-variant pt-4">
             <EditorFirmantes />
           </div>
 
-          <div className="mt-5 border-t border-ink-100 pt-4">
+          <div className="mt-5 border-t border-outline-variant pt-4">
             <AccionesReporte
               nombreArchivo={`reporte-ejecutivo-deuda-${fechaGeneracionHoy().replace(/\s+/g, '-')}`}
               construirExcel={async () => construirLibroEjecutivo(meta, bloques, await capturarGraficas(secciones))}
@@ -168,7 +168,7 @@ function BotonIcono({ label, onClick, disabled, children }: { label: string; onC
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="h-7 w-7 rounded-md border border-ink-200 bg-white text-xs text-ink-600 hover:bg-ink-50 disabled:opacity-40"
+      className="h-7 w-7 rounded-md border border-outline-variant bg-tile text-xs text-on-surface-variant hover:bg-surface-container-low disabled:opacity-40"
     >
       {children}
     </button>

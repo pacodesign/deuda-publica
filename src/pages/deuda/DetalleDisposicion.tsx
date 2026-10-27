@@ -39,31 +39,31 @@ export default function DetalleDisposicion() {
     <div className="space-y-6">
       <button
         onClick={() => navigate(`/deuda/${credito.id}`)}
-        className="flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800"
+        className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface"
       >
         <IconArrowLeft width={14} height={14} />
         Volver a {credito.nombre}
       </button>
 
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-500">
+        <p className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">
           {credito.nombre} · Disposición
         </p>
-        <h2 className="text-xl font-semibold text-ink-900">{disposicion.numero}</h2>
+        <h2 className="text-xl font-semibold text-on-surface">{disposicion.numero}</h2>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
-          <div className="text-[11px] font-medium uppercase tracking-wide text-ink-400">Monto dispuesto</div>
-          <div className="mt-1 text-xl font-semibold tabular-nums text-ink-900">{formatCurrency(disposicion.montoDispuesto)}</div>
+          <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Monto dispuesto</div>
+          <div className="mt-1 text-xl font-semibold tabular-nums text-on-surface">{formatCurrency(disposicion.montoDispuesto)}</div>
         </Card>
         <Card>
-          <div className="text-[11px] font-medium uppercase tracking-wide text-ink-400">Saldo inicial</div>
-          <div className="mt-1 text-xl font-semibold tabular-nums text-ink-900">{formatCurrency(disposicion.saldoInicial)}</div>
+          <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Saldo inicial</div>
+          <div className="mt-1 text-xl font-semibold tabular-nums text-on-surface">{formatCurrency(disposicion.saldoInicial)}</div>
         </Card>
         <Card>
-          <div className="text-[11px] font-medium uppercase tracking-wide text-ink-400">Saldo actual</div>
-          <div className="mt-1 text-xl font-semibold tabular-nums text-ink-900">{formatCurrency(saldoActual)}</div>
+          <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">Saldo actual</div>
+          <div className="mt-1 text-xl font-semibold tabular-nums text-on-surface">{formatCurrency(saldoActual)}</div>
         </Card>
       </div>
 
@@ -110,24 +110,24 @@ export default function DetalleDisposicion() {
               <DetailField label="Tasa integrada" value={formatPercent(pagoSeleccionado.tasaIntegrada, 4)} />
             </div>
 
-            <div className="border-t border-ink-100 pt-4">
+            <div className="border-t border-outline-variant pt-4">
               <button
                 onClick={() => setVerOrigen((v) => !v)}
-                className="flex items-center gap-2 rounded-md border border-ink-200 px-3.5 py-2 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                className="flex items-center gap-2 rounded-md border border-outline-variant px-3.5 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-low"
               >
                 <IconFileText width={15} height={15} />
                 Ver origen
               </button>
 
               {verOrigen && (
-                <div className="mt-3 space-y-2 rounded-md bg-ink-50 p-3.5 text-xs">
+                <div className="mt-3 space-y-2 rounded-md bg-surface-container-low p-3.5 text-xs">
                   <Row label="Archivo de origen" value={pagoSeleccionado.archivoOrigen} />
                   <Row label="Hoja" value={pagoSeleccionado.hojaOrigen} />
                   <Row
                     label="Corte importado"
                     value={CORTES.find((c) => c.id === pagoSeleccionado.corteCarga)?.label ?? pagoSeleccionado.corteCarga}
                   />
-                  <p className="pt-1 text-[11px] leading-relaxed text-ink-500">
+                  <p className="pt-1 text-[11px] leading-relaxed text-on-surface-variant">
                     Este dato proviene del archivo operativo cargado por el área para el corte indicado. La
                     aplicación referencia el origen para dar trazabilidad; no reproduce el archivo Excel original.
                   </p>
@@ -144,8 +144,8 @@ export default function DetalleDisposicion() {
 function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{label}</div>
-      <div className="mt-0.5 font-medium tabular-nums text-ink-900">{value}</div>
+      <div className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">{label}</div>
+      <div className="mt-0.5 font-medium tabular-nums text-on-surface">{value}</div>
     </div>
   )
 }
@@ -153,8 +153,8 @@ function DetailField({ label, value }: { label: string; value: string }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-ink-500">{label}</span>
-      <span className="font-medium text-ink-800">{value}</span>
+      <span className="text-on-surface-variant">{label}</span>
+      <span className="font-medium text-on-surface">{value}</span>
     </div>
   )
 }

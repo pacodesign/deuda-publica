@@ -10,7 +10,7 @@ export function Card({
   padded?: boolean
 }) {
   return (
-    <div className={`rounded-lg border border-ink-200 bg-white shadow-panel ${padded ? 'p-5' : ''} ${className}`}>
+    <div className={`rounded-lg border border-outline-variant bg-tile shadow-panel ${padded ? 'p-5' : ''} ${className}`}>
       {children}
     </div>
   )
@@ -28,8 +28,8 @@ export function CardHeader({
   return (
     <div className="mb-4 flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-sm font-semibold text-ink-900">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p>}
+        <h2 className="text-sm font-semibold text-on-surface">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-xs text-on-surface-variant">{subtitle}</p>}
       </div>
       {action}
     </div>

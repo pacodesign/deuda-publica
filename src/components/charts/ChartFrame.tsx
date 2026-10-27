@@ -13,7 +13,7 @@ export interface ElementoLeyenda {
 
 export function Leyenda({ items }: { items: ElementoLeyenda[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-600" aria-label="Leyenda">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant" aria-label="Leyenda">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: i.color }} aria-hidden />
@@ -49,9 +49,9 @@ export function TablaDatos<T>({
     <div className="overflow-x-auto scrollbar-thin">
       <table className="w-full border-collapse text-xs">
         <thead>
-          <tr className="border-b border-ink-200">
+          <tr className="border-b border-outline-variant">
             {columnas.map((c) => (
-              <th key={c.header} scope="col" className={`whitespace-nowrap px-2 py-2 font-semibold uppercase tracking-wide text-ink-500 ${alinear(c.align)}`}>
+              <th key={c.header} scope="col" className={`whitespace-nowrap px-2 py-2 font-semibold uppercase tracking-wide text-on-surface-variant ${alinear(c.align)}`}>
                 {c.header}
               </th>
             ))}
@@ -59,9 +59,9 @@ export function TablaDatos<T>({
         </thead>
         <tbody>
           {filas.map((f) => (
-            <tr key={filaKey(f)} className={`border-b border-ink-100 ${claseFila?.(f) ?? ''}`}>
+            <tr key={filaKey(f)} className={`border-b border-outline-variant ${claseFila?.(f) ?? ''}`}>
               {columnas.map((c) => (
-                <td key={c.header} className={`px-2 py-1.5 tabular-nums text-ink-800 ${alinear(c.align)}`}>
+                <td key={c.header} className={`px-2 py-1.5 tabular-nums text-on-surface ${alinear(c.align)}`}>
                   {c.render(f)}
                 </td>
               ))}
@@ -70,9 +70,9 @@ export function TablaDatos<T>({
         </tbody>
         {total && (
           <tfoot>
-            <tr className="border-t border-ink-300 font-semibold">
+            <tr className="border-t border-outline-variant font-semibold">
               {total.map((t, i) => (
-                <td key={i} className={`px-2 py-1.5 tabular-nums text-ink-900 ${alinear(columnas[i]?.align)}`}>
+                <td key={i} className={`px-2 py-1.5 tabular-nums text-on-surface ${alinear(columnas[i]?.align)}`}>
                   {t}
                 </td>
               ))}
@@ -91,7 +91,7 @@ function fechaLocalHoy(): string {
 }
 
 const botonSecundario =
-  'rounded-md border border-ink-200 bg-white px-2.5 py-1.5 text-xs font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50 disabled:opacity-50'
+  'rounded-md border border-outline-variant bg-tile px-2.5 py-1.5 text-xs font-medium text-on-surface hover:border-outline-variant hover:bg-surface-container-low disabled:opacity-50'
 
 /**
  * Marco común de las gráficas exportables: título, unidades, corte, leyenda,
@@ -153,12 +153,12 @@ export function ChartFrame({
   const tituloId = `titulo-${graficaId}`
 
   return (
-    <section aria-labelledby={tituloId} className="rounded-lg border border-ink-200 bg-white shadow-panel">
-      <div ref={areaRef} className="bg-white p-5">
+    <section aria-labelledby={tituloId} className="rounded-lg border border-outline-variant bg-tile shadow-panel">
+      <div ref={areaRef} className="bg-tile p-5">
         <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-1">
-              <h2 id={tituloId} className="text-sm font-semibold text-ink-900">
+              <h2 id={tituloId} className="text-sm font-semibold text-on-surface">
                 {titulo}
               </h2>
               {fichaId && (
@@ -167,10 +167,10 @@ export function ChartFrame({
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-ink-500">{subtitulo}</p>
+            <p className="mt-0.5 text-xs text-on-surface-variant">{subtitulo}</p>
           </div>
           <div {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="flex flex-wrap items-center gap-1.5">
-            <div role="radiogroup" aria-label="Vista" className="flex gap-0.5 rounded-md bg-ink-100 p-0.5">
+            <div role="radiogroup" aria-label="Vista" className="flex gap-0.5 rounded-md bg-surface-container-high p-0.5">
               {(['grafica', 'tabla'] as const).map((v) => (
                 <button
                   key={v}
@@ -178,7 +178,7 @@ export function ChartFrame({
                   role="radio"
                   aria-checked={vista === v}
                   onClick={() => setVista(v)}
-                  className={`rounded px-2.5 py-1 text-xs font-medium ${vista === v ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'}`}
+                  className={`rounded px-2.5 py-1 text-xs font-medium ${vista === v ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
                 >
                   {v === 'grafica' ? 'Gráfica' : 'Tabla'}
                 </button>
@@ -201,7 +201,7 @@ export function ChartFrame({
               type="button"
               aria-pressed={enReporte}
               onClick={() => alternarEnReporte({ graficaId, titulo, periodo, etiquetaPeriodo })}
-              className={`${botonSecundario} ${enReporte ? 'border-brand-300 bg-brand-50 text-brand-800' : ''} flex items-center gap-1`}
+              className={`${botonSecundario} ${enReporte ? 'border-outline-variant bg-primary-container text-primary' : ''} flex items-center gap-1`}
             >
               {enReporte && <IconCheck width={12} height={12} />}
               {enReporte ? 'En el reporte' : 'Agregar al reporte'}
@@ -216,14 +216,14 @@ export function ChartFrame({
         )}
 
         {ayuda && vista === 'grafica' && (
-          <p {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="mb-2 text-[11px] text-ink-400">
+          <p {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="mb-2 text-[11px] text-on-surface-variant">
             {ayuda}
           </p>
         )}
 
         {vista === 'grafica' ? children : tabla}
 
-        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-ink-100 pt-2 text-[10.5px] text-ink-500">
+        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-outline-variant pt-2 text-[10.5px] text-on-surface-variant">
           <span>
             {origen.tipo === 'simulacion' ? (
               <>
@@ -246,7 +246,7 @@ export function ChartFrame({
         </div>
       </div>
       {error && (
-        <p role="alert" className="px-5 pb-4 text-xs text-red-700">
+        <p role="alert" className="px-5 pb-4 text-xs text-error">
           {error}
         </p>
       )}

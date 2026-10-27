@@ -73,14 +73,14 @@ export default function DetalleReporte() {
   return (
     <div className="space-y-6">
       <div data-no-imprimir className="space-y-6">
-        <button onClick={() => navigate('/reportes')} className="flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800">
+        <button onClick={() => navigate('/reportes')} className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
           <IconArrowLeft width={14} height={14} />
           Volver al catálogo de reportes
         </button>
 
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-500">{reporte.formato}</p>
-          <h2 className="text-xl font-semibold text-ink-900">{reporte.nombre}</h2>
+          <p className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">{reporte.formato}</p>
+          <h2 className="text-xl font-semibold text-on-surface">{reporte.nombre}</h2>
         </div>
 
         <Card>
@@ -98,7 +98,7 @@ export default function DetalleReporte() {
             <EditorFirmantes />
           </div>
           {meta && (
-            <div className="mt-5 border-t border-ink-100 pt-4">
+            <div className="mt-5 border-t border-outline-variant pt-4">
               <AccionesReporte
                 nombreArchivo={nombreArchivo(meta.titulo, meta.periodo)}
                 construirExcel={() => (f02 ? construirLibroFormato02(meta, f02) : construirLibroFormato01(meta, f01!))}
@@ -119,7 +119,7 @@ export default function DetalleReporte() {
             <div className="overflow-x-auto scrollbar-thin">
               <table className="w-full border-collapse text-xs tabular-nums">
                 <thead>
-                  <tr className="border-y border-ink-300 bg-ink-50 text-[10.5px] uppercase text-ink-600">
+                  <tr className="border-y border-outline-variant bg-surface-container-low text-[10.5px] uppercase text-on-surface-variant">
                     <th className="px-2 py-1.5 text-left">Crédito</th>
                     <th className="px-2 py-1.5 text-left">Acreedor</th>
                     <th className="px-2 py-1.5 text-left">Tipo de banca</th>
@@ -130,7 +130,7 @@ export default function DetalleReporte() {
                 </thead>
                 <tbody>
                   {f01.filas.map((r) => (
-                    <tr key={r.creditoId} className="border-b border-ink-100">
+                    <tr key={r.creditoId} className="border-b border-outline-variant">
                       <td className="px-2 py-1.5">{r.nombre}</td>
                       <td className="px-2 py-1.5">{r.acreedor}</td>
                       <td className="px-2 py-1.5">{r.categoria}</td>
@@ -141,7 +141,7 @@ export default function DetalleReporte() {
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t border-ink-300 font-semibold">
+                  <tr className="border-t border-outline-variant font-semibold">
                     <td className="px-2 py-1.5" colSpan={3}>
                       Total
                     </td>

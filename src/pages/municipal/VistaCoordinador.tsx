@@ -55,7 +55,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
 
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Vista del coordinador" className="flex gap-4 border-b border-ink-200" data-no-imprimir>
+      <div role="tablist" aria-label="Vista del coordinador" className="flex gap-4 border-b border-outline-variant" data-no-imprimir>
         {(
           [
             ['bandeja', 'Bandeja de revisión'],
@@ -68,7 +68,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
             role="tab"
             aria-selected={pestana === id}
             onClick={() => setPestana(id)}
-            className={`-mb-px border-b-2 px-1 pb-2 text-sm font-medium ${pestana === id ? 'border-brand-800 text-brand-800' : 'border-transparent text-ink-500 hover:text-ink-700'}`}
+            className={`-mb-px border-b-2 px-1 pb-2 text-sm font-medium ${pestana === id ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
           >
             {label}
           </button>
@@ -99,14 +99,14 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                   api.abrirPeriodo(mesNuevo)
                   setMes(mesNuevo)
                 }}
-                className="rounded-md bg-brand-800 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary disabled:opacity-50"
               >
                 Abrir periodo
               </button>
             </div>
             {periodos.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-ink-500">Periodos abiertos:</span>
+                <span className="text-on-surface-variant">Periodos abiertos:</span>
                 {periodos.map((p) => (
                   <button
                     key={p}
@@ -116,7 +116,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                       setMes(p)
                       setRevisando(null)
                     }}
-                    className={`rounded-full border px-2.5 py-1 ${p === activo ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'}`}
+                    className={`rounded-full border px-2.5 py-1 ${p === activo ? 'border-outline-variant bg-primary-container text-primary' : 'border-outline-variant bg-tile text-on-surface-variant hover:bg-surface-container-low'}`}
                   >
                     {monthLabel(p)}
                   </button>
@@ -142,7 +142,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                       role="radio"
                       aria-checked={filtro === e}
                       onClick={() => setFiltro(e)}
-                      className={`rounded-full border px-2.5 py-1 text-xs ${filtro === e ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'}`}
+                      className={`rounded-full border px-2.5 py-1 text-xs ${filtro === e ? 'border-outline-variant bg-primary-container text-primary' : 'border-outline-variant bg-tile text-on-surface-variant hover:bg-surface-container-low'}`}
                     >
                       {e === 'todos' ? 'Todos' : etiquetaEstado(e)}
                     </button>
@@ -152,7 +152,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
               <div className="overflow-x-auto scrollbar-thin">
                 <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-ink-200 text-left text-[11px] uppercase tracking-wide text-ink-500">
+                    <tr className="border-b border-outline-variant text-left text-[11px] uppercase tracking-wide text-on-surface-variant">
                       <th className="px-5 py-2">Municipio</th>
                       <th className="px-3 py-2">Estado</th>
                       <th className="px-3 py-2">Versión</th>
@@ -166,20 +166,20 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                       const c = api.captura(activo, m)
                       const dias = diasDesde(c.enviado)
                       return (
-                        <tr key={m} className={`border-b border-ink-100 last:border-0 ${revisando === m ? 'bg-brand-50/40' : ''}`}>
-                          <td className="px-5 py-2.5 font-medium text-ink-800">{m}</td>
+                        <tr key={m} className={`border-b border-outline-variant last:border-0 ${revisando === m ? 'bg-primary-container/40' : ''}`}>
+                          <td className="px-5 py-2.5 font-medium text-on-surface">{m}</td>
                           <td className="px-3 py-2.5">
                             <Badge tone={TONO[c.estado] ?? 'neutral'}>{etiquetaEstado(c.estado)}</Badge>
                           </td>
-                          <td className="px-3 py-2.5 text-xs text-ink-600">{c.versiones.length ? `v${c.versiones.length}` : '—'}</td>
-                          <td className="px-3 py-2.5 text-xs tabular-nums text-ink-600">{dias === null ? '—' : dias}</td>
-                          <td className="px-3 py-2.5 text-xs text-ink-600">{c.observaciones.filter((o) => !o.atendida).length || '—'}</td>
+                          <td className="px-3 py-2.5 text-xs text-on-surface-variant">{c.versiones.length ? `v${c.versiones.length}` : '—'}</td>
+                          <td className="px-3 py-2.5 text-xs tabular-nums text-on-surface-variant">{dias === null ? '—' : dias}</td>
+                          <td className="px-3 py-2.5 text-xs text-on-surface-variant">{c.observaciones.filter((o) => !o.atendida).length || '—'}</td>
                           <td className="px-5 py-2.5 text-right">
                             {REVISABLES.includes(c.estado) ? (
                               <button
                                 type="button"
                                 onClick={() => setRevisando(m)}
-                                className="rounded-md border border-ink-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                                className="rounded-md border border-outline-variant bg-tile px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-low"
                               >
                                 Revisar
                               </button>
@@ -190,7 +190,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                                   setCopiado(false)
                                   setInvitacion(m)
                                 }}
-                                className="rounded-md border border-ink-200 bg-white px-2.5 py-1 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                                className="rounded-md border border-outline-variant bg-tile px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-low"
                               >
                                 Preparar invitación
                               </button>
@@ -201,7 +201,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                     })}
                     {visibles.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-5 py-6 text-center text-xs text-ink-400">
+                        <td colSpan={6} className="px-5 py-6 text-center text-xs text-on-surface-variant">
                           Ningún municipio en este estado.
                         </td>
                       </tr>
@@ -228,7 +228,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                     setRevisando(null)
                   }
                 }}
-                className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                className="rounded-md border border-outline-variant bg-tile px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-low"
               >
                 Cargar escenario de demostración
               </button>
@@ -240,7 +240,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                     setRevisando(null)
                   }
                 }}
-                className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                className="rounded-md border border-outline-variant bg-tile px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-low"
               >
                 Restablecer datos de demostración
               </button>
@@ -255,15 +255,15 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
             <strong>No se envía.</strong> El prototipo no tiene correo: este texto solo se muestra para validar el contenido y el
             flujo con SAFIN.
           </InlineNotice>
-          <pre className="whitespace-pre-wrap rounded-md bg-ink-50 px-3 py-2 text-xs text-ink-800">{textoInv}</pre>
+          <pre className="whitespace-pre-wrap rounded-md bg-surface-container-low px-3 py-2 text-xs text-on-surface">{textoInv}</pre>
           <button
             type="button"
             onClick={() => copiar(textoInv)}
-            className="rounded-md border border-ink-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+            className="rounded-md border border-outline-variant bg-tile px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-low"
           >
             {copiado ? 'Texto copiado' : 'Copiar texto'}
           </button>
-          <p className="text-[11px] text-ink-500">
+          <p className="text-[11px] text-on-surface-variant">
             El acceso de ejemplo abre la vista del Enlace municipal en este mismo navegador. No hay autenticación hasta la iteración D.
           </p>
         </div>

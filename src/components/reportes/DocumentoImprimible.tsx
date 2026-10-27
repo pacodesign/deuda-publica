@@ -18,7 +18,7 @@ export function DocumentoImprimible({
   const firmantes = meta.firmantes ?? []
   const notas = meta.notasMetodologicas ?? []
   return (
-    <article className="documento-imprimible relative mx-auto max-w-[1100px] rounded-lg border border-ink-200 bg-white p-8 shadow-panel">
+    <article className="documento-imprimible relative mx-auto max-w-[1100px] rounded-lg border border-outline-variant bg-tile p-8 shadow-panel">
       {/* Márgenes de página con leyenda y numeración (Chrome imprime los recuadros de margen de @page). */}
       <style>{`@page { size: letter ${orientacion === 'horizontal' ? 'landscape' : 'portrait'}; margin: 14mm 12mm 16mm;
         @bottom-left { content: "${LEYENDA_BORRADOR} · ${meta.titulo.replace(/"/g, '')}"; font-size: 8px; color: #9F2241; }
@@ -27,10 +27,10 @@ export function DocumentoImprimible({
         <span>{LEYENDA_BORRADOR}</span>
       </div>
 
-      <header className="relative flex items-start gap-4 border-b-2 border-brand-800 pb-4">
+      <header className="relative flex items-start gap-4 border-b-2 border-primary pb-4">
         <div className="flex shrink-0 gap-2">
           {ESPACIOS_LOGOTIPO.map((l) => (
-            <div key={l} className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-ink-300 px-1.5 text-center text-[8.5px] leading-tight text-ink-400">
+            <div key={l} className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-outline-variant px-1.5 text-center text-[8.5px] leading-tight text-on-surface-variant">
               {l}
               <br />
               pendiente de autorización
@@ -38,11 +38,11 @@ export function DocumentoImprimible({
           ))}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-700">{ENCABEZADO_GOBIERNO}</p>
-          <p className="text-[11px] uppercase tracking-wide text-ink-500">{ENCABEZADO_SAFIN}</p>
-          <h1 className="mt-1.5 text-base font-semibold text-ink-900">{meta.titulo}</h1>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-on-surface">{ENCABEZADO_GOBIERNO}</p>
+          <p className="text-[11px] uppercase tracking-wide text-on-surface-variant">{ENCABEZADO_SAFIN}</p>
+          <h1 className="mt-1.5 text-base font-semibold text-on-surface">{meta.titulo}</h1>
         </div>
-        <span className="shrink-0 rounded border border-brand-800 px-2 py-1 text-[11px] font-bold tracking-wide text-brand-800">{LEYENDA_BORRADOR}</span>
+        <span className="shrink-0 rounded border border-primary px-2 py-1 text-[11px] font-bold tracking-wide text-primary">{LEYENDA_BORRADOR}</span>
       </header>
 
       <dl className="relative mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:grid-cols-3">
@@ -54,14 +54,14 @@ export function DocumentoImprimible({
           ['Fuente', meta.fuente],
         ].map(([k, v]) => (
           <div key={k}>
-            <dt className="text-[10px] font-medium uppercase tracking-wide text-ink-400">{k}</dt>
-            <dd className="text-ink-800">{v}</dd>
+            <dt className="text-[10px] font-medium uppercase tracking-wide text-on-surface-variant">{k}</dt>
+            <dd className="text-on-surface">{v}</dd>
           </div>
         ))}
       </dl>
 
       {meta.advertencias.length > 0 && (
-        <ul className="relative mt-4 space-y-0.5 rounded-md bg-amber-50 px-3 py-2 text-[11px] text-amber-900 ring-1 ring-inset ring-amber-200">
+        <ul className="relative mt-4 space-y-0.5 rounded-md bg-warning-container px-3 py-2 text-[11px] text-on-warning-container ring-1 ring-inset ring-warning/30">
           {meta.advertencias.map((a) => (
             <li key={a}>• {a}</li>
           ))}
@@ -71,9 +71,9 @@ export function DocumentoImprimible({
       <div className="relative mt-6 space-y-6">{children}</div>
 
       {notas.length > 0 && (
-        <section className="no-cortar relative mt-8 border-t border-ink-200 pt-3">
-          <h2 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-600">Notas metodológicas</h2>
-          <ol className="list-decimal space-y-0.5 pl-4 text-[10.5px] text-ink-600">
+        <section className="no-cortar relative mt-8 border-t border-outline-variant pt-3">
+          <h2 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">Notas metodológicas</h2>
+          <ol className="list-decimal space-y-0.5 pl-4 text-[10.5px] text-on-surface-variant">
             {notas.map((n) => (
               <li key={n}>{n}</li>
             ))}
@@ -85,15 +85,15 @@ export function DocumentoImprimible({
         <section className="no-cortar relative mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3" aria-label="Firmantes">
           {firmantes.map((f, i) => (
             <div key={`${f.cargo}-${i}`} className="text-center">
-              <div className="flex h-12 items-end justify-center border-b border-ink-400 pb-1 text-[9px] italic text-ink-400">{FIRMA_PENDIENTE}</div>
-              <div className="mt-1.5 text-xs font-medium text-ink-800">{f.nombre}</div>
-              <div className="text-[11px] text-ink-600">{f.cargo}</div>
+              <div className="flex h-12 items-end justify-center border-b border-outline pb-1 text-[9px] italic text-on-surface-variant">{FIRMA_PENDIENTE}</div>
+              <div className="mt-1.5 text-xs font-medium text-on-surface">{f.nombre}</div>
+              <div className="text-[11px] text-on-surface-variant">{f.cargo}</div>
             </div>
           ))}
         </section>
       )}
 
-      <footer className="relative mt-8 border-t border-ink-200 pt-2 text-[10px] text-ink-500">
+      <footer className="relative mt-8 border-t border-outline-variant pt-2 text-[10px] text-on-surface-variant">
         Documento generado por el prototipo Deuda Pública · {LEYENDA_BORRADOR}: no sustituye la información validada por SAFIN. Sin logotipos,
         firmas ni autorizaciones; el origen de las cifras se indica en las advertencias.
       </footer>

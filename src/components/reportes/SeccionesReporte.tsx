@@ -65,8 +65,8 @@ export function SeccionesReporte({ secciones }: { secciones: SeccionDocumento[] 
         const conGrafica = tieneGrafica && vista !== 'tabla'
         return (
           <section key={clave} className={bloque.tabla.filas.length <= 12 && !conGrafica ? 'no-cortar' : ''}>
-            <h2 className="titulo-seccion text-sm font-semibold text-ink-900">{bloque.titulo}</h2>
-            <p className="mb-3 text-xs text-ink-500">
+            <h2 className="titulo-seccion text-sm font-semibold text-on-surface">{bloque.titulo}</h2>
+            <p className="mb-3 text-xs text-on-surface-variant">
               {bloque.subtitulo} · {bloque.etiquetaPeriodo}
             </p>
             {conGrafica && (
@@ -81,7 +81,7 @@ export function SeccionesReporte({ secciones }: { secciones: SeccionDocumento[] 
             )}
             {(!tieneGrafica || vista !== 'grafica') && <TablaBloqueVista tabla={bloque.tabla} />}
             {bloque.notas.length > 0 && (
-              <ul className="mt-2 text-[10.5px] text-ink-500">
+              <ul className="mt-2 text-[10.5px] text-on-surface-variant">
                 {bloque.notas.map((n) => (
                   <li key={n}>{n}</li>
                 ))}

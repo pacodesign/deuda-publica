@@ -17,9 +17,9 @@ function TooltipDona({ active, payload }: { active?: boolean; payload?: { payloa
   if (!active || !payload?.length) return null
   const s = payload[0].payload
   return (
-    <div className="rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel">
-      <div className="font-medium text-ink-700">{s.label}</div>
-      <div className="tabular-nums text-ink-900">
+    <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
+      <div className="font-medium text-on-surface">{s.label}</div>
+      <div className="tabular-nums text-on-surface">
         {formatCurrency(s.valor)} · {s.porcentaje.toFixed(1)} %
       </div>
     </div>
@@ -49,7 +49,7 @@ export function DonutChart({
   compacta?: boolean
 }) {
   const visibles = segmentos.filter((s) => s.valor > 0)
-  if (visibles.length === 0) return <p className="text-xs text-ink-500">Sin saldo al corte.</p>
+  if (visibles.length === 0) return <p className="text-xs text-on-surface-variant">Sin saldo al corte.</p>
   const puedeAbrir = (id: string) => Boolean(onSeleccionar) && seleccionables.includes(id)
 
   return (
@@ -78,8 +78,8 @@ export function DonutChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className={`${compacta ? 'text-sm' : 'text-base'} font-semibold tabular-nums text-ink-900`}>{formatMillones(total)}</span>
-          <span className="max-w-[60%] text-[10.5px] leading-tight text-ink-500">{etiquetaCentro}</span>
+          <span className={`${compacta ? 'text-sm' : 'text-base'} font-semibold tabular-nums text-on-surface`}>{formatMillones(total)}</span>
+          <span className="max-w-[60%] text-[10.5px] leading-tight text-on-surface-variant">{etiquetaCentro}</span>
         </div>
       </div>
 
@@ -87,18 +87,18 @@ export function DonutChart({
         {segmentos.map((s) => (
           <li key={s.id} className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: s.valor > 0 ? s.color : 'transparent', outline: `1px solid ${s.color}` }} aria-hidden />
-            <span className="min-w-0 flex-1 truncate font-medium text-ink-800" title={s.label}>
+            <span className="min-w-0 flex-1 truncate font-medium text-on-surface" title={s.label}>
               {s.label}
-              {s.nota && <span className="font-normal text-ink-500"> · {s.nota}</span>}
+              {s.nota && <span className="font-normal text-on-surface-variant"> · {s.nota}</span>}
             </span>
-            <span className="whitespace-nowrap tabular-nums text-ink-700">{formatCurrency(s.valor)}</span>
-            <span className="w-14 whitespace-nowrap text-right tabular-nums text-ink-600">{s.porcentaje.toFixed(1)} %</span>
+            <span className="whitespace-nowrap tabular-nums text-on-surface">{formatCurrency(s.valor)}</span>
+            <span className="w-14 whitespace-nowrap text-right tabular-nums text-on-surface-variant">{s.porcentaje.toFixed(1)} %</span>
             {puedeAbrir(s.id) && (
               <button
                 type="button"
                 data-export-ignore
                 onClick={() => onSeleccionar!(s.id)}
-                className="whitespace-nowrap rounded border border-ink-200 px-1.5 py-0.5 text-[11px] font-medium text-brand-800 hover:bg-brand-50"
+                className="whitespace-nowrap rounded border border-outline-variant px-1.5 py-0.5 text-[11px] font-medium text-primary hover:bg-primary-container"
                 aria-label={`Ver créditos de ${s.label}`}
               >
                 Ver créditos →
@@ -106,7 +106,7 @@ export function DonutChart({
             )}
           </li>
         ))}
-        <li className="flex items-center gap-2 border-t border-ink-200 pt-1.5 font-semibold text-ink-900">
+        <li className="flex items-center gap-2 border-t border-outline-variant pt-1.5 font-semibold text-on-surface">
           <span className="w-2.5" aria-hidden />
           <span className="flex-1">Total</span>
           <span className="tabular-nums">{formatCurrency(total)}</span>

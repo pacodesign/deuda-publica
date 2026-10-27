@@ -10,8 +10,8 @@ function TooltipFlujos({ active, payload }: { active?: boolean; payload?: { payl
   if (!active || !payload?.length) return null
   const f = payload[0].payload
   return (
-    <div className="rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel">
-      <div className="font-medium text-ink-700">
+    <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
+      <div className="font-medium text-on-surface">
         {f.etiqueta}
         {f.parcial && ' (parcial)'}
       </div>
@@ -44,8 +44,8 @@ function TooltipTasas({ active, payload }: { active?: boolean; payload?: { paylo
   const f = payload[0].payload
   const pct = (v: number | null) => (v === null ? 'Sin dato' : `${v.toFixed(2)} %`)
   return (
-    <div className="rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel">
-      <div className="font-medium text-ink-700">
+    <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
+      <div className="font-medium text-on-surface">
         {f.etiqueta}
         {f.parcial && ' (parcial)'}
       </div>

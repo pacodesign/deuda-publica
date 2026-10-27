@@ -67,10 +67,10 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1 text-xs">
-          <span className="font-medium text-ink-600" id="periodo-tipo-label">
+          <span className="font-medium text-on-surface-variant" id="periodo-tipo-label">
             Periodo
           </span>
-          <div role="radiogroup" aria-labelledby="periodo-tipo-label" className="flex gap-1 rounded-md bg-ink-100 p-0.5">
+          <div role="radiogroup" aria-labelledby="periodo-tipo-label" className="flex gap-1 rounded-md bg-surface-container-high p-0.5">
             {TIPOS.map((t) => (
               <button
                 key={t.id}
@@ -79,7 +79,7 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
                 aria-checked={periodo.tipo === t.id}
                 onClick={() => setPeriodo(convertirPeriodo(periodo, t.id, DISPONIBILIDAD))}
                 className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
-                  periodo.tipo === t.id ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-500 hover:text-ink-700'
+                  periodo.tipo === t.id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 {t.label}
@@ -178,12 +178,12 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
         )}
 
         {mostrarComparacion && (
-          <label className="flex items-center gap-2 pb-2 text-xs text-ink-600">
+          <label className="flex items-center gap-2 pb-2 text-xs text-on-surface-variant">
             <input
               type="checkbox"
               checked={compararAnioAnterior}
               onChange={(e) => setCompararAnioAnterior(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-ink-300 text-brand-700 focus:ring-brand-500"
+              className="h-3.5 w-3.5 rounded border-outline-variant text-primary focus:ring-primary"
             />
             Comparar con año anterior
           </label>

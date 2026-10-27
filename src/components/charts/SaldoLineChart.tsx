@@ -9,9 +9,9 @@ function TooltipContent({ active, payload }: any) {
   if (!active || !payload?.length) return null
   const point: PuntoEvolucion = payload[0].payload
   return (
-    <div className="rounded-md border border-ink-200 bg-white px-3 py-2 text-xs shadow-panel">
-      <div className="font-medium text-ink-700">{monthShortLabel(point.mes)}</div>
-      <div className="mt-0.5 tabular-nums text-ink-900">{formatCurrency(point.saldo)}</div>
+    <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
+      <div className="font-medium text-on-surface">{monthShortLabel(point.mes)}</div>
+      <div className="mt-0.5 tabular-nums text-on-surface">{formatCurrency(point.saldo)}</div>
     </div>
   )
 }

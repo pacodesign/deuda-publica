@@ -63,8 +63,8 @@ export default function ExploradorDeuda() {
       header: 'Crédito',
       render: (r) => (
         <div>
-          <div className="font-medium text-ink-900">{r.credito.nombre}</div>
-          <div className="text-[11px] text-ink-400">{r.credito.srpu}</div>
+          <div className="font-medium text-on-surface">{r.credito.nombre}</div>
+          <div className="text-[11px] text-on-surface-variant">{r.credito.srpu}</div>
         </div>
       ),
     },
@@ -91,14 +91,14 @@ export default function ExploradorDeuda() {
       <Card padded={false} className="p-4">
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs">
-            <span className="font-medium text-ink-600">Buscar</span>
+            <span className="font-medium text-on-surface-variant">Buscar</span>
             <span className="relative">
-              <IconSearch width={15} height={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-400" />
+              <IconSearch width={15} height={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant" />
               <input
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar crédito, banco, SRPU…"
-                className="w-full rounded-md border border-ink-200 bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-md border border-outline-variant bg-tile py-2 pl-8 pr-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </span>
           </label>
@@ -151,7 +151,7 @@ export default function ExploradorDeuda() {
       </Card>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-ink-500">
+        <p className="text-xs text-on-surface-variant">
           {filasFiltradas.length} de {filas.length} créditos
         </p>
         <SimulatedDataNotice />

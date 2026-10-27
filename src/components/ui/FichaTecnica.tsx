@@ -10,7 +10,7 @@ export function FichaContenido({ ficha }: { ficha: FichaTecnica }) {
     <dl className="space-y-3 text-sm">
       <Campo label="Definición">{ficha.definicion}</Campo>
       <Campo label="Fórmula">
-        <pre className="whitespace-pre-wrap rounded-md bg-ink-50 px-3 py-2 font-mono text-xs text-ink-800">{ficha.formula}</pre>
+        <pre className="whitespace-pre-wrap rounded-md bg-surface-container-low px-3 py-2 font-mono text-xs text-on-surface">{ficha.formula}</pre>
       </Campo>
       <div className="grid grid-cols-2 gap-3">
         <Campo label="Tipo">{ficha.tipo}</Campo>
@@ -39,8 +39,8 @@ export function FichaContenido({ ficha }: { ficha: FichaTecnica }) {
 function Campo({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{label}</dt>
-      <dd className="mt-0.5 text-ink-800">{children}</dd>
+      <dt className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">{label}</dt>
+      <dd className="mt-0.5 text-on-surface">{children}</dd>
     </div>
   )
 }
@@ -57,7 +57,7 @@ export function FichaBoton({ fichaId }: { fichaId: string }) {
         onClick={() => setAbierta(true)}
         aria-label={`Ficha técnica: ${ficha.nombre}`}
         title="Ver ficha técnica"
-        className="rounded p-0.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+        className="rounded p-0.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
       >
         <IconInfo width={14} height={14} />
       </button>

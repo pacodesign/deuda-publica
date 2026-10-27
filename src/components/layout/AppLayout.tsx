@@ -4,7 +4,7 @@ import { Header } from './Header'
 
 export function AppLayout() {
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-ink-50 print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="flex h-screen w-full overflow-hidden bg-surface-container-low print:block print:h-auto print:overflow-visible print:bg-tile">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col print:block">
         <Header />

@@ -90,9 +90,9 @@ export function DotStripChart({
     <div ref={ref} className="relative select-none" onMouseLeave={() => setTooltip(null)}>
       {/* Pista de puntos */}
       <div className="relative h-10">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-ink-200" />
-        {lo < 0 && hi > 0 && <div className="absolute inset-y-1 w-px bg-ink-300" style={{ left: `${x(0)}%` }} aria-hidden />}
-        <div className="absolute -top-1 bottom-0 w-px bg-ink-600" style={{ left: `${x(mediana)}%` }} aria-hidden />
+        <div className="absolute inset-x-0 top-1/2 h-px bg-surface-container-highest" />
+        {lo < 0 && hi > 0 && <div className="absolute inset-y-1 w-px bg-outline-variant" style={{ left: `${x(0)}%` }} aria-hidden />}
+        <div className="absolute -top-1 bottom-0 w-px bg-on-surface-variant" style={{ left: `${x(mediana)}%` }} aria-hidden />
         {[...puntos]
           .sort((a, b) => Number(colorDe.has(a.id)) - Number(colorDe.has(b.id)))
           .map((p) => {
@@ -104,7 +104,7 @@ export function DotStripChart({
                 role="img"
                 tabIndex={0}
                 aria-label={texto}
-                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full outline-none ring-2 ring-white focus-visible:ring-ink-700"
+                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full outline-none ring-2 ring-tile focus-visible:ring-on-surface"
                 style={{ left: `${x(p.valor)}%`, width: color ? 12 : 9, height: color ? 12 : 9, backgroundColor: color ?? GRIS }}
                 onMouseMove={(e) => mostrar(e, texto)}
                 onFocus={(e) => {
@@ -118,7 +118,7 @@ export function DotStripChart({
       </div>
 
       {/* Eje */}
-      <div className="relative h-5 text-[10.5px] tabular-nums text-ink-500">
+      <div className="relative h-5 text-[10.5px] tabular-nums text-on-surface-variant">
         {ticks.map((t) => (
           <span key={t} className="absolute -translate-x-1/2" style={{ left: `${x(t)}%` }}>
             {formato(t)}
@@ -129,7 +129,7 @@ export function DotStripChart({
       {/* Mediana y nombres de destacados */}
       <div className="relative mt-1" style={{ height: alturaEtiquetas + 18 }}>
         <span
-          className="absolute -translate-x-1/2 whitespace-nowrap text-[10.5px] font-medium text-ink-700"
+          className="absolute -translate-x-1/2 whitespace-nowrap text-[10.5px] font-medium text-on-surface"
           style={{ left: `${Math.min(Math.max(x(mediana), 8), 92)}%`, top: 0 }}
         >
           {etiquetaMediana}: {formato(mediana)}
@@ -137,7 +137,7 @@ export function DotStripChart({
         {conCarril.map(({ p, carril }) => (
           <span
             key={p.id}
-            className={`absolute flex items-center gap-1 whitespace-nowrap text-[11px] text-ink-800 ${
+            className={`absolute flex items-center gap-1 whitespace-nowrap text-[11px] text-on-surface ${
               x(p.valor) > 85 ? '-translate-x-full' : x(p.valor) < 15 ? '' : '-translate-x-1/2'
             }`}
             style={{ left: `${x(p.valor)}%`, top: 18 + carril * 18 }}
@@ -152,7 +152,7 @@ export function DotStripChart({
         <div
           role="tooltip"
           data-export-ignore
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-ink-200 bg-white px-2.5 py-1.5 text-xs shadow-panel"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-outline-variant bg-tile px-2.5 py-1.5 text-xs shadow-panel"
           style={{ left: tooltip.x, top: tooltip.y - 8 }}
         >
           {tooltip.texto}

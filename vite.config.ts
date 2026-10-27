@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      '@ds': path.resolve(__dirname, './src/design-system'),
       '@': path.resolve(__dirname, './src'),
     },
   },

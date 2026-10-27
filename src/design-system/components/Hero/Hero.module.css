@@ -1,0 +1,81 @@
+.hero {
+  /* Texto siempre claro sobre el velo oscuro (en claro y en oscuro). */
+  --_on-hero: var(--md-ref-palette-neutral100);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 80vh; /* respaldo si no hay soporte de svh */
+  min-height: var(--_height);
+  overflow: hidden;
+  border-radius: var(--ds-container-radius);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--_on-hero);
+}
+.media, .img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.img { object-fit: cover; z-index: -2; }
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgb(from var(--md-sys-color-scrim) r g b / 0.82) 0%,
+    rgb(from var(--md-sys-color-scrim) r g b / 0.62) 35%,
+    rgb(from var(--md-sys-color-scrim) r g b / 0.18) 70%,
+    rgb(from var(--md-sys-color-scrim) r g b / 0) 100%
+  );
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  max-width: 72ch;
+  padding: var(--ds-space-10) var(--ds-container-padding) var(--ds-space-12);
+}
+.title {
+  margin: 0;
+  font: var(--md-sys-typescale-display-medium);
+  font-weight: var(--md-ref-weight-semibold);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  text-wrap: balance;
+  text-shadow: 0 1px 12px rgb(from var(--md-sys-color-scrim) r g b / 0.35);
+}
+.subtitle {
+  margin: 0;
+  font: var(--md-sys-typescale-title-large);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  opacity: 0.92;
+  text-wrap: pretty;
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-3); margin-top: var(--ds-space-2); }
+.credit {
+  position: absolute;
+  right: var(--ds-space-4);
+  bottom: var(--ds-space-3);
+  margin: 0;
+  font: var(--md-sys-typescale-label-small);
+  opacity: 0.85;
+}
+.credit a { color: inherit; }
+
+/* ---------- A sangre ---------- */
+.bleed { border-radius: 0 0 var(--ds-container-radius) var(--ds-container-radius); }
+/* El texto se alinea con el contenido centrado de la página. */
+.bleed .content {
+  padding-inline: max(var(--ds-layout-margin-expanded), calc((100% - var(--ds-layout-max-width)) / 2 + var(--ds-layout-margin-expanded)));
+  padding-top: calc(64px + var(--ds-space-8));
+}
+.bleed .credit { right: max(var(--ds-space-4), calc((100% - var(--ds-layout-max-width)) / 2 + var(--ds-layout-margin-expanded))); }
+
+@media (max-width: 599px) {
+  .bleed .content { padding-inline: var(--ds-layout-margin-compact); }
+  .content { padding: var(--ds-space-8) var(--ds-container-padding) var(--ds-space-12); }
+  .title { font: var(--md-sys-typescale-headline-large); font-weight: var(--md-ref-weight-semibold); }
+  .subtitle { font: var(--md-sys-typescale-body-large); }
+}
+@media print {
+  .hero { min-height: 0; color: #000; background: none; }
+  .media, .scrim, .credit { display: none; }
+  .content { padding: 0; }
+}
