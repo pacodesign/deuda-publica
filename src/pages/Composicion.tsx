@@ -83,7 +83,7 @@ export default function Composicion() {
       </Text>
       <div className="flex flex-wrap items-end gap-4">
         <PeriodoSelector mostrarComparacion={false} />
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 max-w-full flex-col gap-1.5">
           <Text variant="label-medium" color="on-surface-variant" id="tipo-grafica">
             Tipo de gráfica (banca y acreedores)
           </Text>

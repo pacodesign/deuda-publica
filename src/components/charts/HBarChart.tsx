@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode, type CSSProperties } from 'react'
 
 export interface SegmentoBarra {
   id: string
@@ -65,8 +65,12 @@ export function HBarChart({
           const total = totalFila(f)
           const visibles = f.segmentos.filter((s) => s.valor > 0)
           return (
-            <li key={f.clave} className="flex items-center gap-3">
-              <span className="shrink-0 truncate text-xs font-medium text-on-surface" style={{ width: anchoEtiqueta }} title={f.clave}>
+            <li key={f.clave} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+              <span
+                className="shrink-0 truncate text-xs font-medium text-on-surface sm:w-[var(--ancho-etiqueta)]"
+                style={{ '--ancho-etiqueta': `${anchoEtiqueta}px` } as CSSProperties}
+                title={f.clave}
+              >
                 {f.clave}
               </span>
               <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -86,7 +90,7 @@ export function HBarChart({
                     />
                   ))}
                 </div>
-                <span className="whitespace-nowrap text-xs tabular-nums text-on-surface-variant">{f.etiquetaValor}</span>
+                <span className="text-xs tabular-nums text-on-surface-variant sm:whitespace-nowrap">{f.etiquetaValor}</span>
               </div>
             </li>
           )

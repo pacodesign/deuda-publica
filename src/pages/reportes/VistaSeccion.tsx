@@ -63,7 +63,7 @@ export default function VistaSeccion() {
         <BentoGrid>
           <Tile title="Vista previa de la sección" icon="preview" subtitle={`${bloque.titulo} · ${bloque.etiquetaPeriodo}`}>
             {tieneGrafica && (
-              <div className="flex flex-col gap-1.5">
+              <div className="flex min-w-0 max-w-full flex-col gap-1.5">
                 <Text variant="label-medium" color="on-surface-variant" id="vista-seccion">
                   Contenido
                 </Text>

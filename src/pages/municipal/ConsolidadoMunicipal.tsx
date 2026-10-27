@@ -53,7 +53,7 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
       <BentoGrid data-no-imprimir className="ds-no-print">
         <Tile variant="tonal" padding="dense">
           <div className="flex flex-wrap items-end gap-4">
-            <div className="flex flex-col gap-1.5">
+            <div className="flex min-w-0 max-w-full flex-col gap-1.5">
               <Text variant="label-medium" color="on-surface-variant" id="vista-cons">
                 Vista
               </Text>

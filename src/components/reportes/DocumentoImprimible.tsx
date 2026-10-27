@@ -27,7 +27,7 @@ export function DocumentoImprimible({
         <span>{LEYENDA_BORRADOR}</span>
       </div>
 
-      <header className="relative flex items-start gap-4 border-b-2 border-primary pb-4">
+      <header className="relative flex flex-wrap items-start gap-4 border-b-2 border-primary pb-4">
         <div className="flex shrink-0 gap-2">
           {ESPACIOS_LOGOTIPO.map((l) => (
             <div key={l} className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-outline-variant px-1.5 text-center text-[8.5px] leading-tight text-on-surface-variant">

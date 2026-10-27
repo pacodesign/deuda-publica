@@ -55,7 +55,7 @@ export function DonutChart({
   const puedeAbrir = (id: string) => Boolean(onSeleccionar) && seleccionables.includes(id)
 
   return (
-    <div className={`flex gap-4 ${compacta ? 'flex-col' : 'flex-wrap items-center'}`}>
+    <div className={`flex gap-4 ${compacta ? 'flex-col' : 'flex-wrap items-center print:flex-nowrap'}`}>
       <div className="relative shrink-0" style={{ width: compacta ? '100%' : alto, height: alto }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -85,7 +85,7 @@ export function DonutChart({
         </div>
       </div>
 
-      <ul className="min-w-[min(100%,280px)] flex-1 space-y-1.5 text-[13px]" aria-label="Leyenda">
+      <ul className="min-w-[min(100%,280px)] flex-1 space-y-1.5 text-[13px] print:min-w-0 print:text-xs" aria-label="Leyenda">
         {segmentos.map((s) => (
           <li key={s.id} className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: s.valor > 0 ? s.color : 'transparent', outline: `1px solid ${s.color}` }} aria-hidden />

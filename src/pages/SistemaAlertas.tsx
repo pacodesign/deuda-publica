@@ -52,7 +52,7 @@ export default function SistemaAlertas() {
           Indicadores del Sistema de Alertas de {ENTIDAD_PROPIA} tal como los publica SHCP, con un recálculo propio separado
           para verificar que el método es reproducible. El prototipo no calcula un semáforo propio.
         </Text>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 max-w-full flex-col gap-1.5">
           <Text variant="label-medium" color="on-surface-variant" id="medicion-label">
             Medición
           </Text>

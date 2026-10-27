@@ -49,7 +49,7 @@ export default function CostoFinanciero() {
         <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
       ) : (
         <>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 max-w-full flex-col gap-1.5">
             <Text variant="label-medium" color="on-surface-variant" id="granularidad-label">
               Serie de la cartera
             </Text>
