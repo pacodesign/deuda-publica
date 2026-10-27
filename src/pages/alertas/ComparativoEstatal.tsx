@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { BentoGrid, Chip, Text, Tile } from '@ds/index'
 import { ChartFrame } from '@/components/charts/ChartFrame'
 import { GraficaComparativo, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
@@ -29,42 +30,46 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <InlineNotice tone="info">
         Comparación dentro de la medición {etiquetaPeriodoSda(medicion)}: todas las entidades vienen del mismo archivo de SHCP,
         con la misma definición y el mismo corte. No se mezclan trimestres. La mediana nacional la calcula el prototipo con los
         valores publicados; el orden de menor a mayor no implica una calificación.
       </InlineNotice>
 
-      <fieldset>
-        <legend className="text-xs font-medium text-on-surface-variant">
-          Entidades a comparar con {ENTIDAD_PROPIA} ({seleccion.length} de {MAX_ENTIDADES_COMPARADAS})
-          {esInicial && <span className="ml-2 font-normal text-on-surface-variant">Selección inicial: vecinos regionales; cámbiala.</span>}
-        </legend>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {ENTIDADES_FEDERATIVAS.filter((e) => e !== ENTIDAD_PROPIA).map((e) => {
-            const activa = seleccion.includes(e)
-            const noMedida = sinDato.has(e)
-            const lleno = !activa && seleccion.length >= MAX_ENTIDADES_COMPARADAS
-            return (
-              <button
-                key={e}
-                type="button"
-                aria-pressed={activa}
-                disabled={noMedida || lleno}
-                onClick={() => alternar(e)}
-                title={noMedida ? 'No medida en este periodo' : lleno ? `Máximo ${MAX_ENTIDADES_COMPARADAS} entidades` : undefined}
-                className={`rounded-full border px-2.5 py-1 text-xs ${
-                  activa ? 'border-secondary bg-success-container text-on-surface' : 'border-outline-variant bg-tile text-on-surface-variant hover:bg-surface-container-low'
-                } disabled:cursor-not-allowed disabled:opacity-40`}
-              >
-                {e}
-                {noMedida && ' · no medida'}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
+      <BentoGrid>
+      <Tile variant="tonal" padding="dense">
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="p-0">
+            <Text variant="title-small" as="span">
+              Entidades a comparar con {ENTIDAD_PROPIA} ({seleccion.length} de {MAX_ENTIDADES_COMPARADAS})
+            </Text>
+            {esInicial && (
+              <Text variant="body-small" color="on-surface-variant" as="span" className="ml-2">
+                Selección inicial: vecinos regionales; cámbiala.
+              </Text>
+            )}
+          </legend>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {ENTIDADES_FEDERATIVAS.filter((e) => e !== ENTIDAD_PROPIA).map((e) => {
+              const activa = seleccion.includes(e)
+              const noMedida = sinDato.has(e)
+              const lleno = !activa && seleccion.length >= MAX_ENTIDADES_COMPARADAS
+              return (
+                <Chip
+                  key={e}
+                  variant="filter"
+                  label={`${e}${noMedida ? ' · no medida' : ''}`}
+                  selected={activa}
+                  disabled={noMedida || lleno}
+                  onClick={() => alternar(e)}
+                  title={noMedida ? 'No medida en este periodo' : lleno ? `Máximo ${MAX_ENTIDADES_COMPARADAS} entidades` : undefined}
+                />
+              )
+            })}
+          </div>
+        </fieldset>
+      </Tile>
 
       {INDICADORES_SDA.map((d) => {
         const bloque = construirBloque(idBloqueComparativo(d.numero as NumeroIndicador, seleccion), periodo)
@@ -86,7 +91,7 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
             tabla={<TablaBloqueVista tabla={bloque.tabla} />}
           >
             <GraficaComparativo id={bloque.id} medicion={medicion} />
-            <ul className="mt-3 space-y-1 text-xs text-on-surface">
+            <ul className="space-y-1 text-[13px] text-on-surface">
               {[ENTIDAD_PROPIA, ...seleccion].map((e) => (
                 <li key={e}>{explicacionRelativa(c, e)}</li>
               ))}
@@ -94,6 +99,7 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
           </ChartFrame>
         )
       })}
+      </BentoGrid>
     </div>
   )
 }

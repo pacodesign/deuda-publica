@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { BentoGrid, Button, Card, Divider, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { EmptyState, LoadingState, SimulatedDataNotice } from '@/components/ui/States'
@@ -50,14 +50,14 @@ export default function ConsultaPersonalizada() {
   ]
 
   return (
-    <div className="space-y-6">
-      <p className="max-w-2xl text-xs text-on-surface-variant">
+    <div className="flex flex-col gap-6">
+      <Text variant="body-medium" color="on-surface-variant" className="max-w-2xl">
         Genera consultas sobre pagos, saldos, intereses y amortizaciones sin reconstruir la información en Excel.
-      </p>
+      </Text>
 
-      <Card>
-        <CardHeader title="Generador de consultas" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <BentoGrid>
+      <Tile title="Generador de consultas" icon="query_stats">
+        <div className="flex flex-wrap gap-4">
           <Select
             label="Quiero consultar"
             value={params.tipo}
@@ -103,76 +103,78 @@ export default function ConsultaPersonalizada() {
           </Select>
         </div>
 
-        <div className="mt-4 border-t border-outline-variant pt-4">
-          <PeriodoSelector mostrarComparacion={false} />
-        </div>
+        <Divider />
+        <PeriodoSelector mostrarComparacion={false} />
 
-        <div className="mt-4 flex items-center justify-between">
-          <button
-            onClick={() => correr(params, periodo)}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary"
-          >
-            Consultar
-          </button>
-          <span className="text-xs text-on-surface-variant">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Text variant="body-small" color="on-surface-variant">
             {params.tipo === 'Saldos' ? 'Saldo al último cierre del periodo' : 'Suma de pagos del periodo'}
-          </span>
+          </Text>
+          <Button icon="search" onClick={() => correr(params, periodo)}>
+            Consultar
+          </Button>
         </div>
-      </Card>
+      </Tile>
 
-      <Card>
-        <CardHeader title="Escenarios rápidos" subtitle="Preguntas frecuentes del área" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <Tile title="Escenarios rápidos" icon="bolt" subtitle="Preguntas frecuentes del área" variant="tonal">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           {ESCENARIOS_RAPIDOS.map((esc) => (
-            <button
+            <Card
               key={esc.id}
+              as="button"
+              interactive
+              className="text-left"
               onClick={() => {
                 setParams(esc.params)
                 setPeriodo(esc.periodo)
                 correr(esc.params, esc.periodo)
               }}
-              className="rounded-md border border-outline-variant px-4 py-3 text-left text-sm transition-colors hover:border-outline-variant hover:bg-primary-container/60"
             >
-              <div className="font-medium text-on-surface">{esc.nombre}</div>
-              <div className="mt-0.5 text-xs text-on-surface-variant">{esc.descripcion}</div>
-            </button>
+              <Text variant="title-small" as="span" className="block">
+                {esc.nombre}
+              </Text>
+              <Text variant="body-small" color="on-surface-variant" as="span" className="mt-0.5 block">
+                {esc.descripcion}
+              </Text>
+            </Card>
           ))}
         </div>
-      </Card>
+      </Tile>
+      </BentoGrid>
 
       {cargando && <LoadingState label="Ejecutando consulta…" />}
 
       {!cargando && resultado && (
-        <Card>
-          <CardHeader
+        <BentoGrid>
+        <Tile
+            icon="table_chart"
             title="Resultado"
             subtitle={`${resultado.resuelto.etiqueta} · agrupado por ${params.agruparPor.toLowerCase()}${
               resultado.resuelto.corteSaldo && params.tipo === 'Saldos'
                 ? ` · saldo al cierre de ${monthLabel(resultado.resuelto.corteSaldo).toLowerCase()}`
                 : ''
             }`}
-          />
-          <div className="mb-4">
-            <PeriodoEstadoNotice resuelto={resultado.resuelto} />
-          </div>
-          <div className="mb-5 rounded-md bg-primary-container px-4 py-3">
-            <div className="text-[11px] font-medium uppercase tracking-wide text-primary">
+          >
+          <PeriodoEstadoNotice resuelto={resultado.resuelto} />
+          <Card variant="filled">
+            <Text variant="label-large" color="on-surface-variant">
               Total — {resultado.etiquetaValor}
-            </div>
-            <div className="mt-1 text-2xl font-semibold tabular-nums text-primary">
+            </Text>
+            <Text variant="headline-small" as="p" className="mt-1 tabular-nums" style={{ fontWeight: 'var(--md-ref-weight-semibold)' }}>
               {formatCurrency(resultado.total)}
-            </div>
-          </div>
+            </Text>
+          </Card>
 
           {resultado.filas.length === 0 ? (
             <EmptyState title="Sin resultados" description="No hay movimientos para los parámetros seleccionados." />
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <ResultBarChart data={resultado.filas} />
-              <DataTable columns={columnas} rows={resultado.filas} rowKey={(f) => f.clave} />
+              <DataTable columns={columnas} rows={resultado.filas} rowKey={(f) => f.clave} caption={`Resultado por ${params.agruparPor.toLowerCase()}`} />
             </div>
           )}
-        </Card>
+        </Tile>
+        </BentoGrid>
       )}
 
       {!cargando && !resultado && (

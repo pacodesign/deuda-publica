@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { BentoGrid, Button, Icon, IconButton, Tag, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { InlineNotice, LoadingState, SimulatedDataNotice } from '@/components/ui/States'
-import { IconUpload, IconFileText, IconX, IconCheck, IconAlert } from '@/components/icons'
 import { CORTES } from '@/data'
 import { addMonths, monthLabel } from '@/utils/dates'
 
@@ -70,34 +69,27 @@ export default function Cargas() {
   const corteYaGenerado = cortesGenerados.includes(periodoLabel)
 
   return (
-    <div className="space-y-6">
-      <p className="max-w-2xl text-xs text-on-surface-variant">
+    <div className="flex flex-col gap-6">
+      <Text variant="body-medium" color="on-surface-variant" className="max-w-2xl">
         Incorpora la información de un nuevo periodo sin depender de una integración con SIACAM. Cada carga
         genera un corte histórico independiente: los cortes anteriores no se modifican.
-      </p>
+      </Text>
 
-      <Card>
-        <CardHeader title="Cortes históricos" subtitle="Fotografías generadas por cargas anteriores" />
+      <BentoGrid>
+      <Tile title="Cortes históricos" icon="history" subtitle="Fotografías generadas por cargas anteriores" variant="tonal">
         <div className="flex flex-wrap gap-2">
           {cortesRecientes.map((c) => (
-            <span key={c.id} className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1 text-xs font-medium text-on-surface-variant">
-              <IconCheck width={13} height={13} className="text-secondary" />
-              {c.label}
-            </span>
+            <Tag key={c.id} label={c.label} icon="check_circle" />
           ))}
           {cortesGenerados.map((label) => (
-            <span key={label} className="inline-flex items-center gap-1.5 rounded-full bg-success-container px-3 py-1 text-xs font-medium text-on-success-container ring-1 ring-inset ring-success/30">
-              <IconCheck width={13} height={13} />
-              {label} (nuevo)
-            </span>
+            <Tag key={label} label={`${label} (nuevo)`} icon="check_circle" tone="success" />
           ))}
         </div>
-      </Card>
+      </Tile>
 
       {fase === 'captura' && (
-        <Card>
-          <CardHeader title="Nueva carga" />
-          <div className="max-w-xs">
+        <Tile title="Nueva carga" icon="upload_file">
+          <div>
             <Select label="Periodo" value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
               <option value={siguientePeriodo}>{monthLabel(siguientePeriodo)}</option>
               <option value={ultimoCorte.id}>{ultimoCorte.label} (recarga)</option>
@@ -116,68 +108,67 @@ export default function Cargas() {
               agregarEjemplos()
             }}
             onClick={agregarEjemplos}
-            className={`mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors ${
-              arrastrando ? 'border-primary bg-primary-container' : 'border-outline-variant bg-surface-container-low/50 hover:border-outline-variant'
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), agregarEjemplos())}
+            className={`ds-state-layer flex cursor-pointer flex-col items-center justify-center gap-2 rounded-nested border-2 border-dashed px-6 py-10 text-center ${
+              arrastrando ? 'border-primary bg-primary-container' : 'border-outline bg-surface-container-low'
             }`}
           >
-            <IconUpload width={26} height={26} className="text-on-surface-variant" />
-            <div className="text-sm font-medium text-on-surface">Arrastra los archivos del periodo o haz clic para simular la selección</div>
-            <div className="text-xs text-on-surface-variant">Ejemplo: {ARCHIVOS_EJEMPLO.join(' · ')}</div>
+            <Icon name="cloud_upload" size={40} className="text-primary" />
+            <Text variant="title-small">Arrastra los archivos del periodo o haz clic para simular la selección</Text>
+            <Text variant="body-small" color="on-surface-variant">
+              Ejemplo: {ARCHIVOS_EJEMPLO.join(' · ')}
+            </Text>
           </div>
 
           {archivos.length > 0 && (
-            <ul className="mt-4 divide-y divide-outline-variant rounded-md border border-outline-variant">
+            <ul className="divide-y divide-outline-variant rounded-nested border border-outline-variant">
               {archivos.map((a) => (
-                <li key={a} className="flex items-center justify-between px-3.5 py-2.5 text-sm">
+                <li key={a} className="flex items-center justify-between gap-2 py-1 pl-4 pr-1 text-sm">
                   <span className="flex items-center gap-2 text-on-surface">
-                    <IconFileText width={15} height={15} className="text-on-surface-variant" />
+                    <Icon name="description" size={20} className="text-on-surface-variant" />
                     {a}
                   </span>
-                  <button onClick={() => quitarArchivo(a)} className="text-on-surface-variant hover:text-on-surface">
-                    <IconX width={14} height={14} />
-                  </button>
+                  <IconButton icon="close" size="small" label={`Quitar ${a}`} onClick={() => quitarArchivo(a)} />
                 </li>
               ))}
             </ul>
           )}
 
-          <button
-            onClick={procesar}
-            disabled={archivos.length === 0}
-            className="mt-5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary disabled:cursor-not-allowed disabled:bg-surface-container-highest disabled:text-on-surface-variant"
-          >
-            Procesar archivos
-          </button>
-        </Card>
+          <div className="flex justify-end">
+            <Button icon="play_arrow" onClick={procesar} disabled={archivos.length === 0}>
+              Procesar archivos
+            </Button>
+          </div>
+        </Tile>
       )}
+      </BentoGrid>
 
       {fase === 'procesando' && <LoadingState label={`Procesando archivos de ${periodoLabel.toLowerCase()}…`} />}
 
       {fase === 'resultado' && (
         <>
-          <Card>
-            <CardHeader title="Resultado de la carga" subtitle={`Periodo: ${periodoLabel}`} />
+          <BentoGrid>
+          <Tile title="Resultado de la carga" icon="fact_check" subtitle={`Periodo: ${periodoLabel}`}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <ResultadoStat valor="5" etiqueta="Créditos identificados" ok />
               <ResultadoStat valor="37" etiqueta="Disposiciones" ok />
               <ResultadoStat valor="42" etiqueta="Pagos incorporados" ok />
               <ResultadoStat valor="2" etiqueta="Requieren revisión" ok={false} />
             </div>
-          </Card>
+          </Tile>
 
-          <Card padded={false}>
-            <div className="p-5 pb-0">
-              <CardHeader title="Revisión de diferencias" subtitle="Compara el valor cargado previamente contra el nuevo valor detectado" />
-            </div>
+          <Tile padding="none" title="Revisión de diferencias" icon="compare" subtitle="Compara el valor cargado previamente contra el nuevo valor detectado">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-outline-variant text-left text-[11px] uppercase tracking-wide text-on-surface-variant">
-                    <th className="px-5 py-2.5">Campo</th>
+                  <tr className="border-b border-outline-variant text-left text-sm font-medium text-on-surface-variant">
+                    <th className="px-6 py-3">Campo</th>
                     <th className="px-3 py-2.5 text-right">Actual</th>
                     <th className="px-3 py-2.5 text-right">Nuevo</th>
                     <th className="px-3 py-2.5">Estado</th>
-                    <th className="px-5 py-2.5 text-right">Acciones</th>
+                    <th className="px-6 py-3 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -194,18 +185,12 @@ export default function Cargas() {
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex justify-end gap-2">
-                          <button
-                            onClick={() => actualizarRegistro(r.id, 'aceptado')}
-                            className="rounded-md border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-low"
-                          >
+                          <Button variant="outlined" size="small" onClick={() => actualizarRegistro(r.id, 'aceptado')}>
                             Aceptar
-                          </button>
-                          <button
-                            onClick={() => actualizarRegistro(r.id, 'en revisión')}
-                            className="rounded-md border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-low"
-                          >
+                          </Button>
+                          <Button variant="text" size="small" onClick={() => actualizarRegistro(r.id, 'en revisión')}>
                             Revisar
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -213,19 +198,17 @@ export default function Cargas() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </Tile>
+          </BentoGrid>
 
           {!corteYaGenerado ? (
-            <div className="flex items-center gap-3">
-              <button
-                onClick={confirmarCorte}
-                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary"
-              >
-                Confirmar y generar corte de {periodoLabel}
-              </button>
-              <button onClick={nuevaCarga} className="text-xs font-medium text-on-surface-variant hover:text-on-surface">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button variant="text" onClick={nuevaCarga}>
                 Cancelar
-              </button>
+              </Button>
+              <Button icon="check" onClick={confirmarCorte}>
+                Confirmar y generar corte de {periodoLabel}
+              </Button>
             </div>
           ) : (
             <>
@@ -233,9 +216,11 @@ export default function Cargas() {
                 Corte de {periodoLabel} generado. Los cortes anteriores permanecen sin cambios: {ultimoCorte.label} y
                 periodos previos conservan la información con la que fueron consultados.
               </InlineNotice>
-              <button onClick={nuevaCarga} className="text-xs font-medium text-primary hover:text-primary">
-                Registrar otra carga
-              </button>
+              <div>
+                <Button variant="tonal" icon="add" onClick={nuevaCarga}>
+                  Registrar otra carga
+                </Button>
+              </div>
             </>
           )}
         </>
@@ -248,25 +233,26 @@ export default function Cargas() {
 
 function ResultadoStat({ valor, etiqueta, ok }: { valor: string; etiqueta: string; ok: boolean }) {
   return (
-    <div className={`rounded-md border p-3.5 ${ok ? 'border-success/30 bg-success-container' : 'border-warning/30 bg-warning-container'}`}>
-      <div className="flex items-center gap-1.5">
-        {ok ? (
-          <IconCheck width={14} height={14} className="text-on-success-container" />
-        ) : (
-          <IconAlert width={14} height={14} className="text-on-warning-container" />
-        )}
-        <span className="text-lg font-semibold tabular-nums text-on-surface">{valor}</span>
+    <div className={`rounded-nested p-4 ${ok ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}`}>
+      <div className="flex items-center gap-2">
+        <Icon name={ok ? 'check_circle' : 'warning'} size={20} filled />
+        <Text variant="title-large" as="span" className="tabular-nums">
+          {valor}
+        </Text>
       </div>
-      <div className="mt-1 text-xs text-on-surface-variant">{etiqueta}</div>
+      <Text variant="body-small" className="mt-1">
+        {etiqueta}
+        {!ok && <span className="ds-visually-hidden"> (requiere atención)</span>}
+      </Text>
     </div>
   )
 }
 
 function EstadoRevisionBadge({ estado }: { estado: RevisionRegistro['estado'] }) {
-  const styles: Record<RevisionRegistro['estado'], string> = {
-    pendiente: 'bg-warning-container text-on-warning-container ring-1 ring-inset ring-warning/30',
-    aceptado: 'bg-success-container text-on-success-container ring-1 ring-inset ring-success/30',
-    'en revisión': 'bg-primary-container text-primary ring-1 ring-inset ring-primary-container',
-  }
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${styles[estado]}`}>{estado}</span>
+  const t = {
+    pendiente: { tone: 'warning', icon: 'schedule' },
+    aceptado: { tone: 'success', icon: 'check_circle' },
+    'en revisión': { tone: 'info', icon: 'manage_search' },
+  } as const
+  return <Tag label={estado} tone={t[estado].tone} icon={t[estado].icon} />
 }
