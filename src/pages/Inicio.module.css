@@ -1,0 +1,74 @@
+/* Inicio · jerarquía de cifras. Solo tokens del design system. */
+
+/* Nivel 1: el saldo total es el dato dominante de la pantalla. */
+.heroe { gap: var(--ds-space-5); }
+.cifraPrincipal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-3);
+  margin: 0;
+  font: var(--md-sys-typescale-display-medium);
+  font-size: clamp(30px, 6vw, 52px);
+  line-height: 1.1;
+  font-weight: var(--md-ref-weight-semibold);
+  letter-spacing: -0.5px;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Nivel 2: mismo formato, un escalón menor. */
+.cifraSecundaria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+  margin: 0;
+  font: var(--md-sys-typescale-headline-medium);
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: var(--md-ref-weight-semibold);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Unidad siempre visible junto a la cifra, en ink secundario. */
+.unidad {
+  font: var(--md-sys-typescale-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Tablas a sangre dentro del tile, con margen interno alineado al encabezado. */
+.tabla { padding: 0 var(--ds-space-4) var(--ds-space-4); overflow-x: auto; }
+.tabla table { font: var(--md-sys-typescale-body-medium); }
+.tabla th, .tabla td { white-space: nowrap; }
+
+.enlaceFila {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  font-weight: var(--md-ref-weight-medium);
+  text-align: start;
+  cursor: pointer;
+  text-underline-offset: 2px;
+}
+.enlaceFila:hover { text-decoration: underline; }
+
+.proporcion {
+  display: inline-block;
+  width: 56px;
+  height: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  overflow: hidden;
+}
+.proporcion > span { display: block; height: 100%; border-radius: inherit; background: var(--chart-1); }
+
+@media (max-width: 599px) {
+  .proporcion { display: none; }
+  /* La columna de número de créditos es secundaria: en compact se oculta para que saldo y % quepan. */
+  .sinCol2Movil th:nth-child(2), .sinCol2Movil td:nth-child(2) { display: none; }
+  .tabla { padding-inline: var(--ds-space-2); }
+  .tabla table { font: var(--md-sys-typescale-body-small); font-size: 13px; }
+  .tabla th, .tabla td { padding-inline: 6px !important; }
+  .tabla td:first-child { white-space: normal; }
+}
