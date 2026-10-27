@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
-import { BentoGrid, Divider, Text, Tile } from '@ds/index'
+import { BentoGrid, Divider, MessageBanner, Tag, Text, Tile } from '@ds/index'
+import { ETIQUETA_ESTRUCTURA, entradaCatalogo } from '@/data/reportes/catalogo'
 import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
@@ -36,6 +37,8 @@ export default function DetalleReporte() {
   const { reporteId } = useParams()
   const { periodo, firmantes } = useAppState()
   const reporte = REPORTES.find((r) => r.id === reporteId)
+  const ficha = reporteId ? entradaCatalogo(reporteId) : undefined
+  const preliminar = ficha?.estructura === 'preliminar'
 
   const f02 = useMemo(() => {
     if (reporteId !== 'formato-02') return null
@@ -52,13 +55,18 @@ export default function DetalleReporte() {
   const corte = f02?.corteSaldo ?? f01?.corteSaldo
   const meta: MetadatosReporte | null = corte
     ? {
-        titulo: reporte.id === 'formato-02' ? 'Formato 02 · Estado de la deuda pública' : 'Formato 01 · Registro de deuda',
+        titulo: reporte.id === 'formato-02' ? 'Formato 02 · Estado de la deuda pública' : 'Formato 01 · Registro de deuda (estructura preliminar)',
         periodo: resuelto.etiqueta,
         corte: monthLabel(corte).toLowerCase(),
         generado: fechaGeneracionHoy(),
         fuente: FUENTE,
         estado: ESTADO,
-        advertencias: advertencias(resuelto),
+        advertencias: [
+          ...advertencias(resuelto),
+          ...(preliminar
+            ? ['Estructura preliminar del prototipo: no corresponde al Formato 01 de SAFIN (trimestral, con tasa, plazo, intereses, afectación y registro SHCP).']
+            : []),
+        ],
         notasMetodologicas: notasMetodologicas(
           NOTAS_METODOLOGICAS_BASE,
           f02 ? [...f02.notas, f02.conciliacion.explicacion, 'Dif. conciliación = saldo al corte − (saldo anterior + endeudamiento − desendeudamiento); refleja redondeo de centavos.'] : [],
@@ -71,16 +79,57 @@ export default function DetalleReporte() {
   return (
     <div className="flex flex-col gap-6">
       <div data-no-imprimir className="ds-no-print flex flex-col gap-6">
-        <div>
+        <div className="flex flex-col gap-2">
           <Text variant="label-large" color="on-surface-variant">
-            {reporte.formato}
+            {reporte.formato} · reporte institucional
           </Text>
           <Text variant="headline-medium" as="h2">
             {reporte.nombre}
           </Text>
+          {ficha && (
+            <div className="flex flex-wrap gap-2">
+              <Tag label={ETIQUETA_ESTRUCTURA[ficha.estructura].texto} tone={ETIQUETA_ESTRUCTURA[ficha.estructura].tono} icon={ETIQUETA_ESTRUCTURA[ficha.estructura].icono} />
+              <Tag label="Borrador · no validado por SAFIN" icon="edit_note" tone="warning" />
+            </div>
+          )}
         </div>
 
+        {preliminar && ficha && (
+          <MessageBanner level="advertencia" title="Formato 01 preliminar: no es el formato de SAFIN">
+            El Formato 01 de SAFIN ({ficha.documentoFuente}) es trimestral y lleva {ficha.faltantes[0].replace('Estructura de SAFIN: ', '')}. Esta vista
+            es un inventario provisional del prototipo; no lo uses como sustituto mientras no se defina la estructura.
+          </MessageBanner>
+        )}
+
         <BentoGrid>
+        {ficha && (
+          <Tile span={12} variant="tonal" padding="dense" as="section" aria-label="Ficha del formato">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-5">
+              {[
+                ['Periodo', resuelto.etiqueta],
+                ['Fecha de corte', corte ? `Cierre de ${monthLabel(corte).toLowerCase()}` : 'Sin corte'],
+                ['Unidades', ficha.unidades],
+                ['Documento de referencia', ficha.documentoFuente ?? 'Sin formato oficial'],
+                ['Estado de validación', 'Borrador · cifras de demostración · no autorizado'],
+              ].map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <dt className="text-xs font-medium text-on-surface-variant">{k}</dt>
+                  <dd className="mt-0.5 text-[13px] text-on-surface">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {ficha.faltantes.length > 0 && (
+              <details className="text-[13px]">
+                <summary className="cursor-pointer font-medium text-on-surface-variant">Pendientes de validación con SAFIN ({ficha.faltantes.length})</summary>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-on-surface-variant">
+                  {ficha.faltantes.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </Tile>
+        )}
         <Tile title="Parámetros del reporte" icon="tune" subtitle="El periodo se comparte con el resto de la plataforma.">
           <div className="flex flex-col gap-3">
             <PeriodoSelector mostrarComparacion={false} />

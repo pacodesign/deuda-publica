@@ -333,7 +333,7 @@ export default function Inicio() {
             { icon: 'account_balance', titulo: 'Créditos y expedientes', detalle: 'Banco, crédito, disposición e información contractual', ruta: '/deuda' },
             { icon: 'query_stats', titulo: 'Saldos, pagos e intereses', detalle: 'Consultas por banco, crédito o tipo de deuda', ruta: '/pagos' },
             { icon: 'playlist_add_check', titulo: 'Reporte ejecutivo', detalle: seleccionReporte.length ? `${seleccionReporte.length} elementos seleccionados` : 'Arma un reporte con gráficas y tablas', ruta: '/reportes/ejecutivo' },
-            { icon: 'description', titulo: 'Reportes institucionales', detalle: 'Formato 01, Formato 02 y previsualización', ruta: '/reportes' },
+            { icon: 'description', titulo: 'Reportes institucionales', detalle: 'Formato 02, Formato 01 (preliminar) y formatos pendientes de definición', ruta: '/reportes' },
           ].map((a) => (
             <li key={a.ruta} className="col-span-full flex md:col-span-3 xl:col-span-3">
               <Card as="button" interactive className="flex w-full items-start gap-3 text-left" onClick={() => navigate(a.ruta)}>

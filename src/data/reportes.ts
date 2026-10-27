@@ -1,31 +1,15 @@
 import type { ReporteDef } from '@/types'
 
-export const REPORTES: ReporteDef[] = [
-  {
-    id: 'ejecutivo',
-    nombre: 'Reporte ejecutivo',
-    formato: 'Ejecutivo',
-    periodicidad: 'A demanda',
-    descripcion:
-      'Arma un reporte con las gráficas y tablas que elijas (composición, comparativos, resumen del periodo) y descárgalo en PDF o Excel.',
-  },
-  {
-    id: 'formato-02',
-    nombre: 'Estado de la deuda pública',
-    formato: 'Formato 02',
-    periodicidad: 'Trimestral',
-    descripcion:
-      'Por crédito y clasificación: saldo al 31 de diciembre anterior, endeudamiento, desendeudamiento e intereses acumulados, y saldo al corte. Incluye apartado municipal.',
-  },
-  {
-    id: 'formato-01',
-    nombre: 'Registro de deuda',
-    formato: 'Formato 01',
-    periodicidad: 'Mensual',
-    descripcion:
-      'Inventario de créditos vigentes con monto contratado, saldo y movimientos del periodo, por acreedor.',
-  },
-]
+import { CATALOGO_REPORTES } from './reportes/catalogo'
+
+/** Reportes con generador en el prototipo (los demás formatos del catálogo están pendientes de definición). */
+export const REPORTES: ReporteDef[] = CATALOGO_REPORTES.filter((r) => r.ruta).map(({ id, nombre, formato, periodicidad, descripcion }) => ({
+  id,
+  nombre,
+  formato,
+  periodicidad,
+  descripcion,
+}))
 
 export const FIRMANTES_PREDETERMINADOS = [
   'Titular de la Unidad de Deuda Pública',

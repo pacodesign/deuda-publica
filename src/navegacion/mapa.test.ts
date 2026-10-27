@@ -66,7 +66,10 @@ describe('mapa de navegación', () => {
 
   it('migas de reportes y páginas de primer nivel', () => {
     expect(migas('/', '', NOMBRES)).toEqual([])
-    expect(migas('/reportes/formato-02', '', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Reportes', 'Reportes institucionales', 'Formato 02'])
+    expect(migas('/reportes/formato-02', '', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Reportes', 'Catálogo de reportes', 'Formato 02'])
+    expect(destinoActivo('/reportes/formato-02')).toBe('formato-02')
+    expect(destinoActivo('/reportes/formato-01')).toBe('formato-01')
+    expect(destinoActivo('/reportes/otro')).toBe('reportes')
     expect(migas('/reportes/ejecutivo', '', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Reportes', 'Reporte ejecutivo'])
     expect(migas('/costo', '', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Inteligencia', 'Costo financiero'])
     expect(migas('/alertas', '?vista=comparativo', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Inteligencia', 'Sistema de Alertas', 'Comparativo interestatal'])
