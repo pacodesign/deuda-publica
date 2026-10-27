@@ -1,9 +1,10 @@
+import { EJE_COLOR, REJILLA, SERIE_1 } from '@/components/charts/paleta'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { monthShortLabel } from '@/utils/dates'
 import { formatCurrencyCompact, formatCurrency } from '@/utils/format'
 import type { PuntoEvolucion } from '@/data'
 
-const BRAND = '#9F2241'
+const BRAND = SERIE_1
 
 function TooltipContent({ active, payload }: any) {
   if (!active || !payload?.length) return null
@@ -26,23 +27,23 @@ export function SaldoLineChart({ data, height = 260 }: { data: PuntoEvolucion[];
             <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} stroke="#E4E3E0" strokeDasharray="3 3" />
+        <CartesianGrid vertical={false} stroke={REJILLA} strokeDasharray="3 3" />
         <XAxis
           dataKey="mes"
           tickFormatter={(v) => monthShortLabel(v)}
-          tick={{ fontSize: 11, fill: '#53565A' }}
-          axisLine={{ stroke: '#E4E3E0' }}
+          tick={{ fontSize: 11, fill: EJE_COLOR }}
+          axisLine={{ stroke: REJILLA }}
           tickLine={false}
           minTickGap={28}
         />
         <YAxis
           tickFormatter={(v) => formatCurrencyCompact(v)}
-          tick={{ fontSize: 11, fill: '#53565A' }}
+          tick={{ fontSize: 11, fill: EJE_COLOR }}
           axisLine={false}
           tickLine={false}
           width={64}
         />
-        <Tooltip content={<TooltipContent />} cursor={{ stroke: '#D8D8D8', strokeWidth: 1 }} />
+        <Tooltip content={<TooltipContent />} cursor={{ stroke: REJILLA, strokeWidth: 1 }} />
         <Area
           type="monotone"
           dataKey="saldo"

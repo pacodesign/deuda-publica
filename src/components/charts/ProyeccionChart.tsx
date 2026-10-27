@@ -3,10 +3,10 @@ import type { MesFlujo } from '@/data'
 import { monthLabel, monthShortLabel } from '@/utils/dates'
 import { formatCurrency, formatCurrencyCompact } from '@/utils/format'
 import { Leyenda } from './ChartFrame'
-import { SERIE_1, SERIE_2 } from './paleta'
+import { CURSOR, EJE_COLOR, REJILLA, SERIE_1, SERIE_2, TEXTO } from './paleta'
 
 const OPACIDAD_SIMULADA = 0.38
-const EJE = { fontSize: 10.5, fill: '#53565A' }
+const EJE = { fontSize: 10.5, fill: EJE_COLOR }
 
 interface Punto extends MesFlujo {
   eje: string
@@ -48,16 +48,16 @@ export function ProyeccionChart({ observado, proyectado, height = 280 }: { obser
       </div>
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 18, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
-          <CartesianGrid vertical={false} stroke="#E4E3E0" />
-          <XAxis dataKey="eje" tick={EJE} axisLine={{ stroke: '#E4E3E0' }} tickLine={false} interval="preserveStartEnd" minTickGap={18} />
+          <CartesianGrid vertical={false} stroke={REJILLA} />
+          <XAxis dataKey="eje" tick={EJE} axisLine={{ stroke: REJILLA }} tickLine={false} interval="preserveStartEnd" minTickGap={18} />
           <YAxis tickFormatter={(v) => formatCurrencyCompact(v)} tick={EJE} axisLine={false} tickLine={false} width={64} />
-          <Tooltip content={<TooltipMes />} cursor={{ fill: '#F7F6F3' }} />
+          <Tooltip content={<TooltipMes />} cursor={{ fill: CURSOR }} />
           {inicio && (
             <ReferenceLine
               x={inicio}
-              stroke="#3D3F42"
+              stroke={TEXTO}
               strokeWidth={1}
-              label={{ value: 'Inicio de la simulación', position: 'top', fontSize: 11, fill: '#3D3F42' }}
+              label={{ value: 'Inicio de la simulación', position: 'top', fontSize: 11, fill: TEXTO }}
             />
           )}
           <Bar dataKey="capital" stackId="pago" isAnimationActive={false} maxBarSize={24}>

@@ -1,3 +1,5 @@
+import { Button } from '@ds/index'
+import { SUPERFICIE } from '@/components/charts/paleta'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { formatCurrency, formatMillones } from '@/utils/format'
 
@@ -53,7 +55,7 @@ export function DonutChart({
   const puedeAbrir = (id: string) => Boolean(onSeleccionar) && seleccionables.includes(id)
 
   return (
-    <div className={`flex flex-col gap-4 ${compacta ? '' : 'sm:flex-row sm:items-center'}`}>
+    <div className={`flex gap-4 ${compacta ? 'flex-col' : 'flex-wrap items-center'}`}>
       <div className="relative shrink-0" style={{ width: compacta ? '100%' : alto, height: alto }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -65,7 +67,7 @@ export function DonutChart({
               outerRadius="100%"
               startAngle={90}
               endAngle={-270}
-              stroke="#FFFFFF"
+              stroke={SUPERFICIE}
               strokeWidth={2}
               isAnimationActive={false}
               onClick={(d: SegmentoDona) => puedeAbrir(d.id) && onSeleccionar!(d.id)}
@@ -83,7 +85,7 @@ export function DonutChart({
         </div>
       </div>
 
-      <ul className="min-w-0 flex-1 space-y-1.5 text-xs" aria-label="Leyenda">
+      <ul className="min-w-[min(100%,280px)] flex-1 space-y-1.5 text-[13px]" aria-label="Leyenda">
         {segmentos.map((s) => (
           <li key={s.id} className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: s.valor > 0 ? s.color : 'transparent', outline: `1px solid ${s.color}` }} aria-hidden />
@@ -94,15 +96,11 @@ export function DonutChart({
             <span className="whitespace-nowrap tabular-nums text-on-surface">{formatCurrency(s.valor)}</span>
             <span className="w-14 whitespace-nowrap text-right tabular-nums text-on-surface-variant">{s.porcentaje.toFixed(1)} %</span>
             {puedeAbrir(s.id) && (
-              <button
-                type="button"
-                data-export-ignore
-                onClick={() => onSeleccionar!(s.id)}
-                className="whitespace-nowrap rounded border border-outline-variant px-1.5 py-0.5 text-[11px] font-medium text-primary hover:bg-primary-container"
-                aria-label={`Ver créditos de ${s.label}`}
-              >
-                Ver créditos →
-              </button>
+              <span data-export-ignore>
+                <Button variant="text" size="small" trailingIcon="chevron_right" onClick={() => onSeleccionar!(s.id)}>
+                  Ver créditos<span className="ds-visually-hidden"> de {s.label}</span>
+                </Button>
+              </span>
             )}
           </li>
         ))}
@@ -111,7 +109,7 @@ export function DonutChart({
           <span className="flex-1">Total</span>
           <span className="tabular-nums">{formatCurrency(total)}</span>
           <span className="w-14 whitespace-nowrap text-right tabular-nums">{segmentos.reduce((a, s) => a + s.porcentaje, 0).toFixed(1)} %</span>
-          {seleccionables.length > 0 && onSeleccionar && <span className="w-[86px]" aria-hidden />}
+          {seleccionables.length > 0 && onSeleccionar && <span className="w-[124px]" aria-hidden />}
         </li>
       </ul>
     </div>

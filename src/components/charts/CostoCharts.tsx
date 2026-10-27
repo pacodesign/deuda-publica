@@ -1,9 +1,9 @@
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { FilaCostoPeriodo } from '@/data'
 import { formatCurrency, formatCurrencyCompact } from '@/utils/format'
-import { SERIE_1, SERIE_2 } from './paleta'
+import { CURSOR, EJE_COLOR, REJILLA, SERIE_1, SERIE_2 } from './paleta'
 
-const EJE = { fontSize: 11, fill: '#53565A' }
+const EJE = { fontSize: 11, fill: EJE_COLOR }
 const etiqueta = (f: FilaCostoPeriodo) => `${f.etiqueta}${f.parcial ? '*' : ''}`
 
 function TooltipFlujos({ active, payload }: { active?: boolean; payload?: { payload: FilaCostoPeriodo }[] }) {
@@ -27,11 +27,11 @@ export function CostoFlujosChart({ filas, height = 260 }: { filas: FilaCostoPeri
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barGap={2} barCategoryGap="24%">
-        <CartesianGrid vertical={false} stroke="#E4E3E0" />
-        <XAxis dataKey="eje" tick={EJE} axisLine={{ stroke: '#E4E3E0' }} tickLine={false} />
+        <CartesianGrid vertical={false} stroke={REJILLA} />
+        <XAxis dataKey="eje" tick={EJE} axisLine={{ stroke: REJILLA }} tickLine={false} />
         <YAxis tickFormatter={(v) => formatCurrencyCompact(v)} tick={EJE} axisLine={false} tickLine={false} width={64} />
-        <Tooltip content={<TooltipFlujos />} cursor={{ fill: '#F7F6F3' }} />
-        <Legend iconType="square" wrapperStyle={{ fontSize: 12, color: '#53565A' }} />
+        <Tooltip content={<TooltipFlujos />} cursor={{ fill: CURSOR }} />
+        <Legend iconType="square" wrapperStyle={{ fontSize: 12, color: EJE_COLOR }} />
         <Bar dataKey="capital" name="Capital pagado" fill={SERIE_2} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
         <Bar dataKey="intereses" name="Intereses pagados" fill={SERIE_1} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
       </BarChart>
@@ -61,11 +61,11 @@ export function TasasCarteraChart({ filas, height = 240 }: { filas: FilaCostoPer
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid vertical={false} stroke="#E4E3E0" />
-        <XAxis dataKey="eje" tick={EJE} axisLine={{ stroke: '#E4E3E0' }} tickLine={false} />
+        <CartesianGrid vertical={false} stroke={REJILLA} />
+        <XAxis dataKey="eje" tick={EJE} axisLine={{ stroke: REJILLA }} tickLine={false} />
         <YAxis tickFormatter={(v) => `${v} %`} tick={EJE} axisLine={false} tickLine={false} width={48} domain={[0, 'auto']} />
-        <Tooltip content={<TooltipTasas />} cursor={{ stroke: '#D8D8D8' }} />
-        <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, color: '#53565A' }} />
+        <Tooltip content={<TooltipTasas />} cursor={{ stroke: REJILLA }} />
+        <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, color: EJE_COLOR }} />
         <Line dataKey="tasaPromedioPonderada" name="Tasa promedio ponderada al cierre" stroke={SERIE_1} strokeWidth={2} dot={{ r: 4, fill: SERIE_1, stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} connectNulls={false} />
         <Line dataKey="tasaImplicitaAnualizada" name="Tasa implícita anualizada (estimación)" stroke={SERIE_2} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 4, fill: SERIE_2, stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} connectNulls={false} />
       </LineChart>

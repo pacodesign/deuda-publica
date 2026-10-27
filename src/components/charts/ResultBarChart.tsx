@@ -1,7 +1,8 @@
+import { EJE_COLOR, REJILLA, CURSOR, TEXTO, SERIE_1 } from '@/components/charts/paleta'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts'
 import { formatCurrencyCompact, formatCurrency } from '@/utils/format'
 
-const BRAND = '#9F2241'
+const BRAND = SERIE_1
 
 function TooltipContent({ active, payload }: any) {
   if (!active || !payload?.length) return null
@@ -19,17 +20,17 @@ export function ResultBarChart({ data, height = 280 }: { data: { clave: string; 
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 4 }} barCategoryGap={10}>
-        <CartesianGrid horizontal={false} stroke="#E4E3E0" strokeDasharray="3 3" />
-        <XAxis type="number" tickFormatter={(v) => formatCurrencyCompact(v)} tick={{ fontSize: 11, fill: '#53565A' }} axisLine={{ stroke: '#E4E3E0' }} tickLine={false} />
+        <CartesianGrid horizontal={false} stroke={REJILLA} strokeDasharray="3 3" />
+        <XAxis type="number" tickFormatter={(v) => formatCurrencyCompact(v)} tick={{ fontSize: 11, fill: EJE_COLOR }} axisLine={{ stroke: REJILLA }} tickLine={false} />
         <YAxis
           type="category"
           dataKey="clave"
           width={140}
-          tick={{ fontSize: 11.5, fill: '#222222' }}
+          tick={{ fontSize: 11.5, fill: TEXTO }}
           axisLine={false}
           tickLine={false}
         />
-        <Tooltip content={<TooltipContent />} cursor={{ fill: '#F7F6F3' }} />
+        <Tooltip content={<TooltipContent />} cursor={{ fill: CURSOR }} />
         <Bar dataKey="valor" radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false}>
           {chartData.map((_, i) => (
             <Cell key={i} fill={BRAND} />

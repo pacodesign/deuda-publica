@@ -1,3 +1,4 @@
+import { CONTEXTO } from '@/components/charts/paleta'
 import { useEffect, useRef, useState } from 'react'
 
 export interface PuntoFranja {
@@ -17,7 +18,7 @@ interface Tooltip {
   texto: string
 }
 
-const GRIS = '#B9BBBD'
+const GRIS = CONTEXTO
 
 function ticksLimpios(min: number, max: number, cantidad = 5): number[] {
   const paso0 = (max - min) / cantidad

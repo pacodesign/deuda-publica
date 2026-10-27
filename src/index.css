@@ -13,6 +13,60 @@ body {
   letter-spacing: var(--md-sys-typescale-body-medium-tracking);
 }
 
+/*
+ * Paleta de gráficas (validada con el verificador de paletas, ver charts/paleta.ts).
+ * Claro: sobre tile blanco. Oscuro: mismos tonos escalonados para el tile oscuro (#1f1f1f).
+ * Documentos (.ds-papel) e impresión: siempre los valores claros.
+ */
+:root,
+:root[data-theme='light'],
+.ds-papel {
+  --chart-1: #9f2241;
+  --chart-2: #0f8a70;
+  --chart-3: #2a78d6;
+  --chart-4: #c98500;
+  --chart-5: #6250d6;
+  --chart-6: #e87ba4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --chart-1: #b52f48;
+    --chart-2: #2aa898;
+    --chart-3: #4a8de0;
+    --chart-4: #b98512;
+    --chart-5: #8d7cf0;
+    --chart-6: #cd718f;
+  }
+}
+:root[data-theme='dark'] {
+  --chart-1: #b52f48;
+  --chart-2: #2aa898;
+  --chart-3: #4a8de0;
+  --chart-4: #b98512;
+  --chart-5: #8d7cf0;
+  --chart-6: #cd718f;
+}
+:root[data-theme='dark'] .ds-papel,
+.ds-papel {
+  --chart-1: #9f2241;
+  --chart-2: #0f8a70;
+  --chart-3: #2a78d6;
+  --chart-4: #c98500;
+  --chart-5: #6250d6;
+  --chart-6: #e87ba4;
+}
+@media print {
+  :root,
+  :root[data-theme] {
+    --chart-1: #9f2241;
+    --chart-2: #0f8a70;
+    --chart-3: #2a78d6;
+    --chart-4: #c98500;
+    --chart-5: #6250d6;
+    --chart-6: #e87ba4;
+  }
+}
+
 .scrollbar-thin::-webkit-scrollbar {
   height: 8px;
   width: 8px;

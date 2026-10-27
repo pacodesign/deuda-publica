@@ -1,12 +1,23 @@
 /**
  * Paleta de gráficas: guinda institucional + verde, validada con el verificador de
- * paletas (banda de luminosidad, croma, daltonismo y contraste sobre blanco).
+ * paletas (banda de luminosidad, croma, daltonismo y contraste) en claro y en oscuro.
+ * Los valores viven en tokens CSS (`--chart-*`, src/index.css): el modo oscuro usa los
+ * mismos tonos escalonados para la superficie oscura, y los documentos e impresión
+ * (`.ds-papel`) siempre usan los del modo claro.
  * El orden es fijo: la serie 1 siempre es guinda y la 2 siempre verde.
  */
 import type { CategoriaAcreedor } from '@/types'
 
-export const SERIE_1 = '#9F2241'
-export const SERIE_2 = '#0F8A70'
+export const SERIE_1 = 'var(--chart-1)'
+export const SERIE_2 = 'var(--chart-2)'
+
+/** Elementos neutros de las gráficas (ejes, rejilla, cursor, contexto). */
+export const EJE_COLOR = 'var(--md-sys-color-on-surface-variant)'
+export const REJILLA = 'var(--md-sys-color-outline-variant)'
+export const CURSOR = 'var(--md-sys-color-surface-container-high)'
+export const CONTEXTO = 'var(--md-sys-color-outline)'
+export const SUPERFICIE = 'var(--ds-color-tile)'
+export const TEXTO = 'var(--md-sys-color-on-surface)'
 
 export const COLOR_CATEGORIA: Record<CategoriaAcreedor, string> = {
   'Banca comercial': SERIE_1,
@@ -18,7 +29,7 @@ export const COLOR_CATEGORIA: Record<CategoriaAcreedor, string> = {
  * incluido el par que cierra el círculo). Los tonos 4 y 6 quedan bajo 3:1 de contraste:
  * por eso las donas llevan leyenda con valores y vista de tabla.
  */
-export const CATEGORICA = [SERIE_1, SERIE_2, '#2a78d6', '#c98500', '#6250d6', '#e87ba4']
+export const CATEGORICA = [SERIE_1, SERIE_2, 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)']
 
 /**
  * Color estable por entidad: depende de su lugar en el universo completo (orden alfabético),

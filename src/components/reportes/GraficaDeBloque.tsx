@@ -3,11 +3,12 @@
  * vista previa del reporte ejecutivo, así ambas muestran exactamente lo mismo.
  */
 import { useState, type ReactNode } from 'react'
+import { Button } from '@ds/index'
 import { HBarChart, type FilaBarra } from '@/components/charts/HBarChart'
 import { DotStripChart } from '@/components/charts/DotStripChart'
 import { CostoFlujosChart, TasasCarteraChart } from '@/components/charts/CostoCharts'
 import { ProyeccionChart } from '@/components/charts/ProyeccionChart'
-import { COLOR_CATEGORIA, SERIE_1, SERIE_2, colorEntidad } from '@/components/charts/paleta'
+import { COLOR_CATEGORIA, CONTEXTO, SERIE_1, SERIE_2, colorEntidad } from '@/components/charts/paleta'
 import { DonutChart, type SegmentoDona } from '@/components/charts/DonutChart'
 import { variante } from '@/data/reportes/bloques'
 import type { ElementoLeyenda } from '@/components/charts/ChartFrame'
@@ -128,9 +129,9 @@ export function DonaAcreedores({ corte, interactiva }: { corte: string; interact
     return (
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs" data-export-ignore>
-          <button type="button" onClick={() => setAbierto(null)} className="font-medium text-primary hover:underline">
-            ← Todos los acreedores
-          </button>
+          <Button variant="text" size="small" icon="arrow_back" onClick={() => setAbierto(null)}>
+            Todos los acreedores
+          </Button>
           <span className="text-on-surface-variant">/</span>
           <span className="font-medium text-on-surface">{seleccionado.acreedor}</span>
         </div>
@@ -178,7 +179,7 @@ export function leyendaDeBloque(id: string, corte: string): ElementoLeyenda[] | 
     return [
       { color: SERIE_1, label: ENTIDAD_PROPIA },
       { color: SERIE_2, label: 'Entidades comparadas' },
-      { color: '#B9BBBD', label: 'Resto de las entidades' },
+      { color: CONTEXTO, label: 'Resto de las entidades' },
     ]
   }
   if (id === 'composicion-acreedor') {
