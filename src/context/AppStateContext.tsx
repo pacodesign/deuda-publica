@@ -167,6 +167,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
 }
 
+/**
+ * Periodo compartido serializado, o null fuera del proveedor. Lo usan los enlaces internos para
+ * llevar ?periodo= y que recargar o compartir una URL conserve el mismo corte.
+ */
+export function usePeriodoEnEnlaces(): string | null {
+  const ctx = useContext(AppStateContext)
+  return ctx ? serializarPeriodo(ctx.periodo) : null
+}
+
 export function useAppState() {
   const ctx = useContext(AppStateContext)
   if (!ctx) throw new Error('useAppState debe usarse dentro de AppStateProvider')

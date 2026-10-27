@@ -70,37 +70,49 @@ export const GRUPOS_NAV: GrupoNav[] = [
   },
 ]
 
-/** Una ruta de la app: patrón, título de página y destino del menú que la contiene. */
+/**
+ * Relación de la vista con el tiempo:
+ * - 'compartido': sus cifras dependen del periodo compartido (corte de consulta y meses de flujo).
+ * - texto: la vista no usa el periodo compartido; el texto explica qué fecha usa (excepción intencional).
+ */
+export type UsoPeriodo = 'compartido' | string
+
+/** Una ruta de la app: patrón, título de página, destino del menú y cómo usa el periodo. */
 interface RutaDef {
   patron: RegExp
   titulo: string
   nav: string
+  periodo: UsoPeriodo
 }
 
 /** Todas las rutas existentes (ninguna se elimina ni se redirige). El orden importa: de lo más específico a lo general. */
 export const RUTAS: RutaDef[] = [
-  { patron: /^\/$/, titulo: 'Inicio', nav: 'inicio' },
-  { patron: /^\/composicion\/?$/, titulo: 'Composición de la deuda', nav: 'composicion' },
-  { patron: /^\/pagos\/?$/, titulo: 'Saldos, pagos e intereses', nav: 'pagos' },
-  { patron: /^\/deuda\/?$/, titulo: 'Explorador de deuda', nav: 'deuda' },
-  { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda' },
-  { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda' },
-  { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes' },
-  { patron: /^\/reportes\/ejecutivo\/?$/, titulo: 'Reporte ejecutivo', nav: 'ejecutivo' },
-  { patron: /^\/reportes\/seccion\/[^/]+\/?$/, titulo: 'Vista previa de sección', nav: 'reportes' },
-  { patron: /^\/reportes\/formato-02\/?$/, titulo: 'Formato 02 · Estado de la deuda pública', nav: 'formato-02' },
-  { patron: /^\/reportes\/formato-01\/?$/, titulo: 'Formato 01 · Registro de deuda (preliminar)', nav: 'formato-01' },
-  { patron: /^\/reportes\/[^/]+\/?$/, titulo: 'Detalle de reporte', nav: 'reportes' },
-  { patron: /^\/alertas\/?$/, titulo: 'Sistema de Alertas', nav: 'alertas' },
-  { patron: /^\/costo\/?$/, titulo: 'Costo financiero', nav: 'costo' },
-  { patron: /^\/proyeccion\/?$/, titulo: 'Proyección de pagos · simulación', nav: 'proyeccion' },
-  { patron: /^\/municipal\/?$/, titulo: 'Captura municipal · flujo conceptual', nav: 'municipal' },
-  { patron: /^\/historico\/?$/, titulo: 'Histórico', nav: 'historico' },
-  { patron: /^\/cargas\/?$/, titulo: 'Cargas', nav: 'cargas' },
-  { patron: /^\/fichas\/?$/, titulo: 'Fichas técnicas', nav: 'fichas' },
+  { patron: /^\/$/, titulo: 'Inicio', nav: 'inicio', periodo: 'compartido' },
+  { patron: /^\/composicion\/?$/, titulo: 'Composición de la deuda', nav: 'composicion', periodo: 'compartido' },
+  { patron: /^\/pagos\/?$/, titulo: 'Saldos, pagos e intereses', nav: 'pagos', periodo: 'compartido' },
+  { patron: /^\/deuda\/?$/, titulo: 'Explorador de deuda', nav: 'deuda', periodo: 'compartido' },
+  { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda', periodo: 'compartido' },
+  { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda', periodo: 'compartido' },
+  { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes', periodo: 'compartido' },
+  { patron: /^\/reportes\/ejecutivo\/?$/, titulo: 'Reporte ejecutivo', nav: 'ejecutivo', periodo: 'compartido' },
+  { patron: /^\/reportes\/seccion\/[^/]+\/?$/, titulo: 'Vista previa de sección', nav: 'reportes', periodo: 'compartido' },
+  { patron: /^\/reportes\/formato-02\/?$/, titulo: 'Formato 02 · Estado de la deuda pública', nav: 'formato-02', periodo: 'compartido' },
+  { patron: /^\/reportes\/formato-01\/?$/, titulo: 'Formato 01 · Registro de deuda (preliminar)', nav: 'formato-01', periodo: 'compartido' },
+  { patron: /^\/reportes\/[^/]+\/?$/, titulo: 'Detalle de reporte', nav: 'reportes', periodo: 'compartido' },
+  { patron: /^\/alertas\/?$/, titulo: 'Sistema de Alertas', nav: 'alertas', periodo: 'Mediciones oficiales de SHCP: se elige la medición publicada (por defecto, la que corresponde al periodo consultado)' },
+  { patron: /^\/costo\/?$/, titulo: 'Costo financiero', nav: 'costo', periodo: 'compartido' },
+  { patron: /^\/proyeccion\/?$/, titulo: 'Proyección de pagos · simulación', nav: 'proyeccion', periodo: 'Simulación: parte siempre del último corte cargado, no del periodo consultado' },
+  { patron: /^\/municipal\/?$/, titulo: 'Captura municipal · flujo conceptual', nav: 'municipal', periodo: 'Captura municipal: usa los meses que abre SAFIN, no el periodo consultado' },
+  { patron: /^\/historico\/?$/, titulo: 'Histórico', nav: 'historico', periodo: 'compartido' },
+  { patron: /^\/cargas\/?$/, titulo: 'Cargas', nav: 'cargas', periodo: 'Cargas: incorpora el siguiente corte; no depende del periodo consultado' },
+  { patron: /^\/fichas\/?$/, titulo: 'Fichas técnicas', nav: 'fichas', periodo: 'Definiciones de indicadores: no dependen del periodo' },
 ]
 
 const rutaDe = (pathname: string) => RUTAS.find((r) => r.patron.test(pathname))
+
+export function usoPeriodoDeRuta(pathname: string): UsoPeriodo {
+  return rutaDe(pathname)?.periodo ?? 'compartido'
+}
 
 export function tituloDeRuta(pathname: string): string {
   return rutaDe(pathname)?.titulo ?? 'Deuda Pública'

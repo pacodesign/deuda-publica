@@ -274,7 +274,11 @@ export default function DetalleCredito() {
       </Tile>
 
         <Tile id="seccion-tasas" tabIndex={-1} title="Historial de sobretasa" icon="history" subtitle="Cada versión con su periodo de vigencia; el corte usa la vigente en esa fecha">
-          <TablaDatos columnas={columnasHistorial} filas={historial.versiones} filaKey={(v) => v.desde} />
+          {corte ? (
+            <TablaDatos columnas={columnasHistorial} filas={historial.versiones} filaKey={(v) => v.desde} />
+          ) : (
+            <p className="text-[13px] text-on-surface-variant">Sin corte en el periodo consultado: no se muestra qué sobretasa estaba vigente.</p>
+          )}
           {historial.posteriores > 0 && (
             <p className="text-[13px] text-on-surface-variant">
               {historial.posteriores} modificación(es) posterior(es) al periodo seleccionado: no se muestran para no mezclar tasas de otro periodo.
@@ -312,7 +316,11 @@ export default function DetalleCredito() {
         tabIndex={-1}
         title="Costo financiero del crédito"
         icon="payments"
-        subtitle="Por año: pagos observados, tasa vigente al cierre y tasa implícita anualizada (estimación)"
+        subtitle={
+          corte
+            ? `Por año, solo años con cierre hasta ${mesMin(corte)}: pagos observados, tasa vigente al cierre y tasa implícita anualizada (estimación)`
+            : 'Sin corte en el periodo consultado'
+        }
         actions={
           <span className="flex items-center gap-1">
             <FichaBoton fichaId="tasa-implicita" />
@@ -333,7 +341,10 @@ export default function DetalleCredito() {
               { header: 'Tasa vigente al cierre (%)', tipo: 'tasa' },
               { header: 'Tasa implícita · estimación (%)', tipo: 'tasa' },
             ],
-            filas: serieCosto('anio', credito.id).map((f) => ({
+            // Mismo corte que el resto de la página: no se muestran años que cierran después del corte consultado.
+            filas: serieCosto('anio', credito.id)
+              .filter((f) => corte !== null && f.corteCierre <= corte)
+              .map((f) => ({
               celdas: [
                 `${f.etiqueta}${f.parcial ? ` (parcial, ${f.meses.length} meses)` : ''}`,
                 f.capital,

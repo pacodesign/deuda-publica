@@ -7,6 +7,7 @@ import { ChartFrame } from '@/components/charts/ChartFrame'
 import { ProyeccionChart } from '@/components/charts/ProyeccionChart'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import {
+  DISPONIBILIDAD,
   CHOQUES_PB,
   HORIZONTES,
   SUPUESTOS_FIJOS,
@@ -20,12 +21,15 @@ import {
 import { construirBloque, describirSupuestos } from '@/data/reportes/bloques'
 import { formatCurrency } from '@/utils/format'
 import { monthLabel } from '@/utils/dates'
-import { periodoMes, serializarPeriodo } from '@/utils/periodos'
+import { etiquetaPeriodo, periodoMes, resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
+import { useAppState } from '@/context/AppStateContext'
 
 const etiquetaHorizonte = (h: Horizonte) => (h === 'vencimiento' ? 'Hasta vencimiento' : `${h} meses`)
 const etiquetaChoque = (pb: number) => (pb === 0 ? 'Sin choque (0 pb)' : `${pb > 0 ? '+' : ''}${pb} pb`)
 
 export default function Proyeccion() {
+  const { periodo } = useAppState()
+  const corteConsulta = resolverPeriodo(periodo, DISPONIBILIDAD).corteSaldo
   const [supuestos, setSupuestos] = useState<SupuestosProyeccion>(SUPUESTOS_INICIALES)
   const r = useMemo(() => proyectar(supuestos), [supuestos])
   const observado = useMemo(() => observadoUltimosMeses(12), [])
@@ -35,6 +39,13 @@ export default function Proyeccion() {
 
   return (
     <div className="flex flex-col gap-6">
+      {corteConsulta !== r.corteBase && (
+        <InlineNotice tone="info">
+          La simulación parte siempre del último corte cargado ({monthLabel(r.corteBase).toLowerCase()}). El periodo consultado (
+          {etiquetaPeriodo(periodo)}) no se aplica aquí: proyectar desde un corte pasado mezclaría pagos ya observados con supuestos.
+        </InlineNotice>
+      )}
+
       <MessageBanner level="advertencia" title="Simulación · escenario hipotético">
         Pagos futuros calculados con supuestos declarados sobre datos de demostración. No es una obligación contractual ni un
         calendario confirmado.

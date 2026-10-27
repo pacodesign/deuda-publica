@@ -4,7 +4,8 @@ import { Badge, Breadcrumbs, Button, Drawer, Icon, IconButton, NavigationList, T
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, REPORTES, creditoPorId, disposicionPorId } from '@/data'
 import { hrefExplorador } from '@/navegacion/contexto'
-import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
+import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, usoPeriodoDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
+import { etiquetaPeriodo } from '@/utils/periodos'
 import { usePageTitle } from '@/shared/usePageTitle'
 import { useRouteFocus } from '@/shared/useRouteFocus'
 import { SelectorTema } from './SelectorTema'
@@ -23,7 +24,7 @@ const NOMBRES: ResolutorNombres = {
  */
 export function AppLayout() {
   const { pathname, search } = useLocation()
-  const { usuario, corteSistema, seleccionReporte } = useAppState()
+  const { usuario, corteSistema, seleccionReporte, periodo } = useAppState()
   const [drawerAbierto, setDrawerAbierto] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   useRouteFocus(mainRef)
@@ -31,6 +32,7 @@ export function AppLayout() {
   usePageTitle(titulo)
   const corte = CORTES.find((c) => c.id === corteSistema)
   const ruta = migas(pathname, search, NOMBRES)
+  const usoPeriodo = usoPeriodoDeRuta(pathname)
   const enReporte = seleccionReporte.length
 
   const grupos = GRUPOS_NAV.map((g) => ({
@@ -89,7 +91,7 @@ export function AppLayout() {
             )}
           </span>
           <span className={styles.corte}>
-            <Tag label={`Corte activo: ${corte?.label ?? '—'}`} icon="event" />
+            <Tag label={`Último corte cargado: ${corte?.label ?? '—'}`} icon="cloud_done" />
           </span>
           <SelectorTema />
           <div className={styles.usuario}>
@@ -131,8 +133,18 @@ export function AppLayout() {
             <Text variant="headline-small" as="h1">
               {titulo}
             </Text>
+            {/* Corte de consulta (periodo compartido) vs corte de sistema (último cargado): nunca se presentan como la misma fecha. */}
             <Text variant="body-medium" color="on-surface-variant">
-              Información actualizada al {corte?.label.toLowerCase()}
+              {usoPeriodo === 'compartido' ? (
+                <>
+                  Periodo consultado: <strong className="font-medium text-on-surface">{etiquetaPeriodo(periodo)}</strong> · último corte cargado:{' '}
+                  {corte?.label.toLowerCase()}
+                </>
+              ) : (
+                <>
+                  {usoPeriodo} · último corte cargado: {corte?.label.toLowerCase()}
+                </>
+              )}
             </Text>
           </div>
           <Outlet />

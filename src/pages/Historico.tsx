@@ -1,23 +1,31 @@
 import { useMemo, useState } from 'react'
+import { useAppState } from '@/context/AppStateContext'
+import { periodoMes, etiquetaPeriodo } from '@/utils/periodos'
 import { BentoGrid, SegmentedButton, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { StatCard } from '@/components/ui/StatCard'
 import { RankedBarList } from '@/components/ui/RankedBarList'
-import { InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
-import { CORTES, CORTE_ACTUAL, CREDITOS, fotografiaEnCorte } from '@/data'
+import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
+import { CORTES, CREDITOS, DISPONIBILIDAD, fotografiaEnCorte } from '@/data'
+import { resolverPeriodo } from '@/utils/periodos'
 import { formatCurrency } from '@/utils/format'
 
 type Desglose = 'Banco' | 'Crédito' | 'Tipo de deuda'
 
 export default function Historico() {
-  const [corteId, setCorteId] = useState(CORTE_ACTUAL)
+  // La fotografía es al cierre del periodo compartido: elegir una fecha aquí cambia el periodo de toda la
+  // plataforma (mes), así Inicio, Deuda y los reportes muestran el mismo corte.
+  const { periodo, setPeriodo } = useAppState()
+  const corteId = resolverPeriodo(periodo, DISPONIBILIDAD).corteSaldo
+  const setCorteId = (mk: string) => setPeriodo(periodoMes(mk))
   const [desglose, setDesglose] = useState<Desglose>('Banco')
 
-  const foto = useMemo(() => fotografiaEnCorte(corteId), [corteId])
-  const corte = CORTES.find((c) => c.id === corteId)!
+  // Sin corte en el periodo consultado no se muestra otra fotografía (no se cae al último corte).
+  const foto = useMemo(() => (corteId ? fotografiaEnCorte(corteId) : null), [corteId])
+  const corte = CORTES.find((c) => c.id === corteId)
   const inicioDatos = CORTES[0].label.toLowerCase()
 
-  const items = desglose === 'Banco' ? foto.porBanco : desglose === 'Crédito' ? foto.porCredito : foto.porTipo
+  const items = !foto ? [] : desglose === 'Banco' ? foto.porBanco : desglose === 'Crédito' ? foto.porCredito : foto.porTipo
 
   return (
     <div className="flex flex-col gap-6">
@@ -27,7 +35,12 @@ export default function Historico() {
           consulta, no se modifica: cada corte es una fotografía independiente.
         </Text>
         <div>
-          <Select label="Fecha de corte" value={corteId} onChange={(e) => setCorteId(e.target.value)}>
+          <Select label="Fecha de corte" value={corteId ?? ''} onChange={(e) => setCorteId(e.target.value)}>
+            {!corteId && (
+              <option value="" disabled>
+                Sin corte en {etiquetaPeriodo(periodo)}
+              </option>
+            )}
             {[...CORTES].reverse().map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
@@ -37,8 +50,12 @@ export default function Historico() {
         </div>
       </div>
 
+      {!foto || !corte ? (
+        <EmptyState title="Sin información para este periodo" description="Elige una fecha de corte disponible." />
+      ) : (
+      <>
       <InlineNotice tone="info">
-        Fotografía al {corte.label}. Una nueva carga no modifica este corte ni los anteriores.
+        {periodo.tipo !== 'mes' && `Periodo consultado: ${etiquetaPeriodo(periodo)}. `}Fotografía al cierre de {corte.label.toLowerCase()}. Una nueva carga no modifica este corte ni los anteriores.
       </InlineNotice>
 
       <BentoGrid>
@@ -87,6 +104,9 @@ export default function Historico() {
           />
         </Tile>
       </BentoGrid>
+
+      </>
+      )}
 
       <SimulatedDataNotice />
     </div>

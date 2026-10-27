@@ -21,7 +21,7 @@ import {
 } from '@/data'
 import { formatCurrency } from '@/utils/format'
 import { monthLabel } from '@/utils/dates'
-import type { Periodo } from '@/utils/periodos'
+import { serializarPeriodo, type Periodo } from '@/utils/periodos'
 
 const DEFAULT_PARAMS: ConsultaParams = {
   tipo: 'Pagos',
@@ -68,6 +68,7 @@ export default function ConsultaPersonalizada() {
   const orden = ordenDesdeTexto(sp.get('orden'))
 
   function correr(p: ConsultaParams, per: Periodo) {
+    ultimaEjecutada.current = `${p.tipo}|${p.mostrar}|${p.agruparPor}|${serializarPeriodo(per)}`
     setCargando(true)
     setResultado(null)
     setSp(
@@ -86,15 +87,18 @@ export default function ConsultaPersonalizada() {
     }, 300)
   }
 
-  // Llegada con una consulta en la URL (enlace o regreso desde un detalle): se ejecuta sola.
-  const ejecutadaDesdeUrl = useRef(false)
+  // Consulta en la URL (enlace, regreso desde un detalle, Atrás/Adelante): se ejecuta cada vez que
+  // cambian sus parámetros o el periodo, y nunca deja visible el resultado de otra consulta.
+  const claveUrl = desdeUrl ? `${desdeUrl.tipo}|${desdeUrl.mostrar}|${desdeUrl.agruparPor}|${serializarPeriodo(periodo)}` : null
+  const ultimaEjecutada = useRef<string | null>(null)
   useEffect(() => {
-    if (desdeUrl && !ejecutadaDesdeUrl.current) {
-      ejecutadaDesdeUrl.current = true
+    if (desdeUrl && claveUrl !== ultimaEjecutada.current) {
+      ultimaEjecutada.current = claveUrl
+      setParams(desdeUrl)
       correr(desdeUrl, periodo)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [claveUrl])
 
   const mostrarDeshabilitado = params.tipo !== 'Pagos'
 

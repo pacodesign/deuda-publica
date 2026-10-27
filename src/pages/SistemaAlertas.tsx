@@ -17,6 +17,7 @@ import {
   etiquetaPeriodoSda,
   fuenteMedicion,
   medicionPublicada,
+  periodoSdaParaCorte,
   notasVariables,
   periodoAnteriorSda,
   reproducirCampeche,
@@ -24,7 +25,8 @@ import {
 } from '@/data/sda'
 import { formatCurrency, formatDateLong } from '@/utils/format'
 import { ComparativoEstatal } from '@/pages/alertas/ComparativoEstatal'
-import { periodoTrimestre, serializarPeriodo } from '@/utils/periodos'
+import { etiquetaPeriodo, periodoTrimestre, resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
+import { DISPONIBILIDAD } from '@/data'
 
 const pct = (v: number | null) => (v === null ? 'No disponible' : `${v.toFixed(1)} %`)
 const signo = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '')
@@ -33,7 +35,12 @@ const signo = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '')
 const periodoDeMedicion = (p: string) => periodoTrimestre(Number(p.slice(0, 4)), Number(p[5]))
 
 export default function SistemaAlertas() {
-  const [medicion, setMedicion] = useState(PERIODOS_SDA[PERIODOS_SDA.length - 1])
+  // Medición inicial: la publicada que corresponde al periodo consultado (la del trimestre del corte o la
+  // anterior más cercana). Si el periodo es anterior a toda publicación, la más reciente, con aviso.
+  const { periodo: periodoConsulta, alternarEnReporte, estaEnReporte } = useAppState()
+  const corteConsulta = resolverPeriodo(periodoConsulta, DISPONIBILIDAD).corteSaldo
+  const medicionDelPeriodo = corteConsulta ? periodoSdaParaCorte(corteConsulta) : null
+  const [medicion, setMedicion] = useState(medicionDelPeriodo ?? PERIODOS_SDA[PERIODOS_SDA.length - 1])
   // La vista vive en la URL: el menú enlaza directo al comparativo interestatal (?vista=comparativo).
   const [params, setParams] = useSearchParams()
   const vista: 'campeche' | 'comparativo' = params.get('vista') === 'comparativo' ? 'comparativo' : 'campeche'
@@ -47,7 +54,6 @@ export default function SistemaAlertas() {
       },
       { replace: true },
     )
-  const { alternarEnReporte, estaEnReporte } = useAppState()
   const publicado = estaPublicado(medicion)
   const pub = useMemo(() => medicionPublicada(ENTIDAD_PROPIA, medicion), [medicion])
   const repro = useMemo(() => reproducirCampeche(medicion), [medicion])
@@ -80,6 +86,14 @@ export default function SistemaAlertas() {
           />
         </div>
       </div>
+
+      {medicion !== medicionDelPeriodo && (
+        <InlineNotice tone="info">
+          La medición mostrada ({etiquetaPeriodoSda(medicion)}) no corresponde al periodo consultado ({medicionDelPeriodo ? etiquetaPeriodoSda(medicionDelPeriodo) : etiquetaPeriodo(periodoConsulta)}
+          {medicionDelPeriodo ? '' : ': no hay medición publicada para ese periodo'}). Los indicadores son publicaciones trimestrales de SHCP y
+          no se recalculan a otro corte.
+        </InlineNotice>
+      )}
 
       <Tabs
         aria-label="Vista"
