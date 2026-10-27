@@ -47,12 +47,6 @@ export default function Proyeccion() {
   return (
     <div className="flex flex-col gap-6">
       <NavegacionEstrategica />
-      {corteConsulta !== r.corteBase && (
-        <InlineNotice tone="info">
-          La simulación parte siempre del último corte cargado ({monthLabel(r.corteBase).toLowerCase()}). El periodo consultado (
-          {etiquetaPeriodo(periodo)}) no se aplica aquí: proyectar desde un corte pasado mezclaría pagos ya observados con supuestos.
-        </InlineNotice>
-      )}
 
       <MessageBanner level="advertencia" title="Simulación · escenario hipotético">
         Pagos futuros calculados con supuestos declarados sobre datos de demostración. No es una obligación contractual ni un
@@ -70,6 +64,12 @@ export default function Proyeccion() {
           </Button>
         }
       >
+        {corteConsulta !== r.corteBase && (
+          <InlineNotice tone="info" bordered={false}>
+            La simulación parte siempre del último corte cargado ({monthLabel(r.corteBase).toLowerCase()}). El periodo consultado (
+            {etiquetaPeriodo(periodo)}) no se aplica aquí: proyectar desde un corte pasado mezclaría pagos ya observados con supuestos.
+          </InlineNotice>
+        )}
         <div className="flex flex-wrap items-end gap-6">
           <div className="flex flex-col gap-1">
             <Text variant="label-medium" color="on-surface-variant">

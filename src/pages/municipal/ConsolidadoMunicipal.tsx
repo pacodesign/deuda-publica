@@ -52,7 +52,7 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
   return (
     <div className="flex flex-col gap-6">
       <BentoGrid data-no-imprimir className="ds-no-print">
-        <Tile variant="tonal" padding="dense">
+        <Tile as="section" aria-label="Periodo y vista del consolidado municipal">
           <div className="flex flex-wrap items-end gap-4">
             <div className="flex min-w-0 max-w-full flex-col gap-1.5">
               <Text variant="label-medium" color="on-surface-variant" id="vista-cons">
@@ -89,7 +89,7 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
               <AccionesReporte nombreArchivo={nombreArchivo('analisis-municipal', bloque.etiquetaPeriodo)} construirExcel={() => construirLibroEjecutivo(meta, [bloque])} />
             </div>
           </div>
-          <InlineNotice tone="info">
+          <InlineNotice tone="info" bordered={false}>
             Solo entran capturas <strong>validadas o congeladas</strong>; cada municipio cuenta una vez por mes con su versión vigente. Saldos al
             cierre no se suman entre meses; los flujos sí. Los municipios faltantes aparecen sin cifras.
           </InlineNotice>

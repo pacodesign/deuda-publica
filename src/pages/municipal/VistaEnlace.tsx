@@ -99,7 +99,7 @@ export function VistaEnlace({
   return (
     <div className="flex flex-col gap-6">
       <BentoGrid>
-      <Tile variant="tonal" padding="dense">
+      <Tile as="section" aria-label="Municipio y periodo de consulta">
         {selectores}
         <p className="text-xs text-on-surface-variant" aria-live="polite">
           {enviado

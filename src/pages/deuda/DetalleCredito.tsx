@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { BentoGrid, Button, Chip, Icon, Tag, Text, Tile } from '@ds/index'
@@ -209,16 +209,15 @@ export default function DetalleCredito() {
         </div>
       </div>
 
-      <nav aria-label="Secciones del crédito" className="flex flex-wrap gap-2">
-        {SECCIONES_PAGINA.map((s) => (
-          <Chip key={s.id} label={s.label} icon={s.icon} onClick={() => irASeccion(s.id)} />
-        ))}
-      </nav>
-
-      <div className="flex flex-col gap-3">
+      <Tile as="section" aria-label="Periodo de consulta y secciones del expediente">
+        <nav aria-label="Secciones del crédito" className="flex flex-wrap gap-2">
+          {SECCIONES_PAGINA.map((s) => (
+            <Chip key={s.id} label={s.label} icon={s.icon} onClick={() => irASeccion(s.id)} />
+          ))}
+        </nav>
         <PeriodoSelector mostrarComparacion={false} />
         <PeriodoEstadoNotice resuelto={resuelto} />
-      </div>
+      </Tile>
 
       {alCorte && corte ? (
         <BentoGrid>
@@ -255,30 +254,7 @@ export default function DetalleCredito() {
       )}
 
       <BentoGrid>
-      <Tile
-        id="seccion-expediente"
-        tabIndex={-1}
-        title="Expediente del crédito"
-        icon="folder_open"
-        subtitle={`${campos.length} campos · ${pendientes} pendientes de información · cada dato indica su origen`}
-      >
-        <div className="space-y-6">
-          {SECCIONES.map((sec) => (
-            <section key={sec} aria-labelledby={`sec-${sec}`}>
-              <Text variant="title-small" color="on-surface-variant" as="h3" id={`sec-${sec}`} className="mb-3 border-b border-outline-variant pb-2">
-                {sec}
-              </Text>
-              <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
-                {campos
-                  .filter((c) => c.seccion === sec)
-                  .map((c) => (
-                    <CampoFila key={c.id} c={c} />
-                  ))}
-              </dl>
-            </section>
-          ))}
-        </div>
-      </Tile>
+        <ExpedienteCredito key={credito.id} campos={campos} pendientes={pendientes} />
 
         <Tile id="seccion-tasas" tabIndex={-1} title="Historial de sobretasa" icon="history" subtitle="Cada versión con su periodo de vigencia; el corte usa la vigente en esa fecha">
           {corte ? (
@@ -437,6 +413,54 @@ const ETIQUETA_ORIGEN: Record<OrigenDato, string> = {
   prototipo: 'Prototipo (demostración)',
   derivado: 'Derivado del prototipo',
   pendiente: 'Sin fuente',
+}
+
+/** Cada crédito empieza con Identificación; el resto se despliega dentro de la misma tarjeta. */
+function ExpedienteCredito({ campos, pendientes }: { campos: CampoExpediente[]; pendientes: number }) {
+  const [expandido, setExpandido] = useState(false)
+  const contenidoId = useId()
+  return (
+    <Tile
+      id="seccion-expediente"
+      tabIndex={-1}
+      title="Expediente del crédito"
+      icon="folder_open"
+      subtitle={`${campos.length} campos · ${pendientes} pendientes de información · cada dato indica su origen`}
+    >
+      <SeccionCampos seccion={SECCIONES[0]} campos={campos} />
+      <div id={contenidoId} hidden={!expandido} className="space-y-6 print:!block">
+        {SECCIONES.slice(1).map((seccion) => (
+          <SeccionCampos key={seccion} seccion={seccion} campos={campos} />
+        ))}
+      </div>
+      <div className="ds-no-print flex justify-center">
+        <Button
+          variant="tonal"
+          size="small"
+          trailingIcon={expandido ? 'expand_less' : 'expand_more'}
+          aria-expanded={expandido}
+          aria-controls={contenidoId}
+          onClick={() => setExpandido((actual) => !actual)}
+        >
+          {expandido ? 'Ver menos' : 'Ver más'}
+        </Button>
+      </div>
+    </Tile>
+  )
+}
+
+function SeccionCampos({ seccion, campos }: { seccion: CampoExpediente['seccion']; campos: CampoExpediente[] }) {
+  const tituloId = useId()
+  return (
+    <section aria-labelledby={tituloId}>
+      <Text variant="title-small" color="on-surface-variant" as="h3" id={tituloId} className="mb-3 border-b border-outline-variant pb-2">
+        {seccion}
+      </Text>
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
+        {campos.filter((c) => c.seccion === seccion).map((c) => <CampoFila key={c.id} c={c} />)}
+      </dl>
+    </section>
+  )
 }
 
 function CampoFila({ c }: { c: CampoExpediente }) {

@@ -1,0 +1,18 @@
+.contador {
+  display: inline-grid;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.final,
+.animado {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+/* Reserva el ancho del importe final para evitar saltos mientras aumenta el contador. */
+.final { visibility: hidden; }
+.animado { justify-self: end; }
+
+@media (prefers-reduced-motion: reduce), print {
+  .animado { display: none; }
+  .final { visibility: visible; }
+}

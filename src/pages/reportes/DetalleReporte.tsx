@@ -135,7 +135,7 @@ export default function DetalleReporte() {
           <div className="flex flex-col gap-3">
             <PeriodoSelector mostrarComparacion={false} />
             {f02?.periodoAjustado && (
-              <InlineNotice tone="info">
+              <InlineNotice tone="info" bordered={false}>
                 El Formato 02 es trimestral: se genera para el {f02.resuelto.etiqueta.toLowerCase()}, que contiene el periodo elegido.
               </InlineNotice>
             )}

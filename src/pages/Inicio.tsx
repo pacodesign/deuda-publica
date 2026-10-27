@@ -1,10 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { BentoGrid, Button, Card, Icon, SegmentedButton, Tag, Text, Tile } from '@ds/index'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { BentoGrid, Button, Card, Icon, SegmentedButton, Tag, Text, Tile, useTheme } from '@ds/index'
 import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
 import { TablaDatos } from '@/components/charts/ChartFrame'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
+import { ContadorMoneda } from '@/components/ui/ContadorMoneda'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, resumenPeriodo, composicionPorCategoria, composicionAcreedorConCreditos, evolucionSaldoTotal } from '@/data'
@@ -15,6 +16,7 @@ import { AvisoUniverso } from '@/components/ui/Universo'
 import { conciliarFormato02, trazaFlujo, trazaSaldoTotal } from '@/data/trazabilidad'
 import { generarFormato02Institucional } from '@/data/reportes/formato02'
 import { serializarPeriodo } from '@/utils/periodos'
+import { conPeriodo } from '@/navegacion/enlaces'
 import styles from './Inicio.module.css'
 
 const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
@@ -29,7 +31,7 @@ function Variacion({ actual, referencia, etiqueta }: { actual: number; referenci
   return (
     <span>
       {etiqueta}:{' '}
-      <span className="whitespace-nowrap font-medium tabular-nums text-on-surface">
+      <span className={`whitespace-nowrap font-medium tabular-nums ${styles.valorVariacion}`}>
         {signo}
         {formatCurrency(Math.abs(diff))}
       </span>
@@ -80,14 +82,26 @@ function Nivel({ id, titulo, detalle, children }: { id: string; titulo: string; 
  */
 export default function Inicio() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { theme } = useTheme()
   const { periodo, compararAnioAnterior, seleccionReporte } = useAppState()
+  const periodoActual = serializarPeriodo(periodo)
+  const [periodoEntrada] = useState(periodoActual)
   const [vistaEvolucion, setVistaEvolucion] = useState<'grafica' | 'tabla'>('grafica')
+  const vistaDistribucion = searchParams.get('distribucion') === 'creditos' ? 'creditos' : 'acreedores'
   const resumen = useMemo(() => resumenPeriodo(periodo), [periodo])
   const { resuelto, comparativo } = resumen
   const corteSaldo = resuelto.corteSaldo
 
   const porCategoria = useMemo(() => (corteSaldo ? composicionPorCategoria(corteSaldo) : []), [corteSaldo])
   const porAcreedor = useMemo(() => (corteSaldo ? composicionAcreedorConCreditos(corteSaldo) : []), [corteSaldo])
+  const porCredito = useMemo(
+    () => porAcreedor
+      .flatMap((a) => a.creditos.map((c) => ({ ...c, acreedor: a.acreedor })))
+      .filter((c) => c.saldo > 0)
+      .sort((a, b) => b.saldo - a.saldo),
+    [porAcreedor],
+  )
   const evolucion = useMemo(() => {
     if (!corteSaldo) return []
     const desde = addMonths(corteSaldo, -23)
@@ -129,21 +143,11 @@ export default function Inicio() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Universo: deuda estatal del Poder Ejecutivo; lo municipal es un módulo aparte y no se suma. */}
-      <AvisoUniverso
-        universo="estatal"
-        accion={
-          <Button variant="outlined" size="small" icon="location_city" href="/municipal">
-            Municipios · flujo conceptual
-          </Button>
-        }
-      />
-
       {/* Contexto: periodo consultado y estado de los datos. */}
-      <div className="flex flex-col gap-3">
+      <Tile as="section" aria-label="Periodo de consulta">
         <PeriodoSelector />
-        <PeriodoEstadoNotice resuelto={resuelto} />
-      </div>
+        <PeriodoEstadoNotice resuelto={resuelto} bordered={false} />
+      </Tile>
 
       {sinDatos ? (
         <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
@@ -151,32 +155,40 @@ export default function Inicio() {
         <>
           {/* NIVEL 1 · existencia al corte: el dato dominante. */}
           <BentoGrid>
-            <Tile as="section" aria-labelledby="titulo-saldo" className={styles.heroe}>
+            <Tile
+              as="section"
+              aria-labelledby="titulo-saldo"
+              className={`${styles.heroe} ${styles.kpiFlujo}`}
+              style={{
+                '--inicio-heroe-fondo': theme.light.primary,
+                '--inicio-heroe-texto': theme.light['on-primary'],
+              } as CSSProperties}
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1">
                     <Text variant="title-medium" as="h2" id="titulo-saldo">
                       Saldo insoluto total · deuda estatal
                     </Text>
-                    <FichaBoton fichaId="saldo-insoluto" />
+                    <FichaBoton fichaId="saldo-insoluto" className={styles.infoHeroe} presentacion="dialogo" />
                   </div>
-                  <Text variant="body-medium" color="on-surface-variant">
+                  <Text variant="body-medium" className={styles.contextoHeroe}>
                     {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)}
                   </Text>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Tag label="Existencia al cierre · no se suma entre periodos" icon="inventory_2" />
+                  <Tag label="Existencia al cierre · no se suma entre periodos" icon="inventory_2" className={styles.etiquetaHeroe} />
                   <Tag label="Demostración · datos no oficiales" icon="science" tone="warning" />
                 </div>
               </div>
 
               <p className={styles.cifraPrincipal}>
-                <span className="tabular-nums">{formatCurrency(resumen.saldoAlCierre!)}</span>
+                <ContadorMoneda valor={resumen.saldoAlCierre!} periodoEntrada={periodoEntrada} periodoActual={periodoActual} />
                 <span className={styles.unidad}>MXN</span>
               </p>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Text variant="body-medium" color="on-surface-variant" as="div">
+                <Text variant="body-medium" className={styles.contextoHeroe} as="div">
                   {resumen.creditosActivos ?? 0} créditos vigentes o próximos a vencer
                   {compararAnioAnterior && (
                     <>
@@ -193,13 +205,15 @@ export default function Inicio() {
                   <PanelTrazabilidad
                     traza={trazaSaldo}
                     etiquetaBoton="¿De dónde sale este saldo?"
+                    presentacion="dialogo"
+                    botonClassName={styles.accionHeroePrincipal}
                     // Solo se concilia cuando el Formato 02 tiene el mismo corte que el saldo mostrado.
                     conciliacion={conciliacionF02 && conciliacionF02.corte === corteSaldo ? conciliacionF02 : null}
                   />
-                  <Button variant="text" size="small" icon="donut_large" href="/composicion">
+                  <Button variant="text" size="small" icon="donut_large" href="/composicion" className={styles.accionHeroe}>
                     Composición
                   </Button>
-                  <Button variant="text" size="small" icon="account_balance" href="/deuda?vista=bancos">
+                  <Button variant="text" size="small" icon="account_balance" href="/deuda?vista=bancos" className={styles.accionHeroe}>
                     Saldo por banco y créditos
                   </Button>
                 </div>
@@ -218,15 +232,15 @@ export default function Inicio() {
                 { id: 'capital', titulo: 'Amortizaciones de capital', ficha: 'amortizaciones-periodo', valor: resumen.flujos.capital, ref: flujosRef?.flujos.capital ?? null, consulta: 'Amortizaciones' },
                 { id: 'intereses', titulo: 'Intereses pagados', ficha: 'intereses-periodo', valor: resumen.flujos.intereses, ref: flujosRef?.flujos.intereses ?? null, consulta: 'Intereses' },
               ].map((f) => (
-                <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`}>
+                <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`} className={styles.kpiFlujo}>
                   <div className="flex items-center gap-1">
                     <Text variant="title-small" color="on-surface-variant" as="h3" id={`titulo-${f.id}`}>
                       {f.titulo}
                     </Text>
-                    <FichaBoton fichaId={f.ficha} />
+                    <FichaBoton fichaId={f.ficha} presentacion="dialogo" />
                   </div>
                   <p className={styles.cifraSecundaria}>
-                    <span className="tabular-nums">{formatCurrency(f.valor)}</span>
+                    <ContadorMoneda valor={f.valor} periodoEntrada={periodoEntrada} periodoActual={periodoActual} />
                     <span className={styles.unidad}>MXN</span>
                   </p>
                   <Text variant="body-small" color="on-surface-variant" as="div">
@@ -239,7 +253,7 @@ export default function Inicio() {
                     )}
                   </Text>
                   <div className="-mb-2 -ml-3 mt-auto flex flex-wrap">
-                    <PanelTrazabilidad traza={f.id === 'capital' ? trazaCapital : trazaIntereses} etiquetaBoton="Composición" />
+                    <PanelTrazabilidad traza={f.id === 'capital' ? trazaCapital : trazaIntereses} etiquetaBoton="Composición" presentacion="dialogo" />
                     <Button variant="text" size="small" trailingIcon="arrow_forward" href={`/pagos?consulta=${f.consulta}&agrupar=Banco`}>
                       {f.id === 'capital' ? 'Capital pagado por banco' : 'Intereses pagados por banco'}
                     </Button>
@@ -258,20 +272,39 @@ export default function Inicio() {
                 padding="none"
                 as="section"
                 aria-labelledby="titulo-acreedor"
-                title={<span id="titulo-acreedor">Por acreedor</span>}
+                title={<span id="titulo-acreedor">{vistaDistribucion === 'acreedores' ? 'Por acreedor' : 'Por crédito'}</span>}
                 headingLevel={3}
-                subtitle="Selecciona un acreedor para ver sus créditos"
+                subtitle={vistaDistribucion === 'acreedores' ? 'Selecciona un acreedor para ver sus créditos' : 'Créditos con saldo al corte · selecciona uno para abrir su expediente'}
               >
-                <div className={`${styles.tabla} ${styles.sinCol2Movil}`}>
+                <div className="px-4">
+                  <SegmentedButton
+                    size="small"
+                    aria-label="Desglose de la distribución del saldo"
+                    options={[
+                      { value: 'acreedores', label: 'Acreedores', icon: 'account_balance' },
+                      { value: 'creditos', label: 'Créditos', icon: 'request_quote' },
+                    ]}
+                    value={vistaDistribucion}
+                    onChange={(vista) => setSearchParams((prev) => {
+                      const next = new URLSearchParams(prev)
+                      if (vista === 'creditos') next.set('distribucion', vista)
+                      else next.delete('distribucion')
+                      next.set('periodo', periodoActual)
+                      return next
+                    }, { replace: true })}
+                  />
+                </div>
+                <div className={`${styles.tabla} ${vistaDistribucion === 'acreedores' ? styles.sinCol2Movil : ''}`}>
+                  {vistaDistribucion === 'acreedores' ? (
                   <TablaDatos
                     columnas={[
                       {
                         header: 'Acreedor',
                         render: (a) => (
-                          <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?banco=${encodeURIComponent(a.acreedor)}&vista=creditos`)}>
+                          <Link className={styles.enlaceFila} to={conPeriodo(`/deuda?banco=${encodeURIComponent(a.acreedor)}&vista=creditos`, periodoActual)}>
                             {a.acreedor}
                             <span className="ds-visually-hidden"> · ver créditos</span>
-                          </button>
+                          </Link>
                         ),
                       },
                       { header: 'Créditos con saldo', align: 'right', render: (a) => a.creditos.filter((c) => !c.liquidado).length },
@@ -291,6 +324,38 @@ export default function Inicio() {
                     filaKey={(a) => a.acreedor}
                     total={['Total', porAcreedor.reduce((s, a) => s + a.creditos.filter((c) => !c.liquidado).length, 0), formatCurrency(resumen.saldoAlCierre!), '100.0 %']}
                   />
+                  ) : (
+                    <TablaDatos
+                      columnas={[
+                        {
+                          header: 'Crédito',
+                          render: (c) => (
+                            <div className="flex flex-col gap-0.5">
+                              <Link className={styles.enlaceFila} to={conPeriodo(`/deuda/${c.id}`, periodoActual)}>
+                                {c.nombre}
+                                <span className="ds-visually-hidden"> · abrir expediente</span>
+                              </Link>
+                              <span className="text-xs text-on-surface-variant">{c.acreedor}</span>
+                            </div>
+                          ),
+                        },
+                        { header: 'Saldo', align: 'right', render: (c) => formatCurrency(c.saldo) },
+                        {
+                          header: '% del total',
+                          align: 'right',
+                          render: (c) => (
+                            <span className="inline-flex items-center justify-end gap-2">
+                              <Proporcion valor={c.porcentaje} />
+                              {pct(c.porcentaje)}
+                            </span>
+                          ),
+                        },
+                      ]}
+                      filas={porCredito}
+                      filaKey={(c) => c.id}
+                      total={['Total', formatCurrency(resumen.saldoAlCierre!), '100.0 %']}
+                    />
+                  )}
                 </div>
               </Tile>
 
@@ -397,6 +462,16 @@ export default function Inicio() {
       </Nivel>
 
       <SimulatedDataNotice />
+
+      {/* Universo: deuda estatal del Poder Ejecutivo; lo municipal es un módulo aparte y no se suma. */}
+      <AvisoUniverso
+        universo="estatal"
+        accion={
+          <Button variant="outlined" size="small" icon="location_city" href="/municipal">
+            Municipios · flujo conceptual
+          </Button>
+        }
+      />
     </div>
   )
 }

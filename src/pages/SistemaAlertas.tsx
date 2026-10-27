@@ -64,29 +64,30 @@ export default function SistemaAlertas() {
           Indicadores del Sistema de Alertas de {ENTIDAD_PROPIA} tal como los publica SHCP, con un recálculo propio separado
           para verificar que el método es reproducible. El prototipo no calcula un semáforo propio.
         </Text>
-        <div className="flex min-w-0 max-w-full flex-col gap-1.5">
-          <Text variant="label-medium" color="on-surface-variant" id="medicion-label">
-            Medición
-          </Text>
-          <SegmentedButton
-            aria-labelledby="medicion-label"
-            options={PERIODOS_SDA_CONSULTA.map((p) => ({
-              value: p,
-              label: `${etiquetaPeriodoSda(p)}${estaPublicado(p) ? '' : ' · sin archivo'}`,
-            }))}
-            value={medicion}
-            onChange={setMedicion}
-          />
-        </div>
+        <Tile as="section" aria-label="Medición del Sistema de Alertas">
+          <div className="flex min-w-0 max-w-full flex-col gap-1.5">
+            <Text variant="label-medium" color="on-surface-variant" id="medicion-label">
+              Medición
+            </Text>
+            <SegmentedButton
+              aria-labelledby="medicion-label"
+              options={PERIODOS_SDA_CONSULTA.map((p) => ({
+                value: p,
+                label: `${etiquetaPeriodoSda(p)}${estaPublicado(p) ? '' : ' · sin archivo'}`,
+              }))}
+              value={medicion}
+              onChange={setMedicion}
+            />
+          </div>
+          {medicion !== medicionDelPeriodo && (
+            <InlineNotice tone="info" bordered={false}>
+              La medición mostrada ({etiquetaPeriodoSda(medicion)}) no corresponde al periodo consultado ({medicionDelPeriodo ? etiquetaPeriodoSda(medicionDelPeriodo) : etiquetaPeriodo(periodoConsulta)}
+              {medicionDelPeriodo ? '' : ': no hay medición publicada para ese periodo'}). Los indicadores son publicaciones trimestrales de SHCP y
+              no se recalculan a otro corte.
+            </InlineNotice>
+          )}
+        </Tile>
       </div>
-
-      {medicion !== medicionDelPeriodo && (
-        <InlineNotice tone="info">
-          La medición mostrada ({etiquetaPeriodoSda(medicion)}) no corresponde al periodo consultado ({medicionDelPeriodo ? etiquetaPeriodoSda(medicionDelPeriodo) : etiquetaPeriodo(periodoConsulta)}
-          {medicionDelPeriodo ? '' : ': no hay medición publicada para ese periodo'}). Los indicadores son publicaciones trimestrales de SHCP y
-          no se recalculan a otro corte.
-        </InlineNotice>
-      )}
 
       <div className="flex flex-col gap-6">
       {!publicado || !pub || !fuente ? (

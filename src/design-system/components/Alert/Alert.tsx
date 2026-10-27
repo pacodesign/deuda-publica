@@ -19,6 +19,8 @@ export interface AlertProps {
   children?: ReactNode;
   /** subtle = superficie neutra con acento de color (default) · strong = contenedor tonal de color. */
   emphasis?: 'subtle' | 'strong';
+  /** Mostrar borde y acento lateral. */
+  bordered?: boolean;
   icon?: string;
   /** Acciones (normalmente Button variant="text"). */
   action?: ReactNode;
@@ -26,11 +28,11 @@ export interface AlertProps {
   className?: string;
 }
 
-export function Alert({ tone = 'info', title, children, emphasis = 'subtle', icon, action, onClose, className }: AlertProps) {
+export function Alert({ tone = 'info', title, children, emphasis = 'subtle', bordered = true, icon, action, onClose, className }: AlertProps) {
   return (
     <div
       role={tone === 'error' || tone === 'warning' ? 'alert' : 'status'}
-      className={cx(styles.alert, styles[emphasis], className)}
+      className={cx(styles.alert, styles[emphasis], !bordered && styles.borderless, className)}
       style={{
         '--_accent': `var(--md-sys-color-${tone})`,
         '--_container': `var(--md-sys-color-${tone}-container)`,

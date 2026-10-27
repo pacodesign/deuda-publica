@@ -33,14 +33,8 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <InlineNotice tone="info">
-        Comparación dentro de la medición {etiquetaPeriodoSda(medicion)}: todas las entidades vienen del mismo archivo de SHCP,
-        con la misma definición y el mismo corte. No se mezclan trimestres. La mediana nacional la calcula el prototipo con los
-        valores publicados; el orden de menor a mayor no implica una calificación.
-      </InlineNotice>
-
       <BentoGrid>
-      <Tile variant="tonal" padding="dense">
+      <Tile as="section" aria-label="Entidades de referencia del comparativo">
         <fieldset className="m-0 border-0 p-0">
           <legend className="p-0">
             <Text variant="title-small" as="span">
@@ -71,6 +65,11 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
             })}
           </div>
         </fieldset>
+        <InlineNotice tone="info" bordered={false}>
+          Comparación dentro de la medición {etiquetaPeriodoSda(medicion)}: todas las entidades vienen del mismo archivo de SHCP,
+          con la misma definición y el mismo corte. No se mezclan trimestres. La mediana nacional la calcula el prototipo con los
+          valores publicados; el orden de menor a mayor no implica una calificación.
+        </InlineNotice>
       </Tile>
 
       {INDICADORES_SDA.map((d) => {

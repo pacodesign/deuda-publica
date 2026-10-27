@@ -43,8 +43,26 @@ export default function CostoFinanciero() {
           Costo financiero descriptivo de la cartera y de cada crédito: lo pagado (capital e intereses), la tasa vigente al
           cierre y los cambios contractuales. La tasa implícita anualizada es una estimación y se señala como tal.
         </Text>
-        <PeriodoSelector mostrarComparacion={false} />
-        <PeriodoEstadoNotice resuelto={resuelto} />
+        <Tile as="section" aria-label="Periodo de consulta y frecuencia de la serie">
+          <div className="flex flex-wrap items-end gap-4">
+            <PeriodoSelector mostrarComparacion={false} />
+            <div className="flex min-w-0 max-w-full flex-col gap-1.5">
+              <Text variant="label-medium" color="on-surface-variant" id="granularidad-label">
+                Serie de la cartera
+              </Text>
+              <SegmentedButton
+                aria-labelledby="granularidad-label"
+                options={[
+                  { value: 'trimestre', label: 'Trimestral' },
+                  { value: 'anio', label: 'Anual' },
+                ]}
+                value={granularidad}
+                onChange={(g) => setGranularidad(g as Granularidad)}
+              />
+            </div>
+          </div>
+          <PeriodoEstadoNotice resuelto={resuelto} />
+        </Tile>
       </div>
 
       <InlineNotice tone="info">
@@ -80,20 +98,6 @@ export default function CostoFinanciero() {
           </BentoGrid>
 
           <Text variant="title-medium" as="h2">Evolución histórica y detalle</Text>
-          <div className="flex min-w-0 max-w-full flex-col gap-1.5">
-            <Text variant="label-medium" color="on-surface-variant" id="granularidad-label">
-              Serie de la cartera
-            </Text>
-            <SegmentedButton
-              aria-labelledby="granularidad-label"
-              options={[
-                { value: 'trimestre', label: 'Trimestral' },
-                { value: 'anio', label: 'Anual' },
-              ]}
-              value={granularidad}
-              onChange={(g) => setGranularidad(g as Granularidad)}
-            />
-          </div>
 
           <BentoGrid>
           {bloqueCartera ? (

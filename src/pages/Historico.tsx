@@ -29,11 +29,11 @@ export default function Historico() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <Text variant="body-medium" color="on-surface-variant" className="max-w-xl">
-          Consulta el estado de la deuda tal como se veía en una fecha pasada. La información histórica se
-          consulta, no se modifica: cada corte es una fotografía independiente.
-        </Text>
+      <Text variant="body-medium" color="on-surface-variant" className="max-w-xl">
+        Consulta el estado de la deuda tal como se veía en una fecha pasada. La información histórica se
+        consulta, no se modifica: cada corte es una fotografía independiente.
+      </Text>
+      <Tile as="section" aria-label="Fecha de corte de la consulta histórica">
         <div>
           <Select label="Fecha de corte" value={corteId ?? ''} onChange={(e) => setCorteId(e.target.value)}>
             {!corteId && (
@@ -48,16 +48,17 @@ export default function Historico() {
             ))}
           </Select>
         </div>
-      </div>
+        {foto && corte && (
+          <InlineNotice tone="info" bordered={false}>
+            {periodo.tipo !== 'mes' && `Periodo consultado: ${etiquetaPeriodo(periodo)}. `}Fotografía al cierre de {corte.label.toLowerCase()}. Una nueva carga no modifica este corte ni los anteriores.
+          </InlineNotice>
+        )}
+      </Tile>
 
       {!foto || !corte ? (
         <EmptyState title="Sin información para este periodo" description="Elige una fecha de corte disponible." />
       ) : (
       <>
-      <InlineNotice tone="info">
-        {periodo.tipo !== 'mes' && `Periodo consultado: ${etiquetaPeriodo(periodo)}. `}Fotografía al cierre de {corte.label.toLowerCase()}. Una nueva carga no modifica este corte ni los anteriores.
-      </InlineNotice>
-
       <BentoGrid>
         <StatCard span={4} spanMedium={2} label="Saldo insoluto al cierre" value={formatCurrency(foto.saldoTotal)} hint={`Existencia al cierre de ${corte.label.toLowerCase()}`} />
         <StatCard
