@@ -10,6 +10,10 @@ import { useAppState } from '@/context/AppStateContext'
 import { CORTES, resumenPeriodo, composicionPorCategoria, composicionAcreedorConCreditos, evolucionSaldoTotal } from '@/data'
 import { formatCurrency } from '@/utils/format'
 import { addMonths, monthLabel, monthShortLabel } from '@/utils/dates'
+import { PanelTrazabilidad } from '@/components/trazabilidad/PanelTrazabilidad'
+import { conciliarFormato02, trazaFlujo, trazaSaldoTotal } from '@/data/trazabilidad'
+import { generarFormato02Institucional } from '@/data/reportes/formato02'
+import { serializarPeriodo } from '@/utils/periodos'
 import styles from './Inicio.module.css'
 
 const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
@@ -102,6 +106,26 @@ export default function Inicio() {
   const saldoRef = comparativo.saldoReferencia
   const sinDatos = resuelto.estado === 'no-disponible' || corteSaldo === null || resumen.saldoAlCierre === null
 
+  // Trazabilidad: composición de cada cifra y conciliación del saldo con el Formato 02 (mismos cálculos, sin ajustes).
+  const trazaSaldoBase = useMemo(() => trazaSaldoTotal(periodo, resumen.saldoAlCierre), [periodo, resumen.saldoAlCierre])
+  const trazaCapital = useMemo(() => trazaFlujo(periodo, 'capital', resumen.flujos.capital), [periodo, resumen.flujos.capital])
+  const trazaIntereses = useMemo(() => trazaFlujo(periodo, 'intereses', resumen.flujos.intereses), [periodo, resumen.flujos.intereses])
+  const conciliacionF02 = useMemo(() => {
+    const f = generarFormato02Institucional(periodo)
+    return f ? { titulo: 'Formato 02', href: `/reportes/formato-02?periodo=${serializarPeriodo(periodo)}`, c: conciliarFormato02(f), corte: f.corteSaldo } : null
+  }, [periodo])
+  // El Formato 02 es trimestral: si su corte no es el del saldo mostrado, no se compara (se explica por qué).
+  const trazaSaldo =
+    conciliacionF02 && conciliacionF02.corte !== corteSaldo
+      ? {
+          ...trazaSaldoBase,
+          avisos: [
+            ...trazaSaldoBase.avisos,
+            `El Formato 02 se genera por trimestre (corte de ${mesMin(conciliacionF02.corte)}); con este periodo no se concilia directamente con el saldo mostrado.`,
+          ],
+        }
+      : trazaSaldoBase
+
   return (
     <div className="flex flex-col gap-8">
       {/* Contexto: periodo consultado y estado de los datos. */}
@@ -155,6 +179,12 @@ export default function Inicio() {
                   )}
                 </Text>
                 <div className="flex flex-wrap gap-2">
+                  <PanelTrazabilidad
+                    traza={trazaSaldo}
+                    etiquetaBoton="¿De dónde sale este saldo?"
+                    // Solo se concilia cuando el Formato 02 tiene el mismo corte que el saldo mostrado.
+                    conciliacion={conciliacionF02 && conciliacionF02.corte === corteSaldo ? conciliacionF02 : null}
+                  />
                   <Button variant="text" size="small" icon="donut_large" href="/composicion">
                     Composición
                   </Button>
@@ -197,7 +227,8 @@ export default function Inicio() {
                       </>
                     )}
                   </Text>
-                  <div className="-mb-2 -ml-3 mt-auto">
+                  <div className="-mb-2 -ml-3 mt-auto flex flex-wrap">
+                    <PanelTrazabilidad traza={f.id === 'capital' ? trazaCapital : trazaIntereses} etiquetaBoton="Composición" />
                     <Button variant="text" size="small" trailingIcon="arrow_forward" href={`/pagos?consulta=${f.consulta}&agrupar=Banco`}>
                       {f.id === 'capital' ? 'Capital pagado por banco' : 'Intereses pagados por banco'}
                     </Button>

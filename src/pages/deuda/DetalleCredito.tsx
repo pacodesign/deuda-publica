@@ -13,6 +13,8 @@ import { TasaLineChart } from '@/components/charts/TasaLineChart'
 import { TablaDatos, type ColumnaTabla } from '@/components/charts/ChartFrame'
 import { useAppState } from '@/context/AppStateContext'
 import { MarcaNivel, NIVELES } from '@/navegacion/niveles'
+import { PanelTrazabilidad } from '@/components/trazabilidad/PanelTrazabilidad'
+import { trazaSaldoCredito } from '@/data/trazabilidad'
 import { hrefExplorador } from '@/navegacion/contexto'
 import {
   creditoPorId,
@@ -225,6 +227,11 @@ export default function DetalleCredito() {
             value={formatCurrency(alCorte.saldo)}
             hint={`Al cierre de ${mesMin(corte)}`}
             icon={<FichaBoton fichaId="saldo-insoluto" />}
+            detail={
+              <div className="-my-1 -ml-3 flex flex-wrap items-center gap-2">
+                <PanelTrazabilidad traza={trazaSaldoCredito(credito, corte)} etiquetaBoton="Composición por disposición" />
+              </div>
+            }
           />
           <StatCard
             label="Tasa integrada vigente"

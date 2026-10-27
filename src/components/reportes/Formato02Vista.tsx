@@ -1,3 +1,5 @@
+import { ConciliacionVista, EstadoCifraTag } from '@/components/trazabilidad/PanelTrazabilidad'
+import { conciliarFormato02 } from '@/data/trazabilidad'
 import type { Formato02, TotalesF02, FilaCreditoF02 } from '@/data/reportes/formato02'
 import { formatearCelda } from './TablaBloqueVista'
 import { formatDate } from '@/utils/format'
@@ -43,6 +45,7 @@ function FilaCredito({ f }: { f: FilaCreditoF02 }) {
 
 /** Vista del Formato 02 con la estructura de la hoja del área. */
 export function Formato02Vista({ f }: { f: Formato02 }) {
+  const conciliacion = conciliarFormato02(f)
   const columnas = [
     'Acreedor',
     'No. de crédito',
@@ -115,27 +118,27 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
         </table>
       </div>
 
-      <div className="no-cortar grid grid-cols-1 gap-3 rounded-md bg-surface-container-low px-4 py-3 text-xs sm:grid-cols-3">
-        <div>
-          <div className="text-[10px] uppercase tracking-wide text-on-surface-variant">Saldo total en la plataforma</div>
-          <div className="font-semibold tabular-nums">{m(f.conciliacion.saldoPlataforma)}</div>
+      <section className="no-cortar flex flex-col gap-2 rounded-md bg-surface-container-low px-4 py-3 text-xs" aria-labelledby="f02-conciliacion">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="f02-conciliacion" className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
+            Conciliación con el saldo de la plataforma
+          </h3>
+          <EstadoCifraTag estado={conciliacion.estado} />
         </div>
-        <div>
-          <div className="text-[10px] uppercase tracking-wide text-on-surface-variant">Consolidado del formato</div>
-          <div className="font-semibold tabular-nums">{m(f.conciliacion.saldoFormato)}</div>
-        </div>
-        <div>
-          <div className="text-[10px] uppercase tracking-wide text-on-surface-variant">Diferencia</div>
-          <div className="font-semibold tabular-nums">{m(f.conciliacion.diferencia)}</div>
-        </div>
-        <p className="text-on-surface-variant sm:col-span-3">{f.conciliacion.explicacion}</p>
-      </div>
+        <ConciliacionVista c={conciliacion} compacta />
+        <ul className="space-y-0.5 text-on-surface">
+          {conciliacion.motivos.map((m) => (
+            <li key={m}>• {m}</li>
+          ))}
+        </ul>
+        <p className="text-on-surface-variant">{f.conciliacion.explicacion}</p>
+      </section>
 
       <ul className="space-y-0.5 text-[10.5px] text-on-surface-variant">
         {f.notas.map((n) => (
           <li key={n}>• {n}</li>
         ))}
-        <li>• Dif. conciliación = saldo al corte − (saldo anterior + endeudamiento − desendeudamiento); refleja redondeo de centavos.</li>
+        <li>• Dif. conciliación = saldo al corte − (saldo anterior + endeudamiento − desendeudamiento). Se muestra sin ajustar; el modelo la atribuye al redondeo de centavos de los pagos (pendiente de confirmar con SAFIN).</li>
       </ul>
     </div>
   )

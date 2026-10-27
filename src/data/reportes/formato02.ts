@@ -38,7 +38,7 @@ export interface FilaCreditoF02 {
   vencimiento: string
   /**
    * saldo al corte − (saldo anterior + endeudamiento − desendeudamiento).
-   * Distinto de 0 por redondeo de centavos en los pagos; null si no hay saldo anterior.
+   * Puede ser distinto de 0 (centavos); el modelo lo atribuye al redondeo de los pagos, pendiente de confirmar. null si no hay saldo anterior.
    */
   diferenciaConciliacion: number | null
 }
@@ -197,6 +197,10 @@ export function generarFormato02Institucional(
   const consolidado = sumarTotales(secciones.filter((s) => s.sumaEnConsolidado).map((s) => s.total))
   const saldoPlataforma = totalSaldoEnCorte(corte)
   const diferencia = saldoPlataforma - consolidado.saldoAlCorte
+  // La explicación se calcula (no se supone): diferencia vs saldo de las secciones que el formato no suma.
+  const excluido = secciones.filter((s) => !s.sumaEnConsolidado).reduce((t, s) => t + s.total.saldoAlCorte, 0)
+  const centavos = (v: number) => Math.round(v * 100)
+  const residuo = (centavos(diferencia) - centavos(excluido)) / 100
 
   return {
     resuelto,
@@ -222,9 +226,11 @@ export function generarFormato02Institucional(
       saldoFormato: consolidado.saldoAlCorte,
       diferencia,
       explicacion:
-        diferencia === 0
+        centavos(diferencia) === 0
           ? 'El consolidado coincide con el saldo total de la plataforma.'
-          : 'La diferencia corresponde a los bonos cupón cero, que la plataforma incluye en el saldo total y el formato excluye del consolidado.',
+          : residuo === 0
+            ? 'La diferencia es igual, al centavo, al saldo de los bonos cupón cero, que la plataforma incluye en el saldo total y el formato excluye del consolidado (nota 3).'
+            : `De la diferencia, ${excluido.toFixed(2)} pesos corresponden a los bonos cupón cero excluidos por el formato; quedan ${residuo.toFixed(2)} pesos sin explicar (se muestran sin ajustar).`,
     },
     notas: [
       'Flujos (endeudamiento, desendeudamiento e intereses) acumulados de enero al corte.',

@@ -69,7 +69,7 @@ export default function DetalleReporte() {
         ],
         notasMetodologicas: notasMetodologicas(
           NOTAS_METODOLOGICAS_BASE,
-          f02 ? [...f02.notas, f02.conciliacion.explicacion, 'Dif. conciliación = saldo al corte − (saldo anterior + endeudamiento − desendeudamiento); refleja redondeo de centavos.'] : [],
+          f02 ? [...f02.notas, f02.conciliacion.explicacion, 'Dif. conciliación = saldo al corte − (saldo anterior + endeudamiento − desendeudamiento). Se muestra sin ajustar; el modelo la atribuye al redondeo de centavos de los pagos (pendiente de confirmar con SAFIN).'] : [],
           f01 ? ['Capital pagado en el periodo: suma de amortizaciones de los meses del periodo.'] : [],
         ),
         firmantes: firmantesDelDocumento(firmantes),
