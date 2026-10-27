@@ -1,19 +1,123 @@
-import { Outlet } from 'react-router-dom'
-import { Sidebar } from './Sidebar'
-import { Header } from './Header'
+import { useRef, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Button, Drawer, Icon, IconButton, NavigationList, Tag, Text } from '@ds/index'
+import { useAppState } from '@/context/AppStateContext'
+import { CORTES } from '@/data'
+import { getModuleTitle } from '@/utils/routeTitles'
+import { usePageTitle } from '@/shared/usePageTitle'
+import { useRouteFocus } from '@/shared/useRouteFocus'
+import { SECCIONES, seccionActiva } from './navegacion'
+import { SelectorTema } from './SelectorTema'
+import styles from './shell.module.css'
 
+/** Shell de la app (design system): barra superior, navegación lateral o Drawer, y título de página sobre el lienzo. */
 export function AppLayout() {
+  const { pathname } = useLocation()
+  const { usuario, corteSistema, seleccionReporte } = useAppState()
+  const [drawerAbierto, setDrawerAbierto] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
+  useRouteFocus(mainRef)
+  const titulo = getModuleTitle(pathname)
+  usePageTitle(titulo)
+  const corte = CORTES.find((c) => c.id === corteSistema)
+
+  const items = SECCIONES.map(({ id, href, label, icon }) => ({ id, href, label, icon }))
+  const nav = (onNavigate?: () => void) => (
+    <NavigationList items={items} activeId={seccionActiva(pathname)} aria-label="Navegación principal" onNavigate={onNavigate} />
+  )
+
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-surface-container-low print:block print:h-auto print:overflow-visible print:bg-tile">
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col print:block">
-        <Header />
-        <main className="flex-1 overflow-y-auto print:overflow-visible">
-          <div className="mx-auto max-w-[1400px] px-6 py-6 print:max-w-none print:p-0">
-            <Outlet />
+    <div className={styles.shell}>
+      <a href="#contenido" className="ds-skip-link" onClick={(e) => (e.preventDefault(), mainRef.current?.focus())}>
+        Saltar al contenido
+      </a>
+      <header className={`${styles.header} ds-no-print`} data-no-imprimir>
+        <IconButton icon="menu" label="Abrir menú de navegación" className={styles.menuBtn} onClick={() => setDrawerAbierto(true)} aria-expanded={drawerAbierto} />
+        <Link to="/" className={styles.brand}>
+          <span className={styles.monograma} aria-hidden>
+            <Icon name="account_balance" />
+          </span>
+          <span className={styles.brandText}>
+            <Text variant="title-small" as="span">
+              Deuda Pública
+            </Text>
+            <Text variant="body-small" color="on-surface-variant" as="span">
+              Plataforma de consulta · prototipo
+            </Text>
+          </span>
+        </Link>
+        <div className={styles.headerEnd}>
+          {seleccionReporte.length > 0 && (
+            <Button
+              variant="tonal"
+              size="small"
+              icon="playlist_add_check"
+              href="/reportes/ejecutivo"
+              title={seleccionReporte.map((e) => `${e.titulo} · ${e.etiquetaPeriodo}`).join('\n')}
+            >
+              {`Para reporte: ${seleccionReporte.length}`}
+            </Button>
+          )}
+          <span className={styles.corte}>
+            <Tag label={`Corte activo: ${corte?.label ?? '—'}`} icon="event" />
+          </span>
+          <SelectorTema />
+          <div className={styles.usuario}>
+            <span className={styles.avatar} aria-hidden>
+              <Icon name="person" size={20} />
+            </span>
+            <span className={styles.usuarioTexto}>
+              <Text variant="label-large" as="span">
+                {usuario.nombre}
+              </Text>
+              <Text variant="body-small" color="on-surface-variant" as="span">
+                {usuario.rol}
+              </Text>
+            </span>
           </div>
-        </main>
-      </div>
+        </div>
+      </header>
+
+      <aside className={`${styles.aside} ds-no-print`} data-no-imprimir>
+        {nav()}
+        <AvisoDemostracion />
+      </aside>
+
+      <Drawer open={drawerAbierto} onClose={() => setDrawerAbierto(false)} label="Menú de navegación" className="ds-no-print">
+        <div className={styles.drawerHead}>
+          <Text variant="title-small" as="p">
+            Deuda Pública
+          </Text>
+          <IconButton icon="close" label="Cerrar menú" onClick={() => setDrawerAbierto(false)} />
+        </div>
+        {nav(() => setDrawerAbierto(false))}
+        <AvisoDemostracion />
+      </Drawer>
+
+      <main id="contenido" ref={mainRef} tabIndex={-1} className={styles.main}>
+        <div className={styles.contenido}>
+          <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
+            <Text variant="headline-small" as="h1">
+              {titulo}
+            </Text>
+            <Text variant="body-medium" color="on-surface-variant">
+              Información actualizada al {corte?.label.toLowerCase()}
+            </Text>
+          </div>
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  )
+}
+
+function AvisoDemostracion() {
+  return (
+    <div className={styles.aviso}>
+      <Tag label="Demostración" icon="science" tone="warning" />
+      <Text variant="body-small" color="on-surface-variant">
+        Datos no oficiales, simulados para validar la experiencia.
+      </Text>
     </div>
   )
 }
