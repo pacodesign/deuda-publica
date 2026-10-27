@@ -1,0 +1,33 @@
+.panel {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(440px, 100vw);
+  max-width: 100vw;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+}
+.panel::backdrop { background: rgb(from var(--md-sys-color-scrim) r g b / 0.32); }
+.panel[open] { animation: entrar var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate); }
+.superficie {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--md-sys-shape-corner-large) 0 0 var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+}
+.encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-6) var(--ds-space-4) var(--ds-space-4) var(--ds-space-6);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.cuerpo { flex: 1; overflow-y: auto; padding: var(--ds-space-4) var(--ds-space-6) var(--ds-space-6); }
+@keyframes entrar { from { transform: translateX(100%); } }
+@media (max-width: 599px) {
+  .superficie { border-radius: 0; }
+}

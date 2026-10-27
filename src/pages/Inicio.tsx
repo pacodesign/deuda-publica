@@ -1,13 +1,11 @@
 import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { BentoGrid, Button, Divider, Text, Tile } from '@ds/index'
 import { StatCard } from '@/components/ui/StatCard'
 import { RankedBarList } from '@/components/ui/RankedBarList'
 import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
-import { IconLayers, IconCoins, IconFileText } from '@/components/icons'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, resumenPeriodo, composicionPorCategoria, composicionPorAcreedor, evolucionSaldoTotal } from '@/data'
 import { formatCurrency } from '@/utils/format'
@@ -65,11 +63,11 @@ export default function Inicio() {
   const saldoRef = comparativo.saldoReferencia
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <p className="text-xs text-on-surface-variant">
+        <Text variant="body-medium" color="on-surface-variant">
           ¿Cuál es el estado de la deuda y desde qué corte estoy viendo la información?
-        </p>
+        </Text>
         <PeriodoSelector />
         <PeriodoEstadoNotice resuelto={resuelto} />
       </div>
@@ -77,110 +75,111 @@ export default function Inicio() {
       {resuelto.estado === 'no-disponible' || corteSaldo === null || resumen.saldoAlCierre === null ? (
         <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-            <section aria-labelledby="titulo-existencias">
-              <h2 id="titulo-existencias" className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Existencias al cierre · no se suman entre periodos
-              </h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <StatCard
-                  label="Saldo insoluto al cierre"
+        <BentoGrid>
+          <section aria-labelledby="titulo-existencias" className="col-span-full flex flex-col gap-3 xl:col-span-6">
+            <Text variant="title-small" color="on-surface-variant" as="h2" id="titulo-existencias">
+              Existencias al cierre · no se suman entre periodos
+            </Text>
+            <BentoGrid>
+              <StatCard
+                span={6}
+                spanMedium={3}
+                label="Saldo insoluto al cierre"
                 icon={<FichaBoton fichaId="saldo-insoluto" />}
-                  value={formatCurrency(resumen.saldoAlCierre)}
-                  hint={`${resuelto.saldoEsCierreDelPeriodo ? 'Cierre' : 'Último cierre disponible'}: ${mesMin(corteSaldo)}`}
-                  detail={
-                    compararAnioAnterior ? (
-                      <Variacion actual={resumen.saldoAlCierre} referencia={saldoRef?.saldo ?? null} etiqueta={saldoRef ? `vs ${mesMin(saldoRef.corte)}` : 'vs diciembre anterior'} />
-                    ) : undefined
-                  }
-                />
-                <StatCard label="Créditos activos" icon={<FichaBoton fichaId="creditos-activos" />} value={String(resumen.creditosActivos ?? 0)} hint={`Vigentes o próximos a vencer · ${mesMin(corteSaldo)}`} />
-              </div>
-            </section>
+                value={formatCurrency(resumen.saldoAlCierre)}
+                hint={`${resuelto.saldoEsCierreDelPeriodo ? 'Cierre' : 'Último cierre disponible'}: ${mesMin(corteSaldo)}`}
+                detail={
+                  compararAnioAnterior ? (
+                    <Variacion actual={resumen.saldoAlCierre} referencia={saldoRef?.saldo ?? null} etiqueta={saldoRef ? `vs ${mesMin(saldoRef.corte)}` : 'vs diciembre anterior'} />
+                  ) : undefined
+                }
+              />
+              <StatCard
+                span={6}
+                spanMedium={3}
+                label="Créditos activos"
+                icon={<FichaBoton fichaId="creditos-activos" />}
+                value={String(resumen.creditosActivos ?? 0)}
+                hint={`Vigentes o próximos a vencer · ${mesMin(corteSaldo)}`}
+              />
+            </BentoGrid>
+          </section>
 
-            <section aria-labelledby="titulo-flujos">
-              <h2 id="titulo-flujos" className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Flujos del periodo · suma de pagos
-              </h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <StatCard
-                  label="Amortizaciones de capital"
+          <section aria-labelledby="titulo-flujos" className="col-span-full flex flex-col gap-3 xl:col-span-6">
+            <Text variant="title-small" color="on-surface-variant" as="h2" id="titulo-flujos">
+              Flujos del periodo · suma de pagos
+            </Text>
+            <BentoGrid>
+              <StatCard
+                span={6}
+                spanMedium={3}
+                label="Amortizaciones de capital"
                 icon={<FichaBoton fichaId="amortizaciones-periodo" />}
-                  value={formatCurrency(resumen.flujos.capital)}
-                  hint={`Pagado de ${etiquetaFlujos}`}
-                  detail={
-                    compararAnioAnterior ? (
-                      <Variacion actual={resumen.flujos.capital} referencia={flujosRef?.flujos.capital ?? null} etiqueta={etiquetaFlujosRef} />
-                    ) : undefined
-                  }
-                />
-                <StatCard
-                  label="Intereses pagados"
+                value={formatCurrency(resumen.flujos.capital)}
+                hint={`Pagado de ${etiquetaFlujos}`}
+                detail={
+                  compararAnioAnterior ? (
+                    <Variacion actual={resumen.flujos.capital} referencia={flujosRef?.flujos.capital ?? null} etiqueta={etiquetaFlujosRef} />
+                  ) : undefined
+                }
+              />
+              <StatCard
+                span={6}
+                spanMedium={3}
+                label="Intereses pagados"
                 icon={<FichaBoton fichaId="intereses-periodo" />}
-                  value={formatCurrency(resumen.flujos.intereses)}
-                  hint={`Pagado de ${etiquetaFlujos}`}
-                  detail={
-                    compararAnioAnterior ? (
-                      <Variacion actual={resumen.flujos.intereses} referencia={flujosRef?.flujos.intereses ?? null} etiqueta={etiquetaFlujosRef} />
-                    ) : undefined
-                  }
-                />
-              </div>
-            </section>
-          </div>
+                value={formatCurrency(resumen.flujos.intereses)}
+                hint={`Pagado de ${etiquetaFlujos}`}
+                detail={
+                  compararAnioAnterior ? (
+                    <Variacion actual={resumen.flujos.intereses} referencia={flujosRef?.flujos.intereses ?? null} etiqueta={etiquetaFlujosRef} />
+                  ) : undefined
+                }
+              />
+            </BentoGrid>
+          </section>
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
-            <Card className="xl:col-span-3">
-              <CardHeader title="Evolución del saldo" subtitle={`Saldo total al cierre de cada mes, hasta ${mesMin(corteSaldo)}`} />
-              <SaldoLineChart data={evolucion} />
-            </Card>
+          <Tile span={7} spanMedium={6} title="Evolución del saldo" subtitle={`Saldo total al cierre de cada mes, hasta ${mesMin(corteSaldo)}`} icon="show_chart">
+            <SaldoLineChart data={evolucion} />
+          </Tile>
 
-            <Card className="xl:col-span-2">
-              <CardHeader
-              title="Composición de la deuda"
-              subtitle={`Por tipo de acreedor · saldo al cierre de ${mesMin(corteSaldo)}`}
-              action={
-                <Link to="/composicion" className="whitespace-nowrap text-xs font-medium text-primary hover:underline">
-                  Ver composición y exportar
-                </Link>
-              }
-            />
-              <RankedBarList items={porCategoria} />
-              <div className="my-4 border-t border-outline-variant" />
-              <div className="mb-2 text-xs font-medium text-on-surface-variant">Desglose por acreedor</div>
-              <RankedBarList items={porAcreedor} />
-            </Card>
-          </div>
-        </>
+          <Tile
+            span={5}
+            spanMedium={6}
+            title="Composición de la deuda"
+            subtitle={`Por tipo de acreedor · saldo al cierre de ${mesMin(corteSaldo)}`}
+            icon="donut_large"
+            actions={
+              <Button variant="text" size="small" href="/composicion" trailingIcon="arrow_forward">
+                Ver y exportar
+              </Button>
+            }
+          >
+            <RankedBarList items={porCategoria} />
+            <Divider />
+            <Text variant="label-large" color="on-surface-variant" as="h3">
+              Desglose por acreedor
+            </Text>
+            <RankedBarList items={porAcreedor} />
+          </Tile>
+        </BentoGrid>
       )}
 
-      <Card>
-        <CardHeader title="Accesos rápidos" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Link
-            to="/deuda"
-            className="flex items-center gap-3 rounded-md border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface transition-colors hover:border-outline-variant hover:bg-primary-container/60"
-          >
-            <IconLayers className="text-primary" />
-            Consultar deuda
-          </Link>
-          <Link
-            to="/pagos"
-            className="flex items-center gap-3 rounded-md border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface transition-colors hover:border-outline-variant hover:bg-primary-container/60"
-          >
-            <IconCoins className="text-primary" />
-            Consultar pagos
-          </Link>
-          <Link
-            to="/reportes"
-            className="flex items-center gap-3 rounded-md border border-outline-variant px-4 py-3 text-sm font-medium text-on-surface transition-colors hover:border-outline-variant hover:bg-primary-container/60"
-          >
-            <IconFileText className="text-primary" />
-            Generar reporte
-          </Link>
-        </div>
-      </Card>
+      <BentoGrid>
+        <Tile title="Accesos rápidos" icon="bolt">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Button variant="outlined" icon="account_balance" href="/deuda" fullWidth>
+              Consultar deuda
+            </Button>
+            <Button variant="outlined" icon="payments" href="/pagos" fullWidth>
+              Consultar pagos
+            </Button>
+            <Button variant="outlined" icon="description" href="/reportes" fullWidth>
+              Generar reporte
+            </Button>
+          </div>
+        </Tile>
+      </BentoGrid>
 
       <SimulatedDataNotice />
     </div>

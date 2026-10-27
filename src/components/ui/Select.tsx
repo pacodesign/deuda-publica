@@ -1,23 +1,41 @@
-import type { SelectHTMLAttributes } from 'react'
-import { IconChevronDown } from '@/components/icons'
+import { useId, type SelectHTMLAttributes } from 'react'
+import { Icon, cx } from '@ds/index'
+import tf from '@ds/components/TextField/TextField.module.css'
+import ds from '@ds/components/Select/Select.module.css'
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  label?: string
+  label: string
+  /** Ancho completo del contenedor. */
+  fullWidth?: boolean
 }
 
-export function Select({ label, className = '', children, ...props }: SelectProps) {
+/**
+ * Select del design system (anatomía de TextField outlined con label flotante) que acepta
+ * `<option>` como hijos, para catálogos que ya se construyen en la página.
+ */
+export function Select({ label, fullWidth, className, children, id, ...props }: SelectProps) {
+  const autoId = useId()
+  const selectId = id ?? autoId
   return (
-    <label className="flex flex-col gap-1 text-xs">
-      {label && <span className="font-medium text-on-surface-variant">{label}</span>}
-      <span className="relative">
-        <select
-          {...props}
-          className={`w-full appearance-none rounded-md border border-outline-variant bg-tile px-3 py-2 pr-8 text-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary ${className}`}
-        >
-          {children}
-        </select>
-        <IconChevronDown width={14} height={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant" />
-      </span>
-    </label>
+    <div className={cx(tf.field, tf.outlined, tf.forceFloat, fullWidth && tf.fullWidth, className)}>
+      <div className={tf.container}>
+        <div className={tf.inputWrap}>
+          <select id={selectId} className={cx(tf.input, ds.select)} {...props}>
+            {children}
+          </select>
+          <label htmlFor={selectId} className={tf.label}>
+            {label}
+          </label>
+        </div>
+        <div className={tf.trailing}>
+          <Icon name="arrow_drop_down" />
+        </div>
+        <fieldset aria-hidden="true" className={tf.outline}>
+          <legend className={tf.legend}>
+            <span>{label}</span>
+          </legend>
+        </fieldset>
+      </div>
+    </div>
   )
 }

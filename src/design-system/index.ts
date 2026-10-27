@@ -47,3 +47,4 @@ export { DocumentViewer, type DocumentViewerProps } from './components/DocumentV
 // Utils
 export { cx } from './utils/cx';
 export { LinkProvider, useLinkComponent, type LinkComponent } from './utils/LinkProvider';
+export { SegmentedButton, type SegmentedButtonProps, type SegmentOption } from './components/SegmentedButton/SegmentedButton';

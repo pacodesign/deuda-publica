@@ -1,32 +1,50 @@
 import type { ReactNode } from 'react'
+import { Divider, Text, Tile, type TileSpan } from '@ds/index'
 
+/** KPI (tile del bento): etiqueta, cifra en headline, ayuda y detalle opcional. Va dentro de un BentoGrid. */
 export function StatCard({
   label,
   value,
   hint,
-  tone = 'neutral',
   icon,
   detail,
+  span = 3,
+  spanMedium,
 }: {
   label: string
   value: string
   hint?: string
-  tone?: 'neutral' | 'positive' | 'warning'
   icon?: ReactNode
   detail?: ReactNode
+  span?: TileSpan
+  spanMedium?: 1 | 2 | 3 | 4 | 5 | 6
 }) {
-  const toneClass =
-    tone === 'positive' ? 'text-secondary' : tone === 'warning' ? 'text-tertiary' : 'text-on-surface'
-
   return (
-    <div className="rounded-lg border border-outline-variant bg-tile p-4 shadow-panel">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">{label}</span>
-        {icon && <span className="text-on-surface-variant">{icon}</span>}
+    <Tile span={span} spanMedium={spanMedium} padding="dense" as="div">
+      <div className="flex items-start justify-between gap-2">
+        <Text variant="label-large" color="on-surface-variant" as="h3">
+          {label}
+        </Text>
+        {icon}
       </div>
-      <div className={`mt-2 text-2xl font-semibold tabular-nums ${toneClass}`}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-on-surface-variant">{hint}</div>}
-      {detail && <div className="mt-2 border-t border-outline-variant pt-2 text-xs text-on-surface-variant">{detail}</div>}
-    </div>
+      <div className="flex flex-col gap-1">
+        <Text variant="headline-small" as="p" className="tabular-nums" style={{ fontWeight: 'var(--md-ref-weight-semibold)' }}>
+          {value}
+        </Text>
+        {hint && (
+          <Text variant="body-small" color="on-surface-variant">
+            {hint}
+          </Text>
+        )}
+      </div>
+      {detail && (
+        <>
+          <Divider />
+          <Text variant="body-small" color="on-surface-variant" as="div">
+            {detail}
+          </Text>
+        </>
+      )}
+    </Tile>
   )
 }

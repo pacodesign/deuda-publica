@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Checkbox, SegmentedButton, Text } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { InlineNotice } from '@/components/ui/States'
 import { useAppState } from '@/context/AppStateContext'
@@ -64,32 +65,22 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1 text-xs">
-          <span className="font-medium text-on-surface-variant" id="periodo-tipo-label">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Text variant="label-medium" color="on-surface-variant" id="periodo-tipo-label">
             Periodo
-          </span>
-          <div role="radiogroup" aria-labelledby="periodo-tipo-label" className="flex gap-1 rounded-md bg-surface-container-high p-0.5">
-            {TIPOS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="radio"
-                aria-checked={periodo.tipo === t.id}
-                onClick={() => setPeriodo(convertirPeriodo(periodo, t.id, DISPONIBILIDAD))}
-                className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
-                  periodo.tipo === t.id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          </Text>
+          <SegmentedButton
+            aria-labelledby="periodo-tipo-label"
+            options={TIPOS.map((t) => ({ value: t.id, label: t.label }))}
+            value={periodo.tipo}
+            onChange={(tipo) => setPeriodo(convertirPeriodo(periodo, tipo, DISPONIBILIDAD))}
+          />
         </div>
 
         {periodo.tipo === 'mes' && (
-          <div className="w-48">
+          <div>
             <Select label="Corte mensual" value={periodo.inicio} onChange={(e) => setPeriodo(periodoMes(e.target.value))}>
               <OpcionSinCorte valor={periodo.inicio} etiqueta={etiquetaPeriodo(periodo)} visible={!MESES_DESC.some((c) => c.id === periodo.inicio)} />
               {MESES_DESC.map((c) => (
@@ -102,7 +93,7 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
         )}
 
         {periodo.tipo === 'trimestre' && (
-          <div className="w-72">
+          <div>
             <Select
               label="Trimestre"
               value={serializarPeriodo(periodo)}
@@ -127,7 +118,7 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
         )}
 
         {periodo.tipo === 'anio' && (
-          <div className="w-44">
+          <div>
             <Select label="Año" value={periodo.inicio.slice(0, 4)} onChange={(e) => setPeriodo(periodoAnio(Number(e.target.value)))}>
               <OpcionSinCorte
                 valor={periodo.inicio.slice(0, 4)}
@@ -145,8 +136,8 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
         )}
 
         {periodo.tipo === 'rango' && (
-          <div className="grid grid-cols-2 gap-2">
-            <div className="w-44">
+          <div className="flex flex-wrap gap-3">
+            <div>
               <Select label="Desde" value={rangoBorrador.inicio} onChange={(e) => actualizarRango('inicio', e.target.value)} aria-invalid={errorRango !== null}>
                 <OpcionSinCorte
                   valor={rangoBorrador.inicio}
@@ -160,7 +151,7 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
                 ))}
               </Select>
             </div>
-            <div className="w-44">
+            <div>
               <Select label="Hasta" value={rangoBorrador.fin} onChange={(e) => actualizarRango('fin', e.target.value)} aria-invalid={errorRango !== null}>
                 <OpcionSinCorte
                   valor={rangoBorrador.fin}
@@ -178,23 +169,11 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
         )}
 
         {mostrarComparacion && (
-          <label className="flex items-center gap-2 pb-2 text-xs text-on-surface-variant">
-            <input
-              type="checkbox"
-              checked={compararAnioAnterior}
-              onChange={(e) => setCompararAnioAnterior(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-outline-variant text-primary focus:ring-primary"
-            />
-            Comparar con año anterior
-          </label>
+          <Checkbox label="Comparar con año anterior" checked={compararAnioAnterior} onChange={(e) => setCompararAnioAnterior(e.target.checked)} />
         )}
       </div>
 
-      {errorRango && (
-        <div role="alert">
-          <InlineNotice tone="error">{errorRango} Se mantiene el último periodo válido.</InlineNotice>
-        </div>
-      )}
+      {errorRango && <InlineNotice tone="error">{errorRango} Se mantiene el último periodo válido.</InlineNotice>}
     </div>
   )
 }

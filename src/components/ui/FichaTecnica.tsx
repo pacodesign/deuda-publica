@@ -1,16 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { Drawer } from '@/components/ui/Drawer'
 import { Badge } from '@/components/ui/Badge'
-import { IconInfo } from '@/components/icons'
+import { IconButton, Text } from '@ds/index'
 import { fichaPorId, type FichaTecnica } from '@/data'
 
 /** Contenido de una ficha técnica; se usa en el panel lateral y en la página de fichas. */
 export function FichaContenido({ ficha }: { ficha: FichaTecnica }) {
   return (
-    <dl className="space-y-3 text-sm">
+    <dl className="space-y-4">
       <Campo label="Definición">{ficha.definicion}</Campo>
       <Campo label="Fórmula">
-        <pre className="whitespace-pre-wrap rounded-md bg-surface-container-low px-3 py-2 font-mono text-xs text-on-surface">{ficha.formula}</pre>
+        <pre className="whitespace-pre-wrap rounded-nested bg-surface-container-high px-3 py-2 font-mono text-xs text-on-surface">{ficha.formula}</pre>
       </Campo>
       <div className="grid grid-cols-2 gap-3">
         <Campo label="Tipo">{ficha.tipo}</Campo>
@@ -39,8 +39,12 @@ export function FichaContenido({ ficha }: { ficha: FichaTecnica }) {
 function Campo({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-on-surface-variant">{label}</dt>
-      <dd className="mt-0.5 text-on-surface">{children}</dd>
+      <Text variant="label-medium" color="on-surface-variant" as="dt">
+        {label}
+      </Text>
+      <Text variant="body-medium" as="dd" className="mt-0.5">
+        {children}
+      </Text>
     </div>
   )
 }
@@ -52,15 +56,7 @@ export function FichaBoton({ fichaId }: { fichaId: string }) {
   if (!ficha) return null
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setAbierta(true)}
-        aria-label={`Ficha técnica: ${ficha.nombre}`}
-        title="Ver ficha técnica"
-        className="rounded p-0.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
-      >
-        <IconInfo width={14} height={14} />
-      </button>
+      <IconButton icon="info" size="small" label={`Ficha técnica: ${ficha.nombre}`} onClick={() => setAbierta(true)} />
       <Drawer open={abierta} onClose={() => setAbierta(false)} title={ficha.nombre} subtitle="Ficha técnica del indicador">
         <FichaContenido ficha={ficha} />
       </Drawer>
