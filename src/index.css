@@ -157,3 +157,11 @@ body {
     print-color-adjust: exact;
   }
 }
+
+/* Secciones enlazables (?seccion=): no quedan bajo la barra superior fija. */
+[id^='seccion-'] {
+  scroll-margin-top: 88px;
+}
+[id^='seccion-']:focus {
+  outline: none;
+}

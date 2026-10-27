@@ -85,6 +85,7 @@ export default function Inicio() {
                 span={6}
                 spanMedium={3}
                 label="Saldo insoluto al cierre"
+                accion={{ label: 'Ver composición', href: '/composicion' }}
                 icon={<FichaBoton fichaId="saldo-insoluto" />}
                 value={formatCurrency(resumen.saldoAlCierre)}
                 hint={`${resuelto.saldoEsCierreDelPeriodo ? 'Cierre' : 'Último cierre disponible'}: ${mesMin(corteSaldo)}`}
@@ -98,6 +99,7 @@ export default function Inicio() {
                 span={6}
                 spanMedium={3}
                 label="Créditos activos"
+                accion={{ label: 'Ver créditos', href: '/deuda' }}
                 icon={<FichaBoton fichaId="creditos-activos" />}
                 value={String(resumen.creditosActivos ?? 0)}
                 hint={`Vigentes o próximos a vencer · ${mesMin(corteSaldo)}`}
@@ -114,6 +116,7 @@ export default function Inicio() {
                 span={6}
                 spanMedium={3}
                 label="Amortizaciones de capital"
+                accion={{ label: 'Consultar pagos', href: '/pagos' }}
                 icon={<FichaBoton fichaId="amortizaciones-periodo" />}
                 value={formatCurrency(resumen.flujos.capital)}
                 hint={`Pagado de ${etiquetaFlujos}`}
@@ -127,6 +130,7 @@ export default function Inicio() {
                 span={6}
                 spanMedium={3}
                 label="Intereses pagados"
+                accion={{ label: 'Consultar pagos', href: '/pagos' }}
                 icon={<FichaBoton fichaId="intereses-periodo" />}
                 value={formatCurrency(resumen.flujos.intereses)}
                 hint={`Pagado de ${etiquetaFlujos}`}
@@ -155,12 +159,12 @@ export default function Inicio() {
               </Button>
             }
           >
-            <RankedBarList items={porCategoria} />
+            <RankedBarList items={porCategoria} enlace={(i) => `/deuda?tipo=${encodeURIComponent(i.clave)}`} />
             <Divider />
             <Text variant="label-large" color="on-surface-variant" as="h3">
               Desglose por acreedor
             </Text>
-            <RankedBarList items={porAcreedor} />
+            <RankedBarList items={porAcreedor} enlace={(i) => `/deuda?banco=${encodeURIComponent(i.clave)}`} />
           </Tile>
         </BentoGrid>
       )}

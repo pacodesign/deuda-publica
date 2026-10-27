@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { BentoGrid, Breadcrumbs, Chip, Divider, IconButton, Text, Tile } from '@ds/index'
+import { BentoGrid, Chip, Divider, IconButton, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoSelector } from '@/components/ui/PeriodoSelector'
@@ -50,8 +50,6 @@ export default function ReporteEjecutivo() {
   return (
     <div className="flex flex-col gap-6">
       <div data-no-imprimir className="ds-no-print flex flex-col gap-6">
-        <Breadcrumbs items={[{ label: 'Reportes', href: '/reportes' }, { label: 'Reporte ejecutivo' }]} />
-
         <BentoGrid>
         <Tile
           title="Contenido del reporte"

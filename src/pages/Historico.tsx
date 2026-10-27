@@ -4,7 +4,7 @@ import { Select } from '@/components/ui/Select'
 import { StatCard } from '@/components/ui/StatCard'
 import { RankedBarList } from '@/components/ui/RankedBarList'
 import { InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
-import { CORTES, CORTE_ACTUAL, fotografiaEnCorte } from '@/data'
+import { CORTES, CORTE_ACTUAL, CREDITOS, fotografiaEnCorte } from '@/data'
 import { formatCurrency } from '@/utils/format'
 
 type Desglose = 'Banco' | 'Crédito' | 'Tipo de deuda'
@@ -72,7 +72,19 @@ export default function Historico() {
             />
           }
         >
-          <RankedBarList items={items} />
+          <RankedBarList
+            items={items}
+            enlace={(i) =>
+              desglose === 'Banco'
+                ? `/deuda?banco=${encodeURIComponent(i.clave)}`
+                : desglose === 'Tipo de deuda'
+                  ? `/deuda?tipo=${encodeURIComponent(i.clave)}`
+                  : (() => {
+                      const c = CREDITOS.find((x) => x.nombre === i.clave)
+                      return c ? `/deuda/${c.id}?periodo=${corteId}` : undefined
+                    })()
+            }
+          />
         </Tile>
       </BentoGrid>
 

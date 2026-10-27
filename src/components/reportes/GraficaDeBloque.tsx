@@ -139,6 +139,16 @@ export function DonaAcreedores({ corte, interactiva }: { corte: string; interact
           {seleccionado.acreedor}: {formatCurrency(seleccionado.saldo)} ({pct(seleccionado.porcentaje)} del saldo total). Porcentajes sobre el saldo del acreedor.
         </p>
         <DonutChart segmentos={segmentosCreditos(seleccionado)} total={seleccionado.saldo} etiquetaCentro={`Saldo de ${seleccionado.acreedor}`} />
+        <div className="mt-3 flex flex-wrap items-center gap-2" data-export-ignore>
+          <Button variant="outlined" size="small" icon="account_balance" href={`/deuda?banco=${encodeURIComponent(seleccionado.acreedor)}`}>
+            {`Créditos de ${seleccionado.acreedor} en Deuda`}
+          </Button>
+          {seleccionado.creditos.map((c) => (
+            <Button key={c.id} variant="text" size="small" trailingIcon="arrow_forward" href={`/deuda/${c.id}?periodo=${corte}`}>
+              {`Expediente ${c.nombre}`}
+            </Button>
+          ))}
+        </div>
       </div>
     )
   }

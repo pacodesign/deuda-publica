@@ -1,0 +1,161 @@
+/**
+ * Arquitectura de información del prototipo: fuente única para el menú agrupado, los títulos
+ * de página y las migas de pan. Organizada por tareas de consulta, no por pantallas.
+ * Funciones puras (sin React) para poder probarlas.
+ */
+
+export interface DestinoNav {
+  id: string
+  href: string
+  label: string
+  /** Material Symbol. */
+  icon: string
+}
+
+export interface GrupoNav {
+  id: string
+  /** Encabezado del grupo; sin label, el grupo no muestra encabezado (Inicio). */
+  label?: string
+  items: DestinoNav[]
+}
+
+export const GRUPOS_NAV: GrupoNav[] = [
+  { id: 'inicio', items: [{ id: 'inicio', href: '/', label: 'Inicio', icon: 'home' }] },
+  {
+    id: 'consulta',
+    label: 'Consulta y análisis',
+    items: [
+      { id: 'composicion', href: '/composicion', label: 'Composición del saldo', icon: 'donut_large' },
+      { id: 'pagos', href: '/pagos', label: 'Saldos, pagos e intereses', icon: 'query_stats' },
+    ],
+  },
+  {
+    id: 'deuda',
+    label: 'Deuda y expedientes',
+    items: [{ id: 'deuda', href: '/deuda', label: 'Bancos, créditos y disposiciones', icon: 'account_balance' }],
+  },
+  {
+    id: 'reportes',
+    label: 'Reportes',
+    items: [
+      { id: 'reportes', href: '/reportes', label: 'Reportes institucionales', icon: 'description' },
+      { id: 'ejecutivo', href: '/reportes/ejecutivo', label: 'Reporte ejecutivo', icon: 'playlist_add_check' },
+    ],
+  },
+  {
+    id: 'inteligencia',
+    label: 'Inteligencia',
+    items: [
+      { id: 'alertas', href: '/alertas', label: 'Sistema de Alertas', icon: 'warning' },
+      { id: 'comparativo', href: '/alertas?vista=comparativo', label: 'Comparativo interestatal', icon: 'compare_arrows' },
+      { id: 'costo', href: '/costo', label: 'Costo financiero', icon: 'percent' },
+      { id: 'proyeccion', href: '/proyeccion', label: 'Proyección · simulación', icon: 'trending_up' },
+    ],
+  },
+  {
+    id: 'municipal',
+    label: 'Gestión municipal',
+    items: [{ id: 'municipal', href: '/municipal', label: 'Captura municipal · conceptual', icon: 'location_city' }],
+  },
+  {
+    id: 'auxiliares',
+    label: 'Funciones auxiliares',
+    items: [
+      { id: 'historico', href: '/historico', label: 'Histórico de cortes', icon: 'history' },
+      { id: 'cargas', href: '/cargas', label: 'Cargas de información', icon: 'upload_file' },
+      { id: 'fichas', href: '/fichas', label: 'Fichas técnicas', icon: 'info' },
+    ],
+  },
+]
+
+/** Una ruta de la app: patrón, título de página y destino del menú que la contiene. */
+interface RutaDef {
+  patron: RegExp
+  titulo: string
+  nav: string
+}
+
+/** Todas las rutas existentes (ninguna se elimina ni se redirige). El orden importa: de lo más específico a lo general. */
+export const RUTAS: RutaDef[] = [
+  { patron: /^\/$/, titulo: 'Inicio', nav: 'inicio' },
+  { patron: /^\/composicion\/?$/, titulo: 'Composición de la deuda', nav: 'composicion' },
+  { patron: /^\/pagos\/?$/, titulo: 'Saldos, pagos e intereses', nav: 'pagos' },
+  { patron: /^\/deuda\/?$/, titulo: 'Explorador de deuda', nav: 'deuda' },
+  { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda' },
+  { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda' },
+  { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes' },
+  { patron: /^\/reportes\/ejecutivo\/?$/, titulo: 'Reporte ejecutivo', nav: 'ejecutivo' },
+  { patron: /^\/reportes\/seccion\/[^/]+\/?$/, titulo: 'Vista previa de sección', nav: 'reportes' },
+  { patron: /^\/reportes\/[^/]+\/?$/, titulo: 'Detalle de reporte', nav: 'reportes' },
+  { patron: /^\/alertas\/?$/, titulo: 'Sistema de Alertas', nav: 'alertas' },
+  { patron: /^\/costo\/?$/, titulo: 'Costo financiero', nav: 'costo' },
+  { patron: /^\/proyeccion\/?$/, titulo: 'Proyección de pagos · simulación', nav: 'proyeccion' },
+  { patron: /^\/municipal\/?$/, titulo: 'Captura municipal · flujo conceptual', nav: 'municipal' },
+  { patron: /^\/historico\/?$/, titulo: 'Histórico', nav: 'historico' },
+  { patron: /^\/cargas\/?$/, titulo: 'Cargas', nav: 'cargas' },
+  { patron: /^\/fichas\/?$/, titulo: 'Fichas técnicas', nav: 'fichas' },
+]
+
+const rutaDe = (pathname: string) => RUTAS.find((r) => r.patron.test(pathname))
+
+export function tituloDeRuta(pathname: string): string {
+  return rutaDe(pathname)?.titulo ?? 'Deuda Pública'
+}
+
+/** Destino del menú activo. El comparativo interestatal es una vista de Sistema de Alertas (?vista=comparativo). */
+export function destinoActivo(pathname: string, search = ''): string | undefined {
+  const ruta = rutaDe(pathname)
+  if (ruta?.nav === 'alertas' && new URLSearchParams(search).get('vista') === 'comparativo') return 'comparativo'
+  return ruta?.nav
+}
+
+export function grupoDeDestino(id: string | undefined): GrupoNav | undefined {
+  return GRUPOS_NAV.find((g) => g.items.some((i) => i.id === id))
+}
+
+export interface Miga {
+  label: string
+  href?: string
+}
+
+/** Nombres de entidades para las migas de detalle (los resuelve el shell con los datos). */
+export interface ResolutorNombres {
+  credito: (id: string) => { nombre: string; acreedor: string } | undefined
+  disposicion: (creditoId: string, disposicionId: string) => { numero: string } | undefined
+  reporte: (id: string) => string | undefined
+}
+
+const destino = (id: string) => GRUPOS_NAV.flatMap((g) => g.items).find((i) => i.id === id)!
+
+/**
+ * Migas de pan: grupo › página › detalle. El último elemento es la página actual (sin enlace).
+ * Deuda sigue la jerarquía banco → crédito → disposición; el banco enlaza al explorador filtrado.
+ */
+export function migas(pathname: string, search: string, nombres: ResolutorNombres): Miga[] {
+  if (pathname === '/') return []
+  const nav = destinoActivo(pathname, search)
+  const grupo = grupoDeDestino(nav)
+  const base: Miga[] = [{ label: 'Inicio', href: '/' }, ...(grupo?.label ? [{ label: grupo.label }] : [])]
+  const partes = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+
+  if (partes[0] === 'deuda' && partes.length >= 2) {
+    const credito = nombres.credito(partes[1])
+    const explorador = { label: destino('deuda').label, href: '/deuda' }
+    if (!credito) return [...base, explorador, { label: 'Crédito no encontrado' }]
+    const banco = { label: credito.acreedor, href: `/deuda?banco=${encodeURIComponent(credito.acreedor)}` }
+    if (partes.length === 2) return [...base, explorador, banco, { label: credito.nombre }]
+    const disp = nombres.disposicion(partes[1], partes[2])
+    return [...base, explorador, banco, { label: credito.nombre, href: `/deuda/${partes[1]}` }, { label: disp ? `Disposición ${disp.numero}` : 'Disposición no encontrada' }]
+  }
+
+  if (partes[0] === 'reportes' && partes.length >= 2) {
+    const catalogo = { label: destino('reportes').label, href: '/reportes' }
+    if (partes[1] === 'ejecutivo') return [...base, { label: 'Reporte ejecutivo' }]
+    if (partes[1] === 'seccion') return [...base, catalogo, { label: 'Vista previa de sección' }]
+    return [...base, catalogo, { label: nombres.reporte(partes[1]) ?? 'Reporte no encontrado' }]
+  }
+
+  if (nav === 'comparativo') return [...base, { label: destino('alertas').label, href: '/alertas' }, { label: destino('comparativo').label }]
+
+  return [...base, { label: nav ? destino(nav).label : tituloDeRuta(pathname) }]
+}

@@ -31,7 +31,7 @@ export { Breadcrumbs, type BreadcrumbItem } from './components/Breadcrumbs/Bread
 export { Skeleton, type SkeletonProps } from './components/Skeleton/Skeleton';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState/EmptyState';
 export { Popover, type PopoverProps } from './components/Popover/Popover';
-export { NavigationList, type NavigationListProps, type NavItem } from './components/NavigationList/NavigationList';
+export { NavigationList, type NavigationListProps, type NavItem, type NavGroup } from './components/NavigationList/NavigationList';
 export { Drawer, type DrawerProps } from './components/Drawer/Drawer';
 export { SnackbarProvider, useSnackbar } from './components/Snackbar/Snackbar';
 export { Select, type SelectProps, type SelectOption } from './components/Select/Select';

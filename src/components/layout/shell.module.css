@@ -84,6 +84,9 @@
 }
 .contenido { max-width: 1400px; }
 .encabezado { display: flex; flex-direction: column; gap: var(--ds-space-1); margin-bottom: var(--ds-space-6); }
+.migas { margin-bottom: var(--ds-space-2); }
+.reportesTexto { display: inline-flex; align-items: center; gap: var(--ds-space-2); }
+.reportesIcono { display: none; }
 .drawerHead {
   display: flex;
   align-items: center;
@@ -113,7 +116,8 @@
 @media (max-width: 599px) {
   .header { padding-inline: var(--ds-space-1); gap: var(--ds-space-1); }
   .brandText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .corte, .usuario { display: none; }
+  .corte, .usuario, .reportesTexto { display: none; }
+  .reportesIcono { display: inline-flex; }
   .main { padding: var(--ds-space-4) var(--ds-layout-margin-compact) var(--ds-space-12); }
 }
 @media print {

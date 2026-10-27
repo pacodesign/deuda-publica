@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
-import { BentoGrid, Breadcrumbs, Divider, Text, Tile } from '@ds/index'
+import { BentoGrid, Divider, Text, Tile } from '@ds/index'
 import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
@@ -71,8 +71,6 @@ export default function DetalleReporte() {
   return (
     <div className="flex flex-col gap-6">
       <div data-no-imprimir className="ds-no-print flex flex-col gap-6">
-        <Breadcrumbs items={[{ label: 'Reportes', href: '/reportes' }, { label: reporte.nombre }]} />
-
         <div>
           <Text variant="label-large" color="on-surface-variant">
             {reporte.formato}

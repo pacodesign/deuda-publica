@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BentoGrid, Text, TextField, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { DataTable, type Column } from '@/components/ui/Table'
@@ -20,10 +20,28 @@ const TODOS = 'Todos'
 export default function ExploradorDeuda() {
   const navigate = useNavigate()
   const [busqueda, setBusqueda] = useState('')
-  const [banco, setBanco] = useState(TODOS)
-  const [tipo, setTipo] = useState(TODOS)
-  const [estatus, setEstatus] = useState(TODOS)
-  const [periodo, setPeriodo] = useState(TODOS)
+  // Los filtros viven en la URL (?banco=, ?tipo=, ?estatus=, ?anio=) para enlazar desde
+  // tarjetas, gráficas y migas de pan (banco → crédito → disposición) y conservarlos al volver.
+  const [params, setParams] = useSearchParams()
+  const filtro = (clave: string) => params.get(clave) ?? TODOS
+  const fijarFiltro = (clave: string) => (valor: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (valor === TODOS) next.delete(clave)
+        else next.set(clave, valor)
+        return next
+      },
+      { replace: true },
+    )
+  const banco = filtro('banco')
+  const tipo = filtro('tipo')
+  const estatus = filtro('estatus')
+  const periodo = filtro('anio')
+  const setBanco = fijarFiltro('banco')
+  const setTipo = fijarFiltro('tipo')
+  const setEstatus = fijarFiltro('estatus')
+  const setPeriodo = fijarFiltro('anio')
 
   const bancos = useMemo(() => [TODOS, ...Array.from(new Set(CREDITOS.map((c) => c.acreedor))).sort()], [])
   const tipos = useMemo(() => [TODOS, ...Array.from(new Set(CREDITOS.map((c) => c.categoria)))], [])

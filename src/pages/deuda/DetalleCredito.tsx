@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
-import { BentoGrid, Breadcrumbs, Button, Icon, Tag, Text, Tile } from '@ds/index'
+import { BentoGrid, Button, Chip, Icon, Tag, Text, Tile } from '@ds/index'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { EstatusBadge } from '@/components/ui/Badge'
 import { StatCard } from '@/components/ui/StatCard'
@@ -41,10 +41,28 @@ import type { VersionSobretasa } from '@/types'
 
 const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
 
+/** Secciones del crédito (?seccion=): permiten enlazar directo a la información contractual o a las disposiciones. */
+const SECCIONES_PAGINA = [
+  { id: 'expediente', label: 'Información contractual', icon: 'folder_open' },
+  { id: 'tasas', label: 'Tasas', icon: 'percent' },
+  { id: 'costo', label: 'Costo financiero', icon: 'payments' },
+  { id: 'disposiciones', label: 'Disposiciones', icon: 'account_tree' },
+  { id: 'documentos', label: 'Documentos', icon: 'description' },
+] as const
+
+function irASeccion(id: string) {
+  const el = document.getElementById(`seccion-${id}`)
+  if (!el) return
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  el.focus({ preventScroll: true })
+}
+
 export default function DetalleCredito() {
   const { creditoId } = useParams()
   const navigate = useNavigate()
   const { periodo } = useAppState()
+  const [params] = useSearchParams()
+  const seccion = params.get('seccion')
   const credito = creditoId ? creditoPorId(creditoId) : undefined
   const resuelto = useMemo(() => resolverPeriodo(periodo, DISPONIBILIDAD), [periodo])
   const corte = resuelto.corteSaldo
@@ -59,6 +77,11 @@ export default function DetalleCredito() {
       serieTasa: serieTasaIntegrada(credito, CORTES[0].id, corte),
     }
   }, [credito, corte])
+
+  // Llegada con ?seccion= (p. ej. desde una disposición): lleva a esa sección del expediente.
+  useEffect(() => {
+    if (seccion && credito) requestAnimationFrame(() => irASeccion(seccion))
+  }, [seccion, credito])
 
   if (!credito) {
     return <EmptyState title="Crédito no encontrado" description="El crédito solicitado no existe en los datos simulados." />
@@ -156,8 +179,6 @@ export default function DetalleCredito() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Deuda', href: '/deuda' }, { label: credito.nombre }]} />
-
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Text variant="label-large" color="on-surface-variant">
@@ -169,6 +190,12 @@ export default function DetalleCredito() {
         </div>
         {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
       </div>
+
+      <nav aria-label="Secciones del crédito" className="flex flex-wrap gap-2">
+        {SECCIONES_PAGINA.map((s) => (
+          <Chip key={s.id} label={s.label} icon={s.icon} onClick={() => irASeccion(s.id)} />
+        ))}
+      </nav>
 
       <div className="flex flex-col gap-3">
         <PeriodoSelector mostrarComparacion={false} />
@@ -206,6 +233,8 @@ export default function DetalleCredito() {
 
       <BentoGrid>
       <Tile
+        id="seccion-expediente"
+        tabIndex={-1}
         title="Expediente del crédito"
         icon="folder_open"
         subtitle={`${campos.length} campos · ${pendientes} pendientes de información · cada dato indica su origen`}
@@ -228,7 +257,7 @@ export default function DetalleCredito() {
         </div>
       </Tile>
 
-        <Tile title="Historial de sobretasa" icon="history" subtitle="Cada versión con su periodo de vigencia; el corte usa la vigente en esa fecha">
+        <Tile id="seccion-tasas" tabIndex={-1} title="Historial de sobretasa" icon="history" subtitle="Cada versión con su periodo de vigencia; el corte usa la vigente en esa fecha">
           <TablaDatos columnas={columnasHistorial} filas={historial.versiones} filaKey={(v) => v.desde} />
           {historial.posteriores > 0 && (
             <p className="text-[13px] text-on-surface-variant">
@@ -263,6 +292,8 @@ export default function DetalleCredito() {
       ) : null}
 
       <Tile
+        id="seccion-costo"
+        tabIndex={-1}
         title="Costo financiero del crédito"
         icon="payments"
         subtitle="Por año: pagos observados, tasa vigente al cierre y tasa implícita anualizada (estimación)"
@@ -301,7 +332,7 @@ export default function DetalleCredito() {
         />
       </Tile>
 
-      <Tile padding="none" title="Disposiciones" icon="account_tree" subtitle="Selecciona una disposición con datos para ver su historial de pagos">
+      <Tile id="seccion-disposiciones" tabIndex={-1} padding="none" title="Disposiciones" icon="account_tree" subtitle="Selecciona una disposición con datos para ver su historial de pagos">
         <div className="px-6 max-sm:px-4">
           {registro.archivo && (
             <div className="pb-4">
@@ -325,6 +356,8 @@ export default function DetalleCredito() {
       </Tile>
 
       <Tile
+        id="seccion-documentos"
+        tabIndex={-1}
         title="Documentos del expediente"
         icon="description"
         subtitle={`Vinculados a ${credito.nombre} · ${documentos.filter((d) => d.estado === 'pendiente').length} pendientes de información; sin ligas inventadas`}

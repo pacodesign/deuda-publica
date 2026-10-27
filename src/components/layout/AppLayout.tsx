@@ -1,29 +1,42 @@
 import { useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Button, Drawer, Icon, IconButton, NavigationList, Tag, Text } from '@ds/index'
+import { Badge, Breadcrumbs, Button, Drawer, Icon, IconButton, NavigationList, Tag, Text } from '@ds/index'
 import { useAppState } from '@/context/AppStateContext'
-import { CORTES } from '@/data'
-import { getModuleTitle } from '@/utils/routeTitles'
+import { CORTES, REPORTES, creditoPorId, disposicionPorId } from '@/data'
+import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
 import { usePageTitle } from '@/shared/usePageTitle'
 import { useRouteFocus } from '@/shared/useRouteFocus'
-import { SECCIONES, seccionActiva } from './navegacion'
 import { SelectorTema } from './SelectorTema'
 import styles from './shell.module.css'
 
-/** Shell de la app (design system): barra superior, navegación lateral o Drawer, y título de página sobre el lienzo. */
+const NOMBRES: ResolutorNombres = {
+  credito: (id) => creditoPorId(id),
+  disposicion: (c, d) => disposicionPorId(c, d).disposicion,
+  reporte: (id) => REPORTES.find((r) => r.id === id)?.nombre,
+}
+
+/**
+ * Shell de la app (design system): barra superior con acceso persistente a Reportes, navegación
+ * agrupada por tareas (lateral o Drawer), migas de pan y título de página sobre el lienzo.
+ */
 export function AppLayout() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { usuario, corteSistema, seleccionReporte } = useAppState()
   const [drawerAbierto, setDrawerAbierto] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   useRouteFocus(mainRef)
-  const titulo = getModuleTitle(pathname)
+  const titulo = tituloDeRuta(pathname)
   usePageTitle(titulo)
   const corte = CORTES.find((c) => c.id === corteSistema)
+  const ruta = migas(pathname, search, NOMBRES)
+  const enReporte = seleccionReporte.length
 
-  const items = SECCIONES.map(({ id, href, label, icon }) => ({ id, href, label, icon }))
+  const grupos = GRUPOS_NAV.map((g) => ({
+    ...g,
+    items: g.items.map((i) => (i.id === 'ejecutivo' && enReporte > 0 ? { ...i, badge: enReporte } : i)),
+  }))
   const nav = (onNavigate?: () => void) => (
-    <NavigationList items={items} activeId={seccionActiva(pathname)} aria-label="Navegación principal" onNavigate={onNavigate} />
+    <NavigationList groups={grupos} activeId={destinoActivo(pathname, search)} aria-label="Navegación principal" onNavigate={onNavigate} />
   )
 
   return (
@@ -47,17 +60,32 @@ export function AppLayout() {
           </span>
         </Link>
         <div className={styles.headerEnd}>
-          {seleccionReporte.length > 0 && (
-            <Button
-              variant="tonal"
-              size="small"
-              icon="playlist_add_check"
-              href="/reportes/ejecutivo"
-              title={seleccionReporte.map((e) => `${e.titulo} · ${e.etiquetaPeriodo}`).join('\n')}
-            >
-              {`Para reporte: ${seleccionReporte.length}`}
+          {/* Acceso persistente a Reportes (todas las pantallas y tamaños). */}
+          <span className={styles.reportesTexto}>
+            <Button variant="tonal" size="small" icon="description" href="/reportes">
+              Reportes
             </Button>
-          )}
+            {enReporte > 0 && (
+              <Button
+                variant="outlined"
+                size="small"
+                icon="playlist_add_check"
+                href="/reportes/ejecutivo"
+                title={seleccionReporte.map((e) => `${e.titulo} · ${e.etiquetaPeriodo}`).join('\n')}
+              >
+                {`Reporte ejecutivo: ${enReporte}`}
+              </Button>
+            )}
+          </span>
+          <span className={styles.reportesIcono}>
+            {enReporte > 0 ? (
+              <Badge content={enReporte} label={`${enReporte} elementos en el reporte ejecutivo`}>
+                <IconButton icon="description" variant="tonal" label="Reporte ejecutivo" href="/reportes/ejecutivo" />
+              </Badge>
+            ) : (
+              <IconButton icon="description" variant="tonal" label="Reportes" href="/reportes" />
+            )}
+          </span>
           <span className={styles.corte}>
             <Tag label={`Corte activo: ${corte?.label ?? '—'}`} icon="event" />
           </span>
@@ -97,6 +125,7 @@ export function AppLayout() {
       <main id="contenido" ref={mainRef} tabIndex={-1} className={styles.main}>
         <div className={styles.contenido}>
           <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
+            {ruta.length > 0 && <Breadcrumbs items={ruta} className={styles.migas} />}
             <Text variant="headline-small" as="h1">
               {titulo}
             </Text>

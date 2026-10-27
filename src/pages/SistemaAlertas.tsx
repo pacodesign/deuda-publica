@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { BentoGrid, Button, Divider, SegmentedButton, Tabs, Tag, Text, Tile } from '@ds/index'
 import { EmptyState, InlineNotice } from '@/components/ui/States'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
@@ -33,7 +34,19 @@ const periodoDeMedicion = (p: string) => periodoTrimestre(Number(p.slice(0, 4)),
 
 export default function SistemaAlertas() {
   const [medicion, setMedicion] = useState(PERIODOS_SDA[PERIODOS_SDA.length - 1])
-  const [vista, setVista] = useState<'campeche' | 'comparativo'>('campeche')
+  // La vista vive en la URL: el menú enlaza directo al comparativo interestatal (?vista=comparativo).
+  const [params, setParams] = useSearchParams()
+  const vista: 'campeche' | 'comparativo' = params.get('vista') === 'comparativo' ? 'comparativo' : 'campeche'
+  const setVista = (v: 'campeche' | 'comparativo') =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (v === 'comparativo') next.set('vista', v)
+        else next.delete('vista')
+        return next
+      },
+      { replace: true },
+    )
   const { alternarEnReporte, estaEnReporte } = useAppState()
   const publicado = estaPublicado(medicion)
   const pub = useMemo(() => medicionPublicada(ENTIDAD_PROPIA, medicion), [medicion])
@@ -74,7 +87,7 @@ export default function SistemaAlertas() {
         fullWidth={false}
         items={[
           { id: 'campeche', label: ENTIDAD_PROPIA, icon: 'location_on' },
-          { id: 'comparativo', label: 'Comparativo entre estados', icon: 'compare_arrows' },
+          { id: 'comparativo', label: 'Comparativo interestatal', icon: 'compare_arrows' },
         ]}
         value={vista}
         onChange={(v) => setVista(v as 'campeche' | 'comparativo')}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { BentoGrid, Breadcrumbs, Button, Text, Tile } from '@ds/index'
+import { BentoGrid, Button, Text, Tile } from '@ds/index'
 import { StatCard } from '@/components/ui/StatCard'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { Drawer } from '@/components/ui/Drawer'
@@ -36,21 +36,23 @@ export default function DetalleDisposicion() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs
-        items={[
-          { label: 'Deuda', href: '/deuda' },
-          { label: credito.nombre, href: `/deuda/${credito.id}` },
-          { label: disposicion.numero },
-        ]}
-      />
-
-      <div>
-        <Text variant="label-large" color="on-surface-variant">
-          {credito.nombre} · Disposición
-        </Text>
-        <Text variant="headline-medium" as="h2">
-          {disposicion.numero}
-        </Text>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Text variant="label-large" color="on-surface-variant">
+            {credito.nombre} · Disposición
+          </Text>
+          <Text variant="headline-medium" as="h2">
+            {disposicion.numero}
+          </Text>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outlined" size="small" icon="folder_open" href={`/deuda/${credito.id}?seccion=expediente`}>
+            Información contractual del crédito
+          </Button>
+          <Button variant="text" size="small" icon="account_tree" href={`/deuda/${credito.id}?seccion=disposiciones`}>
+            Otras disposiciones
+          </Button>
+        </div>
       </div>
 
       <BentoGrid>
