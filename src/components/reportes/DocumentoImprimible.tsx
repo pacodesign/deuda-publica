@@ -18,11 +18,11 @@ export function DocumentoImprimible({
   const firmantes = meta.firmantes ?? []
   const notas = meta.notasMetodologicas ?? []
   return (
-    <article className="documento-imprimible relative mx-auto max-w-[1100px] rounded-lg border border-outline-variant bg-tile p-8 shadow-panel">
+    <article className="documento-imprimible ds-papel relative mx-auto w-full max-w-[1100px] rounded-tile bg-tile p-8 shadow-ds-1 max-sm:p-4">
       {/* Márgenes de página con leyenda y numeración (Chrome imprime los recuadros de margen de @page). */}
       <style>{`@page { size: letter ${orientacion === 'horizontal' ? 'landscape' : 'portrait'}; margin: 14mm 12mm 16mm;
-        @bottom-left { content: "${LEYENDA_BORRADOR} · ${meta.titulo.replace(/"/g, '')}"; font-size: 8px; color: #9F2241; }
-        @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 8px; color: #53565A; } }`}</style>
+        @bottom-left { content: "${LEYENDA_BORRADOR} · ${meta.titulo.replace(/"/g, '')}"; font-size: 8px; color: var(--md-sys-color-primary, #9F2241); }
+        @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 8px; color: var(--md-sys-color-on-surface-variant, #53565A); } }`}</style>
       <div className="marca-agua" aria-hidden>
         <span>{LEYENDA_BORRADOR}</span>
       </div>

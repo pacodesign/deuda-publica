@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { BentoGrid, Button, Divider, SegmentedButton, Text, Tile } from '@ds/index'
 import { EmptyState } from '@/components/ui/States'
-import { IconArrowLeft } from '@/components/icons'
 import { DocumentoImprimible } from '@/components/reportes/DocumentoImprimible'
 import { EditorFirmantes } from '@/components/reportes/EditorFirmantes'
 import { AccionesReporte } from '@/components/reportes/AccionesReporte'
@@ -36,15 +35,16 @@ export default function VistaSeccion() {
   const bloque = useMemo(() => construirBloque(graficaId, periodo), [graficaId, periodo])
 
   const volver = (
-    <button type="button" onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
-      <IconArrowLeft width={14} height={14} />
-      Volver a la sección
-    </button>
+    <div>
+      <Button variant="text" icon="arrow_back" onClick={() => navigate(-1)}>
+        Volver a la sección
+      </Button>
+    </div>
   )
 
   if (!bloque) {
     return (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         {volver}
         <EmptyState title="Sin información para esta sección" description="La sección no existe o no tiene datos en el periodo elegido." />
       </div>
@@ -57,40 +57,35 @@ export default function VistaSeccion() {
   })
 
   return (
-    <div className="space-y-6">
-      <div data-no-imprimir className="space-y-6">
+    <div className="flex flex-col gap-6">
+      <div data-no-imprimir className="ds-no-print flex flex-col gap-6">
         {volver}
-        <Card>
-          <CardHeader title="Vista previa de la sección" subtitle={`${bloque.titulo} · ${bloque.etiquetaPeriodo}`} />
-          {tieneGrafica && (
-            <div className="mb-4 flex flex-col gap-1 text-xs">
-              <span className="font-medium text-on-surface-variant" id="vista-seccion">
-                Contenido
-              </span>
-              <div role="radiogroup" aria-labelledby="vista-seccion" className="flex w-fit gap-1 rounded-md bg-surface-container-high p-0.5">
-                {VISTAS.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={vista === v.id}
-                    onClick={() => setVista(v.id)}
-                    className={`rounded px-3 py-1.5 text-xs font-medium ${vista === v.id ? 'bg-tile text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-                  >
-                    {v.label}
-                  </button>
-                ))}
+        <BentoGrid>
+          <Tile title="Vista previa de la sección" icon="preview" subtitle={`${bloque.titulo} · ${bloque.etiquetaPeriodo}`}>
+            {tieneGrafica && (
+              <div className="flex flex-col gap-1.5">
+                <Text variant="label-medium" color="on-surface-variant" id="vista-seccion">
+                  Contenido
+                </Text>
+                <SegmentedButton
+                  aria-labelledby="vista-seccion"
+                  options={VISTAS.map((v) => ({ value: v.id, label: v.label }))}
+                  value={vista}
+                  onChange={setVista}
+                />
               </div>
+            )}
+            <Divider />
+            <EditorFirmantes />
+            <Divider />
+            <div className="flex justify-end">
+              <AccionesReporte
+                nombreArchivo={nombreArchivo(bloque.titulo, bloque.etiquetaPeriodo)}
+                construirExcel={async () => construirLibroEjecutivo(meta, [bloque], await capturarGraficas(secciones))}
+              />
             </div>
-          )}
-          <EditorFirmantes />
-          <div className="mt-5 border-t border-outline-variant pt-4">
-            <AccionesReporte
-              nombreArchivo={nombreArchivo(bloque.titulo, bloque.etiquetaPeriodo)}
-              construirExcel={async () => construirLibroEjecutivo(meta, [bloque], await capturarGraficas(secciones))}
-            />
-          </div>
-        </Card>
+          </Tile>
+        </BentoGrid>
       </div>
 
       <DocumentoImprimible meta={meta}>

@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { useParams } from 'react-router-dom'
+import { BentoGrid, Breadcrumbs, Divider, Text, Tile } from '@ds/index'
 import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
-import { IconArrowLeft } from '@/components/icons'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
 import { AccionesReporte } from '@/components/reportes/AccionesReporte'
 import { Formato02Vista } from '@/components/reportes/Formato02Vista'
@@ -35,7 +34,6 @@ function advertencias(resuelto: PeriodoResuelto): string[] {
 
 export default function DetalleReporte() {
   const { reporteId } = useParams()
-  const navigate = useNavigate()
   const { periodo, firmantes } = useAppState()
   const reporte = REPORTES.find((r) => r.id === reporteId)
 
@@ -71,20 +69,21 @@ export default function DetalleReporte() {
     : null
 
   return (
-    <div className="space-y-6">
-      <div data-no-imprimir className="space-y-6">
-        <button onClick={() => navigate('/reportes')} className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
-          <IconArrowLeft width={14} height={14} />
-          Volver al catálogo de reportes
-        </button>
+    <div className="flex flex-col gap-6">
+      <div data-no-imprimir className="ds-no-print flex flex-col gap-6">
+        <Breadcrumbs items={[{ label: 'Reportes', href: '/reportes' }, { label: reporte.nombre }]} />
 
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">{reporte.formato}</p>
-          <h2 className="text-xl font-semibold text-on-surface">{reporte.nombre}</h2>
+          <Text variant="label-large" color="on-surface-variant">
+            {reporte.formato}
+          </Text>
+          <Text variant="headline-medium" as="h2">
+            {reporte.nombre}
+          </Text>
         </div>
 
-        <Card>
-          <CardHeader title="Parámetros del reporte" subtitle="El periodo se comparte con el resto de la plataforma." />
+        <BentoGrid>
+        <Tile title="Parámetros del reporte" icon="tune" subtitle="El periodo se comparte con el resto de la plataforma.">
           <div className="flex flex-col gap-3">
             <PeriodoSelector mostrarComparacion={false} />
             {f02?.periodoAjustado && (
@@ -94,22 +93,22 @@ export default function DetalleReporte() {
             )}
             <PeriodoEstadoNotice resuelto={resuelto} />
           </div>
-          <div className="mt-4">
-            <EditorFirmantes />
-          </div>
+          <Divider />
+          <EditorFirmantes />
           {meta && (
-            <div className="mt-5 border-t border-outline-variant pt-4">
+            <div className="flex justify-end border-t border-outline-variant pt-4">
               <AccionesReporte
                 nombreArchivo={nombreArchivo(meta.titulo, meta.periodo)}
                 construirExcel={() => (f02 ? construirLibroFormato02(meta, f02) : construirLibroFormato01(meta, f01!))}
               />
             </div>
           )}
-        </Card>
+        </Tile>
+        </BentoGrid>
       </div>
 
       {!meta ? (
-        <div data-no-imprimir>
+        <div data-no-imprimir className="ds-no-print">
           <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
         </div>
       ) : (
@@ -156,7 +155,7 @@ export default function DetalleReporte() {
         </DocumentoImprimible>
       )}
 
-      <div data-no-imprimir>
+      <div data-no-imprimir className="ds-no-print">
         <SimulatedDataNotice />
       </div>
     </div>

@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { BentoGrid, Breadcrumbs, Chip, Divider, IconButton, Text, Tile } from '@ds/index'
+import { Select } from '@/components/ui/Select'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoSelector } from '@/components/ui/PeriodoSelector'
-import { IconArrowLeft } from '@/components/icons'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
 import { EditorFirmantes } from '@/components/reportes/EditorFirmantes'
 import { SeccionesReporte, capturarGraficas, metadatosDeSecciones, type SeccionDocumento } from '@/components/reportes/SeccionesReporte'
@@ -23,7 +22,6 @@ const VISTAS: { id: VistaElemento; label: string }[] = [
 const unicos = (xs: string[]) => Array.from(new Set(xs))
 
 export default function ReporteEjecutivo() {
-  const navigate = useNavigate()
   const { seleccionReporte, periodo, agregarAReporte, quitarDeReporte, moverEnReporte, cambiarVistaEnReporte, estaEnReporte, firmantes } =
     useAppState()
   const periodoId = serializarPeriodo(periodo)
@@ -50,101 +48,97 @@ export default function ReporteEjecutivo() {
   if (elementos.some((x) => !x.bloque)) meta.advertencias.push('Algún elemento no tiene datos para su periodo y se omite.')
 
   return (
-    <div className="space-y-6">
-      <div data-no-imprimir className="space-y-6">
-        <button onClick={() => navigate('/reportes')} className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
-          <IconArrowLeft width={14} height={14} />
-          Volver al catálogo de reportes
-        </button>
+    <div className="flex flex-col gap-6">
+      <div data-no-imprimir className="ds-no-print flex flex-col gap-6">
+        <Breadcrumbs items={[{ label: 'Reportes', href: '/reportes' }, { label: 'Reporte ejecutivo' }]} />
 
-        <Card>
-          <CardHeader
-            title="Contenido del reporte"
-            subtitle="Elige qué gráficas y tablas incluir, en qué orden y cómo se muestran. Cada elemento conserva su periodo."
-          />
+        <BentoGrid>
+        <Tile
+          title="Contenido del reporte"
+          icon="list_alt"
+          subtitle="Elige qué gráficas y tablas incluir, en qué orden y cómo se muestran. Cada elemento conserva su periodo."
+        >
           {seleccionReporte.length === 0 ? (
-            <p className="text-xs text-on-surface-variant">Aún no hay elementos. Agrégalos desde Composición o con los botones de abajo.</p>
+            <Text variant="body-medium" color="on-surface-variant">
+              Aún no hay elementos. Agrégalos desde Composición o con los chips de abajo.
+            </Text>
           ) : (
             <ol className="divide-y divide-outline-variant">
               {elementos.map(({ e, bloque, tieneGrafica }, i) => (
-                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-on-surface">
+                    <Text variant="title-small" as="div">
                       {i + 1}. {bloque?.titulo ?? e.titulo}
-                    </div>
+                    </Text>
                     <div className="text-xs text-on-surface-variant">
                       {e.etiquetaPeriodo}
                       {!bloque && ' · sin datos para este periodo'}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <select
+                  <div className="flex items-center gap-1">
+                    <Select
+                      label="Vista"
                       aria-label={`Vista de ${e.titulo}`}
                       value={tieneGrafica ? e.vista : 'tabla'}
                       disabled={!tieneGrafica}
                       onChange={(ev) => cambiarVistaEnReporte(e.id, ev.target.value as VistaElemento)}
-                      className="rounded-md border border-outline-variant bg-tile px-2 py-1.5 text-xs text-on-surface"
                     >
                       {VISTAS.map((v) => (
                         <option key={v.id} value={v.id}>
                           {v.label}
                         </option>
                       ))}
-                    </select>
-                    <BotonIcono label="Subir" onClick={() => moverEnReporte(e.id, -1)} disabled={i === 0}>
-                      ↑
-                    </BotonIcono>
-                    <BotonIcono label="Bajar" onClick={() => moverEnReporte(e.id, 1)} disabled={i === elementos.length - 1}>
-                      ↓
-                    </BotonIcono>
-                    <BotonIcono label="Quitar" onClick={() => quitarDeReporte(e.id)}>
-                      ✕
-                    </BotonIcono>
+                    </Select>
+                    <IconButton icon="arrow_upward" label={`Subir ${e.titulo}`} onClick={() => moverEnReporte(e.id, -1)} disabled={i === 0} />
+                    <IconButton icon="arrow_downward" label={`Bajar ${e.titulo}`} onClick={() => moverEnReporte(e.id, 1)} disabled={i === elementos.length - 1} />
+                    <IconButton icon="close" label={`Quitar ${e.titulo}`} onClick={() => quitarDeReporte(e.id)} />
                   </div>
                 </li>
               ))}
             </ol>
           )}
 
-          <div className="mt-5 border-t border-outline-variant pt-4">
-            <p className="mb-2 text-xs font-medium text-on-surface-variant">Agregar para el periodo seleccionado</p>
+          <Divider />
+          <div className="flex flex-col gap-3">
+            <Text variant="title-small" as="h3">
+              Agregar para el periodo seleccionado
+            </Text>
             <PeriodoSelector mostrarComparacion={false} />
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {BLOQUES_DISPONIBLES.map((b) => {
                 const disponible = construirBloque(b.id, periodo) !== null
                 const incluido = estaEnReporte(b.id, periodoId)
                 return (
-                  <button
+                  <Chip
                     key={b.id}
-                    type="button"
+                    label={b.titulo}
+                    icon={incluido ? 'check' : 'add'}
+                    selected={incluido}
                     disabled={!disponible || incluido}
                     onClick={() => agregarAReporte({ graficaId: b.id, titulo: b.titulo, periodo: periodoId, etiquetaPeriodo: etiquetaPeriodo(periodo) })}
-                    className="rounded-md border border-outline-variant bg-tile px-3 py-1.5 text-xs font-medium text-on-surface hover:border-outline-variant hover:bg-primary-container/60 disabled:opacity-50"
-                  >
-                    {incluido ? '✓ ' : '+ '}
-                    {b.titulo}
-                  </button>
+                  />
                 )
               })}
             </div>
           </div>
 
-          <div className="mt-5 border-t border-outline-variant pt-4">
-            <EditorFirmantes />
-          </div>
+          <Divider />
+          <EditorFirmantes />
 
-          <div className="mt-5 border-t border-outline-variant pt-4">
+          <Divider />
+          <div className="flex justify-end">
             <AccionesReporte
               nombreArchivo={`reporte-ejecutivo-deuda-${fechaGeneracionHoy().replace(/\s+/g, '-')}`}
               construirExcel={async () => construirLibroEjecutivo(meta, bloques, await capturarGraficas(secciones))}
               deshabilitado={bloques.length === 0}
             />
           </div>
-        </Card>
+        </Tile>
+        </BentoGrid>
       </div>
 
       {bloques.length === 0 ? (
-        <div data-no-imprimir>
+        <div data-no-imprimir className="ds-no-print">
           <EmptyState title="El reporte está vacío" description="Agrega al menos un elemento con datos para ver la vista previa." />
         </div>
       ) : (
@@ -153,24 +147,9 @@ export default function ReporteEjecutivo() {
         </DocumentoImprimible>
       )}
 
-      <div data-no-imprimir>
+      <div data-no-imprimir className="ds-no-print">
         <SimulatedDataNotice />
       </div>
     </div>
-  )
-}
-
-function BotonIcono({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: string }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      disabled={disabled}
-      className="h-7 w-7 rounded-md border border-outline-variant bg-tile text-xs text-on-surface-variant hover:bg-surface-container-low disabled:opacity-40"
-    >
-      {children}
-    </button>
   )
 }
