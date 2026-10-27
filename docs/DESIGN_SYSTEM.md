@@ -291,7 +291,7 @@ Import: `import { Button, TextField, … } from '@ds/index'`. Los iconos son **M
 | **DataTable** | `columns: { id, header, cell, sortable, align, width, hideBelow medium·expanded, rowHeader }[]`, `rows`, `rowKey`, `caption` (obligatorio; `captionHidden`), `sort`, `onSortChange`, `empty`, `activeRowKey` | Tablas densas de trabajo (bandejas). `<table>` semántica: caption, `th scope`, la celda clave como `th scope="row"` y encabezados ordenables con botón y `aria-sort`. Filas de 52 px. En anchos reducidos oculta columnas secundarias (`hideBelow`) y se desplaza dentro de su propia región enfocable (`role="region"`, `position: relative` para contener el texto oculto): la página nunca se desborda. Dentro de un `Tile padding="none"`. |
 | **DocumentViewer** | `src`, `mimeType`, `fileName`, `meta`, `badges`, `fallback`, `height` (default `70svh`) | Revisión de documentos en vista dividida: barra con nombre, metadatos, etiquetas y "Abrir en otra pestaña"; PDF en iframe e imágenes con `img` (con título/alt). Sin archivo o si falla la carga muestra `fallback`, que debe decir qué hacer. Contorno de nivel 2 (va dentro de un Tile). |
 | **Popover** | `open`, `onClose`, `anchorRef`, `id`, `align` start · end, `width` | Superficie flotante (patrón disclosure) para menús de la app bar: perfil, notificaciones, cuenta. Cierra con Esc (devuelve el foco al ancla), clic fuera o al sacar el foco. En compact se vuelve hoja a lo ancho bajo la app bar. El ancla va en `.ds-popover-anchor` con `aria-expanded`/`aria-controls`. |
-| **NavigationList** | `items: { id, href, label, icon, badge? }[]`, `activeId`, `aria-label`, `onNavigate` | Navegación principal del shell (lateral en escritorio, dentro de Drawer en móvil). Ítem activo en primary-container con `aria-current="page"`. |
+| **NavigationList** | `items: { id, href, label, icon, badge? }[]` **o** `groups: { id, label?, items }[]` *(agregado en Deuda: un solo `<nav>` con encabezado label-medium por grupo y divisor entre grupos)*, `activeId`, `aria-label`, `onNavigate` | Navegación principal del shell (lateral en escritorio, dentro de Drawer en móvil). Ítem activo en primary-container con `aria-current="page"`. |
 | **Drawer** | `open`, `onClose`, `label` | Panel modal lateral (navegación en < 1024px). `<dialog>` nativo: foco atrapado, Esc y backdrop. |
 | **Snackbar** | `SnackbarProvider` + `useSnackbar()(texto)` | Confirmaciones breves no bloqueantes (p. ej. "Ahora estás como Transportista"). `role=status`, 5 s. Nunca para errores que requieren acción. |
 | **LinearProgress / CircularProgress** | `value` (omitir = indeterminado), `label` obligatorio | Progreso de procesos y cargas. |
@@ -333,7 +333,10 @@ Autocomplete · Navigation Rail · Navigation Bar (móvil) · List / ListItem ·
 
 ### 13.1 Shell y páginas
 
-- `src/components/layout/AppLayout.tsx`: barra superior (`--ds-color-header`) con monograma, "Para reporte: N" (Button tonal),
+- Arquitectura de información: `src/navegacion/mapa.ts` es la fuente única de grupos del menú, títulos y migas
+  (ver `docs/entregas/AI01_arquitectura_navegacion.md`). Las migas las pinta el shell; las páginas no las repiten.
+- `src/components/layout/AppLayout.tsx`: barra superior (`--ds-color-header`) con monograma, acceso persistente a **Reportes**
+  (Button tonal; "Reporte ejecutivo: N" con selección; IconButton con contador en compact),
   Tag de corte activo, **selector de apariencia** (Claro / Oscuro / Sistema, `SelectorTema`) y usuario; NavigationList lateral
   (≥ 1024 px) o Drawer; título de página (h1, headline-small) sobre el lienzo; enlace "Saltar al contenido" y foco al cambiar de ruta.
 - Cada pantalla: texto introductorio (body-medium, on-surface-variant) → controles (PeriodoSelector) → `BentoGrid` con `Tile`s.
