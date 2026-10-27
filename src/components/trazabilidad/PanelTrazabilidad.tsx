@@ -161,7 +161,7 @@ export function PanelTrazabilidad({
               <table className="w-full table-fixed border-collapse text-[13px]">
                 <caption className="ds-visually-hidden">Componentes de {traza.titulo}</caption>
                 <thead>
-                  <tr className="border-b border-outline-variant text-left text-xs text-on-surface-variant">
+                  <tr className="border-b border-divider-tabla text-left text-xs text-on-surface-variant">
                     <th scope="col" className="py-1.5 pr-2 font-medium">
                       Componente
                     </th>
@@ -172,7 +172,7 @@ export function PanelTrazabilidad({
                 </thead>
                 <tbody>
                   {traza.componentes.map((c) => (
-                    <tr key={c.id} className="border-b border-outline-variant align-top">
+                    <tr key={c.id} className="border-b border-divider-tabla align-top">
                       <th scope="row" className="py-1.5 pr-2 text-left font-normal">
                         <MarcaNivel nivel={c.nivel === 'seccion' ? 'banco' : c.nivel}>
                           {c.href ? (

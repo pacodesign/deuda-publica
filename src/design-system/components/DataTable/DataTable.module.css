@@ -4,7 +4,7 @@
 .table { width: 100%; border-collapse: collapse; font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface); }
 .caption { text-align: start; padding: var(--ds-space-3) var(--ds-space-4); font: var(--md-sys-typescale-title-small); }
 
-.table th, .table td { padding: var(--ds-space-2) var(--ds-space-3); text-align: start; vertical-align: middle; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.table th, .table td { padding: var(--ds-space-2) var(--ds-space-3); text-align: start; vertical-align: middle; border-bottom: 1px solid var(--ds-color-divider-tabla); }
 .table th:first-child, .table td:first-child { padding-inline-start: var(--ds-space-4); }
 .table th:last-child, .table td:last-child { padding-inline-end: var(--ds-space-4); }
 .table thead th {

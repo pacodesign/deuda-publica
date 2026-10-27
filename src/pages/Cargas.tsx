@@ -163,7 +163,7 @@ export default function Cargas() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-outline-variant text-left text-sm font-medium text-on-surface-variant">
+                  <tr className="border-b border-divider-tabla text-left text-sm font-medium text-on-surface-variant">
                     <th className="px-6 py-3">Campo</th>
                     <th className="px-3 py-2.5 text-right">Actual</th>
                     <th className="px-3 py-2.5 text-right">Nuevo</th>
@@ -173,7 +173,7 @@ export default function Cargas() {
                 </thead>
                 <tbody>
                   {registros.map((r) => (
-                    <tr key={r.id} className="border-b border-outline-variant last:border-0">
+                    <tr key={r.id} className="border-b border-divider-tabla last:border-0">
                       <td className="px-5 py-3">
                         <div className="font-medium text-on-surface">{r.credito}</div>
                         <div className="text-xs text-on-surface-variant">{r.campo}</div>

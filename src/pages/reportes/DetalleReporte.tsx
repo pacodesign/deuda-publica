@@ -166,7 +166,7 @@ export default function DetalleReporte() {
             <div className="overflow-x-auto scrollbar-thin">
               <table className="w-full border-collapse text-xs tabular-nums">
                 <thead>
-                  <tr className="border-y border-outline-variant bg-surface-container-low text-[10.5px] uppercase text-on-surface-variant">
+                  <tr className="border-y border-divider-tabla bg-surface-container-low text-[10.5px] uppercase text-on-surface-variant">
                     <th className="px-2 py-1.5 text-left">Crédito</th>
                     <th className="px-2 py-1.5 text-left">Acreedor</th>
                     <th className="px-2 py-1.5 text-left">Tipo de banca</th>
@@ -177,7 +177,7 @@ export default function DetalleReporte() {
                 </thead>
                 <tbody>
                   {f01.filas.map((r) => (
-                    <tr key={r.creditoId} className="border-b border-outline-variant">
+                    <tr key={r.creditoId} className="border-b border-divider-tabla">
                       <td className="px-2 py-1.5">{r.nombre}</td>
                       <td className="px-2 py-1.5">{r.acreedor}</td>
                       <td className="px-2 py-1.5">{r.categoria}</td>
@@ -188,7 +188,7 @@ export default function DetalleReporte() {
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t border-outline-variant font-semibold">
+                  <tr className="border-t border-divider-tabla font-semibold">
                     <td className="px-2 py-1.5" colSpan={3}>
                       Total
                     </td>

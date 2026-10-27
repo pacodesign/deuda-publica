@@ -48,7 +48,7 @@ export function TablaDatos<T>({
     <div className="overflow-x-auto scrollbar-thin">
       <table className="w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-b border-outline-variant">
+          <tr className="border-b border-divider-tabla">
             {columnas.map((c) => (
               <th key={c.header} scope="col" className={`whitespace-nowrap px-2 py-2.5 font-medium text-on-surface-variant ${alinear(c.align)}`}>
                 {c.header}
@@ -58,7 +58,7 @@ export function TablaDatos<T>({
         </thead>
         <tbody>
           {filas.map((f) => (
-            <tr key={filaKey(f)} className={`border-b border-outline-variant ${claseFila?.(f) ?? ''}`}>
+            <tr key={filaKey(f)} className={`border-b border-divider-tabla ${claseFila?.(f) ?? ''}`}>
               {columnas.map((c) => (
                 <td key={c.header} className={`px-2 py-2 tabular-nums text-on-surface ${alinear(c.align)}`}>
                   {c.render(f)}
@@ -69,7 +69,7 @@ export function TablaDatos<T>({
         </tbody>
         {total && (
           <tfoot>
-            <tr className="border-t border-outline-variant font-semibold">
+            <tr className="border-t border-divider-tabla font-semibold">
               {total.map((t, i) => (
                 <td key={i} className={`px-2 py-1.5 tabular-nums text-on-surface ${alinear(columnas[i]?.align)}`}>
                   {t}

@@ -149,7 +149,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
               <div className="overflow-x-auto scrollbar-thin">
                 <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className="border-y border-outline-variant text-left text-sm font-medium text-on-surface-variant">
+                    <tr className="border-y border-divider-tabla text-left text-sm font-medium text-on-surface-variant">
                       <th className="px-6 py-3">Municipio</th>
                       <th className="px-3 py-3">Estado</th>
                       <th className="px-3 py-3">Versión</th>
@@ -163,7 +163,7 @@ export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi
                       const c = api.captura(activo, m)
                       const dias = diasDesde(c.enviado)
                       return (
-                        <tr key={m} className={`border-b border-outline-variant last:border-0 ${revisando === m ? 'bg-primary-container text-on-primary-container' : ''}`}>
+                        <tr key={m} className={`border-b border-divider-tabla last:border-0 ${revisando === m ? 'bg-primary-container text-on-primary-container' : ''}`}>
                           <th scope="row" className="px-6 py-3 text-left font-semibold">{m}</th>
                           <td className="px-3 py-3">
                             <EstadoTag estado={c.estado} />

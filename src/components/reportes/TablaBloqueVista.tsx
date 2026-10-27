@@ -18,7 +18,7 @@ export function TablaBloqueVista({ tabla }: { tabla: TablaBloque }) {
     <div className="overflow-x-auto scrollbar-thin print:overflow-visible">
       <table className="tabla-bloque w-full border-collapse text-xs">
         <thead>
-          <tr className="border-b border-outline-variant">
+          <tr className="border-b border-divider-tabla">
             {tabla.columnas.map((c) => (
               <th key={c.header} scope="col" className={`whitespace-nowrap px-2 py-2 font-semibold uppercase tracking-wide text-on-surface-variant ${alinear(c.tipo)}`}>
                 {c.header}
@@ -28,7 +28,7 @@ export function TablaBloqueVista({ tabla }: { tabla: TablaBloque }) {
         </thead>
         <tbody>
           {tabla.filas.map((f, i) => (
-            <tr key={i} className={`border-b border-outline-variant ${f.nivel === 1 ? 'text-on-surface-variant' : 'font-medium text-on-surface'}`}>
+            <tr key={i} className={`border-b border-divider-tabla ${f.nivel === 1 ? 'text-on-surface-variant' : 'font-medium text-on-surface'}`}>
               {f.celdas.map((v, j) => (
                 <td key={j} className={`px-2 py-1.5 tabular-nums ${alinear(tabla.columnas[j].tipo)}`}>
                   {j === 0 && f.nivel === 1 ? <span className="pl-4">↳ {formatearCelda(v, 'texto')}</span> : formatearCelda(v, tabla.columnas[j].tipo)}
@@ -39,7 +39,7 @@ export function TablaBloqueVista({ tabla }: { tabla: TablaBloque }) {
         </tbody>
         {tabla.total && (
           <tfoot>
-            <tr className="border-t border-outline-variant font-semibold text-on-surface">
+            <tr className="border-t border-divider-tabla font-semibold text-on-surface">
               {tabla.total.map((v, j) => (
                 <td key={j} className={`px-2 py-1.5 tabular-nums ${alinear(tabla.columnas[j].tipo)}`}>
                   {formatearCelda(v, tabla.columnas[j].tipo)}
