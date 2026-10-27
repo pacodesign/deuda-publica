@@ -32,7 +32,8 @@ describe('bloque Sistema de Alertas', () => {
     expect(b.titulo).toMatch(/2T 2026/)
     expect(b.tabla.filas[0].celdas[1]).toBe(20)
     const q3 = construirBloque('sda-indicadores', periodoTrimestre(2026, 3))!
-    expect(q3.notas.join(' ')).toMatch(/aún no está publicado/)
+    expect(q3.notas.join(' ')).toMatch(/No hay archivo incorporado/)
+    expect(q3.notas.join(' ')).not.toMatch(/aún no está publicado/)
   })
 
   it('sin medición publicada antes del periodo: null', () => {

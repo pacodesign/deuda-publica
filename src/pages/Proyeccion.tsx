@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { BentoGrid, Button, Divider, MessageBanner, SegmentedButton, Text, Tile } from '@ds/index'
-import { StatCard } from '@/components/ui/StatCard'
+import { IndicadorEstrategico, LecturaIndicador } from '@/components/analitica/LecturaIndicador'
+import { NavegacionEstrategica } from '@/components/analitica/NavegacionEstrategica'
 import { Select } from '@/components/ui/Select'
 import { InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
-import { ChartFrame } from '@/components/charts/ChartFrame'
+import { ChartFrame, TablaDatos } from '@/components/charts/ChartFrame'
 import { ProyeccionChart } from '@/components/charts/ProyeccionChart'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import {
@@ -32,13 +33,20 @@ export default function Proyeccion() {
   const corteConsulta = resolverPeriodo(periodo, DISPONIBILIDAD).corteSaldo
   const [supuestos, setSupuestos] = useState<SupuestosProyeccion>(SUPUESTOS_INICIALES)
   const r = useMemo(() => proyectar(supuestos), [supuestos])
+  const base = useMemo(() => proyectar({ choquePb: 0, horizonte: supuestos.horizonte }), [supuestos.horizonte])
   const observado = useMemo(() => observadoUltimosMeses(12), [])
   const bloque = useMemo(() => construirBloque(idBloqueProyeccion(supuestos), periodoMes(r.corteBase))!, [supuestos, r.corteBase])
   const esInicial = supuestos.choquePb === SUPUESTOS_INICIALES.choquePb && supuestos.horizonte === SUPUESTOS_INICIALES.horizonte
   const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
+  const cobertura = `${monthLabel(r.mesInicio)} a ${monthLabel(r.mesFin)}`
+  const fuenteProyeccion = `Modelo de simulación del prototipo, a partir de saldos y tasas de demostración al corte de ${monthLabel(r.corteBase)}. No es una proyección oficial.`
+  const diferenciaIntereses = r.totales.intereses - base.totales.intereses
+  const diferenciaTexto = `${diferenciaIntereses > 0 ? '+' : diferenciaIntereses < 0 ? '−' : ''}${formatCurrency(Math.abs(diferenciaIntereses))}`
+  const detalleMensual = [...observado.map((m) => ({ ...m, tipo: 'Histórico simulado' })), ...r.porMes.map((m) => ({ ...m, tipo: 'SIMULACIÓN futura' }))]
 
   return (
     <div className="flex flex-col gap-6">
+      <NavegacionEstrategica />
       {corteConsulta !== r.corteBase && (
         <InlineNotice tone="info">
           La simulación parte siempre del último corte cargado ({monthLabel(r.corteBase).toLowerCase()}). El periodo consultado (
@@ -48,7 +56,7 @@ export default function Proyeccion() {
 
       <MessageBanner level="advertencia" title="Simulación · escenario hipotético">
         Pagos futuros calculados con supuestos declarados sobre datos de demostración. No es una obligación contractual ni un
-        calendario confirmado.
+        calendario confirmado ni una predicción oficial. Sirve para explorar sensibilidad bajo los supuestos elegidos.
       </MessageBanner>
 
       <BentoGrid>
@@ -65,7 +73,7 @@ export default function Proyeccion() {
         <div className="flex flex-wrap items-end gap-6">
           <div className="flex flex-col gap-1">
             <Text variant="label-medium" color="on-surface-variant">
-              TIIE 28 base (último valor observado)
+              TIIE 28 base (dato de demostración)
             </Text>
             <Text variant="body-large" className="tabular-nums">
               {r.tiieBase.toFixed(2)} % → supuesta {r.tiieSupuesta.toFixed(2)} %
@@ -94,6 +102,7 @@ export default function Proyeccion() {
             />
           </div>
         </div>
+        <Text variant="body-small" color="on-surface-variant">100 puntos base (pb) = 1 punto porcentual. El choque se mantiene en todos los meses simulados.</Text>
         <Divider />
         <div>
           <Text variant="label-large" color="on-surface-variant" as="h3" className="mb-1.5">
@@ -107,15 +116,40 @@ export default function Proyeccion() {
         </div>
       </Tile>
 
-        <StatCard span={4} spanMedium={2} label="Capital proyectado" value={formatCurrency(r.totales.capital)} hint={`Simulación · ${etiquetaHorizonte(supuestos.horizonte).toLowerCase()}`} />
-        <StatCard span={4} spanMedium={2} label="Intereses proyectados" value={formatCurrency(r.totales.intereses)} hint={describirSupuestos(supuestos, r.tiieBase)} />
-        <StatCard
-          span={4}
-          spanMedium={2}
-          label="Créditos que liquidan en el horizonte"
-          value={`${r.porCredito.filter((c) => c.liquidaEnHorizonte).length} de ${r.porCredito.length}`}
-          hint="Según el calendario lineal supuesto"
-        />
+        <IndicadorEstrategico nombre="Capital proyectado" valor={formatCurrency(r.totales.capital)} contexto={`MXN · ${cobertura}`} origen="simulacion" lectura={{
+          queMide: 'Amortización de capital que resultaría del calendario lineal supuesto durante el horizonte elegido.',
+          periodo: `${cobertura}; base ${monthLabel(r.corteBase)}.`,
+          interpretacion: 'Permite explorar la devolución de principal en el horizonte. Cambiar solo la TIIE no modifica el capital porque el calendario supuesto permanece fijo.',
+          fuente: fuenteProyeccion,
+          limitaciones: 'Faltan tablas de amortización contractuales y disposiciones sin importes. No incluye el capital de bonos cupón cero ni nuevas operaciones.',
+        }} />
+        <IndicadorEstrategico nombre="Intereses proyectados" valor={formatCurrency(r.totales.intereses)} contexto={`MXN · ${cobertura}`} origen="simulacion" lectura={{
+          queMide: 'Suma de intereses mensuales calculados sobre el saldo inicial de cada mes y la tasa supuesta.',
+          periodo: `${cobertura}. ${describirSupuestos(supuestos, r.tiieBase)}.`,
+          interpretacion: 'Permite explorar cuánto variarían los intereses ante un choque de TIIE; compara con el escenario sin choque para el mismo horizonte.',
+          fuente: fuenteProyeccion,
+          limitaciones: 'TIIE y sobretasa constantes; intereses = saldo × tasa anual / 12. Sin comisiones, refinanciamientos ni coberturas. El resultado puede subestimar pagos por información faltante.',
+        }} />
+        <IndicadorEstrategico nombre="Créditos que liquidarían en el horizonte" valor={`${r.porCredito.filter((c) => c.liquidaEnHorizonte).length} de ${r.porCredito.length}`} contexto="Créditos incluidos en la simulación" origen="simulacion" lectura={{
+          queMide: 'Número de créditos incluidos cuyo saldo llegaría a cero dentro del horizonte con el calendario supuesto.',
+          periodo: cobertura,
+          interpretacion: 'Permite ubicar vencimientos dentro del escenario. El denominador solo cuenta créditos incluidos; no toda la cartera estatal.',
+          fuente: fuenteProyeccion,
+          limitaciones: 'Depende del calendario lineal y de las exclusiones. No confirma fechas de liquidación contractuales.',
+        }} />
+
+      <Tile title="Escenario elegido frente a escenario sin choque" icon="compare_arrows" subtitle={`SIMULACIÓN · mismo corte base, calendario y horizonte: ${cobertura}`}>
+        <p className="text-[13px] text-on-surface" role="status" aria-atomic="true">Diferencia de intereses: <strong className="tabular-nums">{diferenciaTexto} MXN</strong> respecto a 0 pb. El capital no cambia al modificar solo la TIIE.</p>
+        <TablaDatos columnas={[
+          { header: 'Concepto', render: (f: { nombre: string; base: number; elegido: number }) => f.nombre },
+          { header: 'Sin choque · 0 pb (MXN)', align: 'right', render: (f) => formatCurrency(f.base) },
+          { header: `Elegido · ${etiquetaChoque(supuestos.choquePb)} (MXN)`, align: 'right', render: (f) => formatCurrency(f.elegido) },
+        ]} filas={[
+          { nombre: 'Capital proyectado', base: base.totales.capital, elegido: r.totales.capital },
+          { nombre: 'Intereses proyectados', base: base.totales.intereses, elegido: r.totales.intereses },
+        ]} filaKey={(f) => f.nombre} />
+        <Text variant="body-small" color="on-surface-variant">Ambos escenarios se calculan con el mismo modelo y datos de demostración. «Sin choque» mantiene la TIIE constante; no representa un pronóstico de mercado.</Text>
+      </Tile>
 
       <ChartFrame
         graficaId={bloque.id}
@@ -124,8 +158,25 @@ export default function Proyeccion() {
         periodo={serializarPeriodo(periodoMes(r.corteBase))}
         etiquetaPeriodo={bloque.etiquetaPeriodo}
         origen={{ tipo: 'simulacion' }}
-        ayuda="Barras sólidas: pagos observados. Barras claras: simulación."
-        tabla={<TablaBloqueVista tabla={bloque.tabla} />}
+        ayuda="Barras sólidas: histórico simulado. Barras claras: escenario futuro. La línea separa ambos periodos."
+        lectura={<LecturaIndicador lectura={{
+          queMide: 'Capital e intereses por mes. La tabla principal desglosa el escenario futuro por crédito; el detalle mensual distingue histórico simulado y futuro hipotético.',
+          periodo: `Histórico de ${monthLabel(observado[0].mes)} a ${monthLabel(r.corteBase)}; simulación de ${cobertura}.`,
+          interpretacion: 'La altura de cada barra representa los pagos de ese mes, con capital e intereses separados. El cambio de tono y la línea de inicio distinguen el escenario futuro; no indican un cambio confirmado en los pagos.',
+          fuente: fuenteProyeccion,
+          limitaciones: 'Sin intervalos de probabilidad ni validación contractual. Los supuestos fijos y las exclusiones se aplican también a tablas y exportaciones.',
+        }} />}
+        tabla={<>
+          <TablaBloqueVista tabla={bloque.tabla} />
+          <details className="mt-4"><summary className="cursor-pointer text-primary">Ver detalle mensual · histórico y simulación</summary>
+            <TablaDatos columnas={[
+              { header: 'Mes', render: (m: (typeof detalleMensual)[number]) => monthLabel(m.mes) },
+              { header: 'Origen', render: (m) => m.tipo },
+              { header: 'Capital (MXN)', align: 'right', render: (m) => formatCurrency(m.capital) },
+              { header: 'Intereses (MXN)', align: 'right', render: (m) => formatCurrency(m.intereses) },
+            ]} filas={detalleMensual} filaKey={(m) => m.mes} />
+          </details>
+        </>}
       >
         <ProyeccionChart observado={observado} proyectado={r.porMes} />
       </ChartFrame>

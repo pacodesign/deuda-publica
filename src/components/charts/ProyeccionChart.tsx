@@ -19,7 +19,7 @@ function TooltipMes({ active, payload }: { active?: boolean; payload?: { payload
   return (
     <div className="rounded-md border border-outline-variant bg-tile px-3 py-2 text-xs shadow-panel">
       <div className="font-medium text-on-surface">
-        {monthLabel(p.mes)} · {p.simulado ? 'SIMULACIÓN' : 'observado'}
+        {monthLabel(p.mes)} · {p.simulado ? 'SIMULACIÓN futura' : 'histórico simulado'}
       </div>
       <div className="tabular-nums">Capital: {formatCurrency(p.capital)}</div>
       <div className="tabular-nums">Intereses: {formatCurrency(p.intereses)}</div>
@@ -39,8 +39,8 @@ export function ProyeccionChart({ observado, proyectado, height = 280 }: { obser
       <div className="mb-2">
         <Leyenda
           items={[
-            { color: SERIE_2, label: 'Capital observado' },
-            { color: SERIE_1, label: 'Intereses observados' },
+            { color: SERIE_2, label: 'Capital · histórico simulado' },
+            { color: SERIE_1, label: 'Intereses · histórico simulado' },
             { color: `${SERIE_2}61`, label: 'Capital · simulación' },
             { color: `${SERIE_1}61`, label: 'Intereses · simulación' },
           ]}

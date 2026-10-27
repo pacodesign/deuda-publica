@@ -104,7 +104,7 @@ export const BLOQUES_DISPONIBLES: DefinicionBloque[] = [
 ]
 
 const NOTA_OBSERVADO =
-  'Capital, intereses, saldos y tasas vigentes son observados en los pagos y contratos (datos de demostración). La tasa implícita anualizada es una estimación: intereses pagados / saldo promedio × 12 / meses del periodo.'
+  'Capital, intereses, saldos y tasas vigentes corresponden al histórico simulado (datos de demostración). La tasa implícita anualizada es una estimación expresada en %: intereses pagados / saldo promedio × 12 / meses del periodo × 100.'
 const NOTA_COMISIONES = 'Comisiones: sin dato en el prototipo (no se presentan como cero).'
 
 /** Serie de costo de la cartera hasta el cierre del periodo elegido. */
@@ -331,7 +331,7 @@ function bloqueComparativo(numero: NumeroIndicador, entidades: string[], periodo
         { header: 'Lugar (menor a mayor)', tipo: 'texto' },
         { header: 'Entidad', tipo: 'texto' },
         { header: 'Valor (%)', tipo: 'porcentaje' },
-        { header: 'Rango publicado', tipo: 'texto' },
+        { header: 'Rango · etiqueta deducida', tipo: 'texto' },
         { header: 'Selección', tipo: 'texto' },
       ],
       filas: [
@@ -351,6 +351,7 @@ function bloqueComparativo(numero: NumeroIndicador, entidades: string[], periodo
     notas: [
       ...[ENTIDAD_PROPIA, ...entidades].map((e) => explicacionRelativa(c, e)),
       'El orden es de menor a mayor valor y no implica una calificación.',
+      'La posición y la mediana son cálculos del prototipo, no calificaciones publicadas por SHCP. Las etiquetas de rango son deducidas de los códigos del archivo y están pendientes de validación.',
       `Fuente: ${fuente.titulo} (SHCP). Mediana calculada por el prototipo con los valores publicados; las entidades sin dato no se cuentan.`,
     ],
   }
@@ -383,7 +384,7 @@ function bloqueSistemaAlertas(periodo: Periodo): BloqueReporte | null {
       columnas: [
         { header: 'Indicador', tipo: 'texto' },
         { header: 'Publicado SHCP (%)', tipo: 'porcentaje' },
-        { header: 'Rango publicado', tipo: 'texto' },
+        { header: 'Rango/resultado · etiqueta deducida', tipo: 'texto' },
         { header: 'Recálculo propio (%)', tipo: 'porcentaje' },
         { header: 'Diferencia (pp)', tipo: 'decimal' },
         { header: '¿Se reproduce?', tipo: 'texto' },
@@ -416,7 +417,7 @@ function bloqueSistemaAlertas(periodo: Periodo): BloqueReporte | null {
       'Dato oficial publicado por SHCP; no son datos de demostración. Medición trimestral de seguimiento: la vinculante para el techo es la de Cuenta Pública.',
       'Las etiquetas de rango y resultado se deducen de los códigos del archivo (no traen leyenda). El prototipo no calcula semáforo propio.',
       'Recálculo propio con las fórmulas del handover sobre las variables publicadas; es una verificación, no un dato oficial.',
-      ...(usoAnterior ? [`El trimestre del periodo elegido aún no está publicado; se usa la última medición disponible (${etiquetaPeriodoSda(medicion)}).`] : []),
+      ...(usoAnterior ? [`No hay archivo incorporado para el trimestre del periodo elegido; se usa la última medición disponible en el prototipo (${etiquetaPeriodoSda(medicion)}). Esto no verifica el estado de publicación de SHCP.`] : []),
     ],
   }
 }

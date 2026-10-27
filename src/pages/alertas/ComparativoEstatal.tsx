@@ -4,7 +4,8 @@ import { ChartFrame } from '@/components/charts/ChartFrame'
 import { GraficaComparativo, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
 import { InlineNotice } from '@/components/ui/States'
-import { ENTIDAD_PROPIA, INDICADORES_SDA, etiquetaPeriodoSda } from '@/data/sda'
+import { ENTIDAD_PROPIA, INDICADORES_SDA, etiquetaPeriodoSda, fuenteMedicion } from '@/data/sda'
+import { LecturaIndicador } from '@/components/analitica/LecturaIndicador'
 import {
   ENTIDADES_FEDERATIVAS,
   ENTIDADES_INICIALES,
@@ -12,6 +13,7 @@ import {
   comparativoIndicador,
   explicacionRelativa,
   idBloqueComparativo,
+  posicionDe,
   type NumeroIndicador,
 } from '@/data/sda/comparativo'
 import { construirBloque } from '@/data/reportes/bloques'
@@ -75,24 +77,41 @@ export function ComparativoEstatal({ medicion }: { medicion: string }) {
         const bloque = construirBloque(idBloqueComparativo(d.numero as NumeroIndicador, seleccion), periodo)
         const c = comparativoIndicador(medicion, d.numero as NumeroIndicador)
         if (!bloque || !c) return null
+        const campeche = posicionDe(c, ENTIDAD_PROPIA)
+        const fuente = fuenteMedicion(medicion)
         return (
           <ChartFrame
             key={d.numero}
             graficaId={bloque.id}
             fichaId={d.fichaId}
-            titulo={bloque.titulo}
-            subtitulo={bloque.subtitulo}
+            titulo={d.nombre}
+            subtitulo={`Indicador ${d.numero} · ${d.siglas} · porcentaje (%) · ${etiquetaPeriodoSda(medicion)}`}
             periodo={serializarPeriodo(periodo)}
             etiquetaPeriodo={bloque.etiquetaPeriodo}
             leyenda={leyendaDeBloque(bloque.id, bloque.corte)}
             nota="Mediana calculada por el prototipo"
-            origen={{ tipo: 'oficial', fuente: `SHCP, Sistema de Alertas ${etiquetaPeriodoSda(medicion)}` }}
+            origen={{ tipo: 'mixto', fuente: `SHCP, Sistema de Alertas ${etiquetaPeriodoSda(medicion)}. Mediana y posición: cálculo del prototipo` }}
             ayuda="Pasa el cursor o enfoca un punto para ver la entidad."
             tabla={<TablaBloqueVista tabla={bloque.tabla} />}
+            lectura={<>
+              <dl className="grid gap-4 rounded-nested bg-surface-container-low p-4 sm:grid-cols-3">
+                <div><dt className="text-xs text-on-surface-variant">Campeche · valor SHCP</dt><dd className="text-2xl tabular-nums">{campeche ? `${campeche.valor.toFixed(1)} %` : 'Sin dato'}</dd></div>
+                <div><dt className="text-xs text-on-surface-variant">Mediana nacional · cálculo propio</dt><dd className="text-2xl tabular-nums">{c.mediana.toFixed(1)} %</dd></div>
+                <div><dt className="text-xs text-on-surface-variant">Posición · cálculo propio</dt><dd className="text-2xl tabular-nums">{campeche ? `${campeche.lugar} de ${campeche.total}` : 'Sin dato'}</dd><p className="text-xs text-on-surface-variant">De menor a mayor valor</p></div>
+              </dl>
+              <LecturaIndicador lectura={{
+                queMide: d.queSignifica,
+                periodo: `${etiquetaPeriodoSda(medicion)}; mismo archivo y definición para todas las entidades. ${d.numero === 2 ? 'Flujos e ingresos de los últimos doce meses.' : 'Compromisos al cierre e ingresos de los últimos doce meses.'}`,
+                interpretacion: `${explicacionRelativa(c)} La selección destaca entidades; no cambia la mediana ni la posición nacional.`,
+                fuente: fuente ? `${fuente.titulo} · descargar archivo SHCP` : 'SHCP · Sistema de Alertas',
+                fuenteUrl: fuente?.url,
+                limitaciones: `La posición no es una calificación de desempeño ni una autorización de financiamiento. Los empates comparten lugar. Sin dato: ${c.sinDato.join(', ') || 'ninguna entidad'}; se excluyen del orden y de la mediana, nunca se toman como cero. Las etiquetas de rango de la tabla son deducidas y están pendientes de validación.${d.numero === 3 ? ' Un valor negativo refleja efectivo superior a los compromisos considerados; no significa deuda negativa.' : ''}`,
+              }} />
+            </>}
           >
             <GraficaComparativo id={bloque.id} medicion={medicion} />
             <ul className="space-y-1 text-[13px] text-on-surface">
-              {[ENTIDAD_PROPIA, ...seleccion].map((e) => (
+              {seleccion.map((e) => (
                 <li key={e}>{explicacionRelativa(c, e)}</li>
               ))}
             </ul>

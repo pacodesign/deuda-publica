@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BentoGrid, Button, Divider, SegmentedButton, Tabs, Tag, Text, Tile } from '@ds/index'
+import { BentoGrid, Button, Divider, SegmentedButton, Tag, Text, Tile } from '@ds/index'
 import { EmptyState, InlineNotice } from '@/components/ui/States'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { useAppState } from '@/context/AppStateContext'
@@ -27,6 +27,8 @@ import { formatCurrency, formatDateLong } from '@/utils/format'
 import { ComparativoEstatal } from '@/pages/alertas/ComparativoEstatal'
 import { etiquetaPeriodo, periodoTrimestre, resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
 import { DISPONIBILIDAD } from '@/data'
+import { NavegacionEstrategica } from '@/components/analitica/NavegacionEstrategica'
+import { LecturaIndicador } from '@/components/analitica/LecturaIndicador'
 
 const pct = (v: number | null) => (v === null ? 'No disponible' : `${v.toFixed(1)} %`)
 const signo = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '')
@@ -42,18 +44,8 @@ export default function SistemaAlertas() {
   const medicionDelPeriodo = corteConsulta ? periodoSdaParaCorte(corteConsulta) : null
   const [medicion, setMedicion] = useState(medicionDelPeriodo ?? PERIODOS_SDA[PERIODOS_SDA.length - 1])
   // La vista vive en la URL: el menú enlaza directo al comparativo interestatal (?vista=comparativo).
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const vista: 'campeche' | 'comparativo' = params.get('vista') === 'comparativo' ? 'comparativo' : 'campeche'
-  const setVista = (v: 'campeche' | 'comparativo') =>
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (v === 'comparativo') next.set('vista', v)
-        else next.delete('vista')
-        return next
-      },
-      { replace: true },
-    )
   const publicado = estaPublicado(medicion)
   const pub = useMemo(() => medicionPublicada(ENTIDAD_PROPIA, medicion), [medicion])
   const repro = useMemo(() => reproducirCampeche(medicion), [medicion])
@@ -66,6 +58,7 @@ export default function SistemaAlertas() {
 
   return (
     <div className="flex flex-col gap-6">
+      <NavegacionEstrategica />
       <div className="flex flex-col gap-3">
         <Text variant="body-medium" color="on-surface-variant" className="max-w-3xl">
           Indicadores del Sistema de Alertas de {ENTIDAD_PROPIA} tal como los publica SHCP, con un recálculo propio separado
@@ -79,7 +72,7 @@ export default function SistemaAlertas() {
             aria-labelledby="medicion-label"
             options={PERIODOS_SDA_CONSULTA.map((p) => ({
               value: p,
-              label: `${etiquetaPeriodoSda(p)}${estaPublicado(p) ? '' : ' · no publicado'}`,
+              label: `${etiquetaPeriodoSda(p)}${estaPublicado(p) ? '' : ' · sin archivo'}`,
             }))}
             value={medicion}
             onChange={setMedicion}
@@ -95,23 +88,11 @@ export default function SistemaAlertas() {
         </InlineNotice>
       )}
 
-      <Tabs
-        aria-label="Vista"
-        idPrefix="sda"
-        fullWidth={false}
-        items={[
-          { id: 'campeche', label: ENTIDAD_PROPIA, icon: 'location_on' },
-          { id: 'comparativo', label: 'Comparativo interestatal', icon: 'compare_arrows' },
-        ]}
-        value={vista}
-        onChange={(v) => setVista(v as 'campeche' | 'comparativo')}
-      />
-
-      <div id={`sda-panel-${vista}`} role="tabpanel" className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6">
       {!publicado || !pub || !fuente ? (
         <EmptyState
-          title={`${etiquetaPeriodoSda(medicion)} aún no está publicado por SHCP`}
-          description="No se muestra ninguna estimación ni semáforo para un periodo sin publicación oficial."
+          title={`${etiquetaPeriodoSda(medicion)} no está disponible en el prototipo`}
+          description="No hay un archivo de resultados incorporado para esta medición. Consulta las mediciones disponibles; aquí no se estima un resultado."
         />
       ) : vista === 'comparativo' ? (
         <ComparativoEstatal medicion={medicion} />
@@ -155,11 +136,15 @@ export default function SistemaAlertas() {
             }
           >
             <Text variant="headline-medium" as="p" style={{ fontWeight: 'var(--md-ref-weight-semibold)' }}>
-              {ETIQUETA_RESULTADO[pub.resultadoCodigo] ?? 'Sin etiqueta'}
+              Código {pub.resultadoCodigo}
             </Text>
             <Text variant="body-small">
-              Código {pub.resultadoCodigo} en el archivo de SHCP · etiqueta deducida (el archivo no trae leyenda) · medición
-              trimestral de seguimiento; la vinculante para el techo de financiamiento es la de Cuenta Pública.
+              Resultado oficial en el archivo de SHCP. Lectura propuesta: «{ETIQUETA_RESULTADO[pub.resultadoCodigo] ?? 'Sin etiqueta'}»
+              (etiqueta deducida; el archivo no trae leyenda). Interpretación pendiente de validar con Víctor y Julia.
+            </Text>
+            <Text variant="body-small" color="on-surface-variant">
+              Permite consultar el seguimiento publicado de la entidad. La medición trimestral no determina por sí sola el
+              techo de financiamiento: la vinculante es la de Cuenta Pública. No constituye autorización para contratar deuda.
             </Text>
           </Tile>
 
@@ -188,6 +173,7 @@ export default function SistemaAlertas() {
                     </Text>
                     <Tag label="Publicado por SHCP" icon="verified" tone="success" />
                   </div>
+                  <p className="mt-1 text-xs text-on-surface-variant">Porcentaje (%) · medición {etiquetaPeriodoSda(medicion)}</p>
                   <p className="mt-1 text-[13px] text-on-surface-variant">
                     Rango publicado: {rango === null ? 'No disponible' : `${ETIQUETA_RANGO[rango] ?? '—'} (código ${rango}, etiqueta deducida)`}
                   </p>
@@ -196,27 +182,21 @@ export default function SistemaAlertas() {
                       {etiquetaPeriodoSda(anterior)}: {pct(valorAnterior)} ·{' '}
                       <span className="tabular-nums">
                         {signo(valor - valorAnterior)}
-                        {Math.abs(valor - valorAnterior).toFixed(1)} pp
+                        {Math.abs(valor - valorAnterior).toFixed(1)} puntos porcentuales
                       </span>
                     </p>
                   )}
                   </div>
 
                   <Divider />
-                  <dl className="space-y-3 text-[13px]">
-                    <div>
-                      <dt className="text-xs font-medium text-on-surface-variant">Qué significa</dt>
-                      <dd className="text-on-surface">{d.queSignifica}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-medium text-on-surface-variant">Numerador</dt>
-                      <dd className="text-on-surface">{d.numerador}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-medium text-on-surface-variant">Denominador</dt>
-                      <dd className="text-on-surface">{d.denominador}</dd>
-                    </div>
-                  </dl>
+                  <LecturaIndicador lectura={{
+                    queMide: `(${d.numerador}) / (${d.denominador}) × 100.`,
+                    periodo: `Medición ${etiquetaPeriodoSda(medicion)}. ${d.numero === 2 ? 'Pagos e ingresos de los últimos doce meses; no solo del trimestre.' : 'Numerador al cierre del trimestre e ingresos de los últimos doce meses.'}`,
+                    interpretacion: d.queSignifica,
+                    fuente: `${fuente.titulo} · ${fuente.archivo}`,
+                    fuenteUrl: fuente.url,
+                    limitaciones: 'El rango y el resultado tienen etiquetas deducidas. El recálculo propio no sustituye el valor publicado; las diferencias metodológicas siguen pendientes. Este universo no equivale a la cartera simulada del Poder Ejecutivo.',
+                  }} />
 
                   {repro && <Recalculo r={repro[i]} />}
                 </Tile>
@@ -272,7 +252,7 @@ export default function SistemaAlertas() {
       </div>
 
       <p className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
-        <Tag label="Datos oficiales de SHCP" icon="verified" tone="success" /> en esta pantalla. El resto de la
+        <Tag label="Valores publicados por SHCP" icon="verified" tone="success" /> con recálculos y referencias propios identificados. El resto de la
         plataforma usa datos de demostración: los saldos de ejemplo no corresponden a la deuda real de {ENTIDAD_PROPIA}.
       </p>
     </div>
@@ -281,7 +261,9 @@ export default function SistemaAlertas() {
 
 function Recalculo({ r }: { r: ReproduccionIndicador }) {
   return (
-    <div className="rounded-nested border border-dashed border-outline-variant bg-surface-container-low px-4 py-3 text-[13px]">
+    <details className="rounded-nested border border-dashed border-outline-variant bg-surface-container-low px-4 py-3 text-[13px]">
+      <summary className="cursor-pointer font-medium text-on-surface">Verificación propia · {r.reproducido ? 'coincide al decimal publicado' : 'difiere del publicado'}</summary>
+      <div className="mt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-on-surface">Recálculo propio · verificación, no oficial</span>
         <Tag label={r.reproducido ? 'Se reproduce' : 'No se reproduce'} icon={r.reproducido ? 'check_circle' : 'help'} tone={r.reproducido ? 'success' : 'neutral'} />
@@ -326,6 +308,7 @@ function Recalculo({ r }: { r: ReproduccionIndicador }) {
           diferencia queda para revisar con la metodología de SHCP.
         </p>
       )}
-    </div>
+      </div>
+    </details>
   )
 }

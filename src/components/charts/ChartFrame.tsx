@@ -105,6 +105,7 @@ export function ChartFrame({
   nota,
   origen = { tipo: 'demo' },
   ayuda,
+  lectura,
   fichaId,
   span = 12,
   spanMedium,
@@ -121,7 +122,9 @@ export function ChartFrame({
   /** Nota que sí sale en la imagen exportada (pie de gráfica). */
   nota?: string
   /** Origen de los datos: de demostración (por defecto) u oficial con su fuente. */
-  origen?: { tipo: 'demo' } | { tipo: 'oficial'; fuente: string } | { tipo: 'simulacion' }
+  origen?: { tipo: 'demo' } | { tipo: 'oficial' | 'mixto'; fuente: string } | { tipo: 'simulacion' }
+  /** Lectura y límites compartidos por la gráfica y su alternativa tabular. */
+  lectura?: ReactNode
   /** Indicación de uso en pantalla; no se exporta. */
   ayuda?: string
   /** Ficha técnica del indicador que muestra la gráfica (botón ⓘ, no se exporta). */
@@ -156,6 +159,8 @@ export function ChartFrame({
   const origenTag =
     origen.tipo === 'simulacion' ? (
       <Tag label="Simulación · escenario hipotético" icon="science" tone="info" />
+    ) : origen.tipo === 'mixto' ? (
+      <Tag label="Valores SHCP · referencias calculadas" icon="calculate" tone="info" />
     ) : origen.tipo === 'oficial' ? (
       <Tag label="Dato oficial publicado" icon="verified" tone="success" />
     ) : (
@@ -180,6 +185,8 @@ export function ChartFrame({
             {subtitulo}
           </Text>
         </div>
+
+        {lectura}
 
         <div {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="flex flex-wrap items-center gap-2">
           <SegmentedButton
@@ -235,7 +242,7 @@ export function ChartFrame({
             <Text variant="body-small" color="on-surface-variant" as="span">
               {origen.tipo === 'simulacion'
                 ? 'Con datos de demostración; no es una obligación contractual'
-                : origen.tipo === 'oficial'
+                : origen.tipo === 'oficial' || origen.tipo === 'mixto'
                   ? `Fuente: ${origen.fuente}`
                   : 'Deuda estatal (Poder Ejecutivo) · fuente: prototipo Deuda Pública SAFIN (datos simulados)'}
               {nota ? ` · ${nota}` : ''}
