@@ -32,6 +32,11 @@ export function metadatosDeSecciones(titulo: string, secciones: SeccionDocumento
     fuente: 'Prototipo Deuda Pública SAFIN · archivos por acreedor (datos simulados)' + (oficial ? ' · SHCP, Sistema de Alertas (datos oficiales)' : ''),
     estado: `${LEYENDA_BORRADOR} · No validado por SAFIN · sin identidad gráfica, firmas ni autorizaciones`,
     advertencias: [
+      // Universo: evita leer el documento como consolidado estatal + municipal.
+      ...(bloques.some((b) => !b.id.startsWith('sda-'))
+        ? ['Universo: deuda estatal del Poder Ejecutivo del Estado de Campeche; no incluye deuda municipal, paraestatal ni indirecta.']
+        : []),
+      ...(oficial ? ['Indicadores del Sistema de Alertas: entidad federativa según la definición de SHCP.'] : []),
       oficial
         ? 'El bloque del Sistema de Alertas usa datos oficiales publicados por SHCP; el resto son cifras de demostración, no oficiales.'
         : 'Cifras de demostración, no oficiales.',

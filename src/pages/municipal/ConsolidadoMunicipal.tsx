@@ -43,6 +43,7 @@ export function ConsolidadoMunicipal({ api }: { api: EstadoMunicipalApi }) {
     fuente: 'Captura municipal simulada (guardada en el navegador)',
     estado: 'BORRADOR de análisis municipal · flujo conceptual por validar con SAFIN',
     advertencias: [
+      'Universo: deuda de los municipios (flujo conceptual). No se suma a la deuda estatal del Poder Ejecutivo.',
       'Flujo conceptual: no es un proceso aprobado ni hay captura real de los municipios.',
       'Solo entran capturas validadas o congeladas; los municipios faltantes se listan.',
     ],

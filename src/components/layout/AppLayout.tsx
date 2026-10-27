@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Badge, Breadcrumbs, Button, Drawer, Icon, IconButton, NavigationList, Tag, Text } from '@ds/index'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, REPORTES, creditoPorId, disposicionPorId } from '@/data'
 import { hrefExplorador } from '@/navegacion/contexto'
-import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, usoPeriodoDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
+import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, universoDeRuta, usoPeriodoDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
+import { UniversoTag } from '@/components/ui/Universo'
 import { etiquetaPeriodo } from '@/utils/periodos'
 import { usePageTitle } from '@/shared/usePageTitle'
 import { useRouteFocus } from '@/shared/useRouteFocus'
@@ -27,7 +28,12 @@ export function AppLayout() {
   const { usuario, corteSistema, seleccionReporte, periodo } = useAppState()
   const [drawerAbierto, setDrawerAbierto] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
+  const asideRef = useRef<HTMLElement>(null)
   useRouteFocus(mainRef)
+  // El menú es largo: al cambiar de ruta, el destino activo queda visible dentro de la barra lateral.
+  useEffect(() => {
+    asideRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }, [pathname, search])
   const titulo = tituloDeRuta(pathname)
   usePageTitle(titulo)
   const corte = CORTES.find((c) => c.id === corteSistema)
@@ -110,7 +116,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <aside className={`${styles.aside} ds-no-print`} data-no-imprimir>
+      <aside ref={asideRef} className={`${styles.aside} ds-no-print`} data-no-imprimir>
         {nav()}
         <AvisoDemostracion />
       </aside>
@@ -130,9 +136,12 @@ export function AppLayout() {
         <div className={styles.contenido}>
           <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
             {ruta.length > 0 && <Breadcrumbs items={ruta} className={styles.migas} />}
-            <Text variant="headline-small" as="h1">
-              {titulo}
-            </Text>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Text variant="headline-small" as="h1">
+                {titulo}
+              </Text>
+              <UniversoTag universo={universoDeRuta(pathname)} />
+            </div>
             {/* Corte de consulta (periodo compartido) vs corte de sistema (último cargado): nunca se presentan como la misma fecha. */}
             <Text variant="body-medium" color="on-surface-variant">
               {usoPeriodo === 'compartido' ? (

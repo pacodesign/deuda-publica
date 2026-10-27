@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import app from '../App.tsx?raw'
-import { GRUPOS_NAV, RUTAS, destinoActivo, grupoDeDestino, migas, tituloDeRuta, type ResolutorNombres } from './mapa'
+import { GRUPOS_NAV, RUTAS, destinoActivo, grupoDeDestino, migas, tituloDeRuta, universoDeRuta, type ResolutorNombres } from './mapa'
 
 const NOMBRES: ResolutorNombres = {
   credito: (id) => (id === 'bbva-806' ? { nombre: 'BBVA 806', acreedor: 'BBVA' } : undefined),
@@ -41,9 +41,19 @@ describe('mapa de navegación', () => {
       'Deuda y expedientes',
       'Reportes',
       'Inteligencia',
-      'Gestión municipal',
+      'Municipios · flujo conceptual',
       'Funciones auxiliares',
     ])
+  })
+
+  it('cada ruta declara su universo; lo municipal nunca se marca como estatal', () => {
+    expect(universoDeRuta('/')).toBe('estatal')
+    expect(universoDeRuta('/deuda/bbva-806')).toBe('estatal')
+    expect(universoDeRuta('/municipal')).toBe('municipal')
+    expect(universoDeRuta('/alertas')).toBe('entidad-shcp')
+    expect(destinoActivo('/municipal', '?vista=consolidado')).toBe('municipal-consolidado')
+    expect(destinoActivo('/municipal', '?rol=enlace&municipio=Calkiní')).toBe('municipal-enlace')
+    expect(migas('/municipal', '?rol=enlace', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Municipios · flujo conceptual', 'Captura municipal', 'Vista del enlace municipal'])
   })
 
   it('el comparativo interestatal es la vista ?vista=comparativo de Sistema de Alertas', () => {

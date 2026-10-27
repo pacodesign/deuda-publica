@@ -11,6 +11,7 @@ import { CORTES, resumenPeriodo, composicionPorCategoria, composicionAcreedorCon
 import { formatCurrency } from '@/utils/format'
 import { addMonths, monthLabel, monthShortLabel } from '@/utils/dates'
 import { PanelTrazabilidad } from '@/components/trazabilidad/PanelTrazabilidad'
+import { AvisoUniverso } from '@/components/ui/Universo'
 import { conciliarFormato02, trazaFlujo, trazaSaldoTotal } from '@/data/trazabilidad'
 import { generarFormato02Institucional } from '@/data/reportes/formato02'
 import { serializarPeriodo } from '@/utils/periodos'
@@ -128,6 +129,16 @@ export default function Inicio() {
 
   return (
     <div className="flex flex-col gap-8">
+      {/* Universo: deuda estatal del Poder Ejecutivo; lo municipal es un módulo aparte y no se suma. */}
+      <AvisoUniverso
+        universo="estatal"
+        accion={
+          <Button variant="outlined" size="small" icon="location_city" href="/municipal">
+            Municipios · flujo conceptual
+          </Button>
+        }
+      />
+
       {/* Contexto: periodo consultado y estado de los datos. */}
       <div className="flex flex-col gap-3">
         <PeriodoSelector />
@@ -145,7 +156,7 @@ export default function Inicio() {
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1">
                     <Text variant="title-medium" as="h2" id="titulo-saldo">
-                      Saldo insoluto total
+                      Saldo insoluto total · deuda estatal
                     </Text>
                     <FichaBoton fichaId="saldo-insoluto" />
                   </div>

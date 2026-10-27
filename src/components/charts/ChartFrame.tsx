@@ -237,7 +237,7 @@ export function ChartFrame({
                 ? 'Con datos de demostración; no es una obligación contractual'
                 : origen.tipo === 'oficial'
                   ? `Fuente: ${origen.fuente}`
-                  : 'Fuente: prototipo Deuda Pública SAFIN (datos simulados)'}
+                  : 'Deuda estatal (Poder Ejecutivo) · fuente: prototipo Deuda Pública SAFIN (datos simulados)'}
               {nota ? ` · ${nota}` : ''}
             </Text>
           </span>

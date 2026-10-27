@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { BentoGrid, Button, Chip, Tabs, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { EstadoTag } from './EstadoTag'
@@ -30,7 +31,19 @@ const diasDesde = (iso: string | null) => (iso ? Math.max(0, Math.floor((Date.no
 
 export function VistaCoordinador({ api, mes, setMes }: { api: EstadoMunicipalApi; mes: string | null; setMes: (m: string) => void }) {
   const opciones = mesesAbribles()
-  const [pestana, setPestana] = useState<'bandeja' | 'consolidado'>('bandeja')
+  // La pestaña vive en la URL (?vista=consolidado) para enlazarla desde el menú.
+  const [sp, setSp] = useSearchParams()
+  const pestana: 'bandeja' | 'consolidado' = sp.get('vista') === 'consolidado' ? 'consolidado' : 'bandeja'
+  const setPestana = (v: 'bandeja' | 'consolidado') =>
+    setSp(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (v === 'consolidado') next.set('vista', v)
+        else next.delete('vista')
+        return next
+      },
+      { replace: true },
+    )
   const [mesNuevo, setMesNuevo] = useState(opciones[0])
   const [filtro, setFiltro] = useState<EstadoCaptura | 'todos'>('todos')
   const [revisando, setRevisando] = useState<string | null>(null)

@@ -27,6 +27,7 @@ const ESTADO = 'BORRADOR / NO OFICIAL · No validado por SAFIN · formato, logot
 function advertencias(resuelto: PeriodoResuelto): string[] {
   return [
     'Cifras de demostración, no oficiales.',
+    'Universo: deuda del Poder Ejecutivo del Estado de Campeche. La deuda municipal, cuando se muestra, va en un apartado separado que no se suma al consolidado.',
     ...(resuelto.estado === 'parcial'
       ? [`Periodo parcial: sin corte para ${resuelto.mesesFaltantes.map((mk) => monthLabel(mk).toLowerCase()).join(', ')}; se usa el último cierre disponible.`]
       : []),

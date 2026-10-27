@@ -4,6 +4,8 @@
  * Funciones puras (sin React) para poder probarlas.
  */
 
+import type { Universo } from './universos'
+
 export interface DestinoNav {
   id: string
   href: string
@@ -56,8 +58,12 @@ export const GRUPOS_NAV: GrupoNav[] = [
   },
   {
     id: 'municipal',
-    label: 'Gestión municipal',
-    items: [{ id: 'municipal', href: '/municipal', label: 'Captura municipal · conceptual', icon: 'location_city' }],
+    label: 'Municipios · flujo conceptual',
+    items: [
+      { id: 'municipal', href: '/municipal', label: 'Bandeja del coordinador SAFIN', icon: 'inbox' },
+      { id: 'municipal-consolidado', href: '/municipal?vista=consolidado', label: 'Consolidado municipal (simulado)', icon: 'summarize' },
+      { id: 'municipal-enlace', href: '/municipal?rol=enlace', label: 'Vista del enlace municipal', icon: 'person' },
+    ],
   },
   {
     id: 'auxiliares',
@@ -83,32 +89,38 @@ interface RutaDef {
   titulo: string
   nav: string
   periodo: UsoPeriodo
+  /** Universo de deuda de la vista (navegacion/universos.ts). */
+  universo: Universo
 }
 
 /** Todas las rutas existentes (ninguna se elimina ni se redirige). El orden importa: de lo más específico a lo general. */
 export const RUTAS: RutaDef[] = [
-  { patron: /^\/$/, titulo: 'Inicio', nav: 'inicio', periodo: 'compartido' },
-  { patron: /^\/composicion\/?$/, titulo: 'Composición de la deuda', nav: 'composicion', periodo: 'compartido' },
-  { patron: /^\/pagos\/?$/, titulo: 'Saldos, pagos e intereses', nav: 'pagos', periodo: 'compartido' },
-  { patron: /^\/deuda\/?$/, titulo: 'Explorador de deuda', nav: 'deuda', periodo: 'compartido' },
-  { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda', periodo: 'compartido' },
-  { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda', periodo: 'compartido' },
-  { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes', periodo: 'compartido' },
-  { patron: /^\/reportes\/ejecutivo\/?$/, titulo: 'Reporte ejecutivo', nav: 'ejecutivo', periodo: 'compartido' },
-  { patron: /^\/reportes\/seccion\/[^/]+\/?$/, titulo: 'Vista previa de sección', nav: 'reportes', periodo: 'compartido' },
-  { patron: /^\/reportes\/formato-02\/?$/, titulo: 'Formato 02 · Estado de la deuda pública', nav: 'formato-02', periodo: 'compartido' },
-  { patron: /^\/reportes\/formato-01\/?$/, titulo: 'Formato 01 · Registro de deuda (preliminar)', nav: 'formato-01', periodo: 'compartido' },
-  { patron: /^\/reportes\/[^/]+\/?$/, titulo: 'Detalle de reporte', nav: 'reportes', periodo: 'compartido' },
-  { patron: /^\/alertas\/?$/, titulo: 'Sistema de Alertas', nav: 'alertas', periodo: 'Mediciones oficiales de SHCP: se elige la medición publicada (por defecto, la que corresponde al periodo consultado)' },
-  { patron: /^\/costo\/?$/, titulo: 'Costo financiero', nav: 'costo', periodo: 'compartido' },
-  { patron: /^\/proyeccion\/?$/, titulo: 'Proyección de pagos · simulación', nav: 'proyeccion', periodo: 'Simulación: parte siempre del último corte cargado, no del periodo consultado' },
-  { patron: /^\/municipal\/?$/, titulo: 'Captura municipal · flujo conceptual', nav: 'municipal', periodo: 'Captura municipal: usa los meses que abre SAFIN, no el periodo consultado' },
-  { patron: /^\/historico\/?$/, titulo: 'Histórico', nav: 'historico', periodo: 'compartido' },
-  { patron: /^\/cargas\/?$/, titulo: 'Cargas', nav: 'cargas', periodo: 'Cargas: incorpora el siguiente corte; no depende del periodo consultado' },
-  { patron: /^\/fichas\/?$/, titulo: 'Fichas técnicas', nav: 'fichas', periodo: 'Definiciones de indicadores: no dependen del periodo' },
+  { patron: /^\/$/, titulo: 'Inicio', nav: 'inicio', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/composicion\/?$/, titulo: 'Composición de la deuda', nav: 'composicion', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/pagos\/?$/, titulo: 'Saldos, pagos e intereses', nav: 'pagos', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/deuda\/?$/, titulo: 'Explorador de deuda', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/ejecutivo\/?$/, titulo: 'Reporte ejecutivo', nav: 'ejecutivo', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/seccion\/[^/]+\/?$/, titulo: 'Vista previa de sección', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/formato-02\/?$/, titulo: 'Formato 02 · Estado de la deuda pública', nav: 'formato-02', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/formato-01\/?$/, titulo: 'Formato 01 · Registro de deuda (preliminar)', nav: 'formato-01', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/[^/]+\/?$/, titulo: 'Detalle de reporte', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/alertas\/?$/, titulo: 'Sistema de Alertas', nav: 'alertas', periodo: 'Mediciones oficiales de SHCP: se elige la medición publicada (por defecto, la que corresponde al periodo consultado)', universo: 'entidad-shcp' },
+  { patron: /^\/costo\/?$/, titulo: 'Costo financiero', nav: 'costo', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/proyeccion\/?$/, titulo: 'Proyección de pagos · simulación', nav: 'proyeccion', periodo: 'Simulación: parte siempre del último corte cargado, no del periodo consultado', universo: 'estatal' },
+  { patron: /^\/municipal\/?$/, titulo: 'Captura municipal · flujo conceptual', nav: 'municipal', periodo: 'Captura municipal: usa los meses que abre SAFIN, no el periodo consultado', universo: 'municipal' },
+  { patron: /^\/historico\/?$/, titulo: 'Histórico', nav: 'historico', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/cargas\/?$/, titulo: 'Cargas', nav: 'cargas', periodo: 'Cargas: incorpora el siguiente corte; no depende del periodo consultado', universo: 'estatal' },
+  { patron: /^\/fichas\/?$/, titulo: 'Fichas técnicas', nav: 'fichas', periodo: 'Definiciones de indicadores: no dependen del periodo', universo: 'ninguno' },
 ]
 
 const rutaDe = (pathname: string) => RUTAS.find((r) => r.patron.test(pathname))
+
+export function universoDeRuta(pathname: string): Universo {
+  return rutaDe(pathname)?.universo ?? 'ninguno'
+}
 
 export function usoPeriodoDeRuta(pathname: string): UsoPeriodo {
   return rutaDe(pathname)?.periodo ?? 'compartido'
@@ -121,7 +133,9 @@ export function tituloDeRuta(pathname: string): string {
 /** Destino del menú activo. El comparativo interestatal es una vista de Sistema de Alertas (?vista=comparativo). */
 export function destinoActivo(pathname: string, search = ''): string | undefined {
   const ruta = rutaDe(pathname)
-  if (ruta?.nav === 'alertas' && new URLSearchParams(search).get('vista') === 'comparativo') return 'comparativo'
+  const q = new URLSearchParams(search)
+  if (ruta?.nav === 'alertas' && q.get('vista') === 'comparativo') return 'comparativo'
+  if (ruta?.nav === 'municipal') return q.get('rol') === 'enlace' ? 'municipal-enlace' : q.get('vista') === 'consolidado' ? 'municipal-consolidado' : 'municipal'
   return ruta?.nav
 }
 
@@ -173,6 +187,9 @@ export function migas(pathname: string, search: string, nombres: ResolutorNombre
     if (partes[1] === 'seccion') return [...base, catalogo, { label: 'Vista previa de sección' }]
     return [...base, catalogo, { label: nombres.reporte(partes[1]) ?? 'Reporte no encontrado' }]
   }
+
+  if (nav === 'municipal-consolidado' || nav === 'municipal-enlace')
+    return [...base, { label: 'Captura municipal', href: '/municipal' }, { label: destino(nav).label }]
 
   if (nav === 'comparativo') return [...base, { label: destino('alertas').label, href: '/alertas' }, { label: destino('comparativo').label }]
 

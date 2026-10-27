@@ -1,8 +1,13 @@
 import { useSearchParams } from 'react-router-dom'
-import { MessageBanner, SegmentedButton, Text } from '@ds/index'
+import { Button, MessageBanner, SegmentedButton, Text } from '@ds/index'
+import { AvisoUniverso } from '@/components/ui/Universo'
+import { EstadoTag } from './EstadoTag'
+import type { EstadoCaptura } from '@/data/municipal'
 import { useEstadoMunicipal } from './useEstadoMunicipal'
 import { VistaCoordinador } from './VistaCoordinador'
 import { VistaEnlace } from './VistaEnlace'
+
+const ESTADOS_FLUJO: EstadoCaptura[] = ['sin-iniciar', 'borrador', 'enviado', 'observado', 'corregido', 'validado', 'congelado']
 
 type Rol = 'coordinador' | 'enlace'
 
@@ -31,6 +36,17 @@ export default function CapturaMunicipal() {
   return (
     <div className="flex flex-col gap-6">
       <div data-no-imprimir className="ds-no-print">
+        <AvisoUniverso
+          universo="municipal"
+          accion={
+            <Button variant="outlined" size="small" icon="account_balance" href="/">
+              Ir a la deuda estatal
+            </Button>
+          }
+        />
+      </div>
+
+      <div data-no-imprimir className="ds-no-print">
         <MessageBanner level="advertencia" title="Flujo conceptual · hipótesis por validar con SAFIN">
           No es un proceso aprobado: la periodicidad mensual, los campos y el rol del Enlace municipal están por confirmar. No hay
           correo ni servidor: lo capturado se guarda solo en este navegador.
@@ -51,6 +67,47 @@ export default function CapturaMunicipal() {
           onChange={(r) => fijar('rol', r)}
         />
       </div>
+
+      <details className="ds-no-print rounded-tile bg-tile px-4 py-3 text-[13px]" data-no-imprimir>
+        <summary className="cursor-pointer font-medium text-on-surface">Cómo funciona esta propuesta (roles, pasos y estados)</summary>
+        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div>
+            <Text variant="title-small" as="h2">
+              Coordinador SAFIN · rol conceptual
+            </Text>
+            <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-on-surface-variant">
+              <li>Abre un mes de reporte.</li>
+              <li>Prepara la invitación al enlace (texto; no se envía).</li>
+              <li>Revisa cada captura: observa y devuelve, valida o congela la versión.</li>
+              <li>Consulta el consolidado mensual y trimestral (solo validadas o congeladas).</li>
+            </ol>
+          </div>
+          <div>
+            <Text variant="title-small" as="h2">
+              Enlace municipal · rol conceptual
+            </Text>
+            <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-on-surface-variant">
+              <li>Elige municipio y mes abierto (sin autenticación en el prototipo).</li>
+              <li>Declara: sin deuda, sin movimientos o con obligaciones.</li>
+              <li>Captura cada obligación con su control orientativo.</li>
+              <li>Envía (simulado) y atiende observaciones.</li>
+            </ol>
+          </div>
+          <div>
+            <Text variant="title-small" as="h2">
+              Estados de una captura
+            </Text>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {ESTADOS_FLUJO.map((e) => (
+                <EstadoTag key={e} estado={e} />
+              ))}
+            </div>
+            <Text variant="body-small" color="on-surface-variant" className="mt-2">
+              Todo se guarda solo en este navegador. Los montos del escenario de demostración son ficticios y llevan la marca DEMO.
+            </Text>
+          </div>
+        </div>
+      </details>
 
       {rol === 'coordinador' ? (
         <VistaCoordinador api={api} mes={mes} setMes={(m) => fijar('mes', m)} />
