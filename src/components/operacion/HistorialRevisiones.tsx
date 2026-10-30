@@ -6,8 +6,8 @@ import { InlineNotice } from '@/components/ui/States'
 import { construirSnapshot, type EntradaSnapshot } from '@/data/operacion/calculo/snapshot'
 import type { ContextoFinanciero } from '@/data/operacion/calculo/tipos'
 import { compararVersiones } from '@/data/operacion/historial/comparar'
-import { motivoNoGuardable, repositorioLocal, type ResultadoGuardado } from '@/data/operacion/historial/repositorio'
-import { AUTOR_LOCAL, ETIQUETA_OBSERVACION, casoIdDe, type EventoRevision, type ReferenciaEvidencia, type TipoObservacion, type VersionTecnica } from '@/data/operacion/historial/tipos'
+import { motivoNoGuardable, repositorioLocal, type EvidenciasVersion, type ResultadoGuardado } from '@/data/operacion/historial/repositorio'
+import { AUTOR_LOCAL, ETIQUETA_OBSERVACION, casoIdDe, claveEvidencia, type EventoRevision, type ReferenciaEvidencia, type TipoObservacion, type VersionTecnica } from '@/data/operacion/historial/tipos'
 import { etiquetaFecha, formatearDiferencia, formatearImporte } from '@/utils/insumos'
 
 export interface DocumentoSeleccionado {
@@ -28,6 +28,57 @@ const ETIQUETA_EVENTO: Record<EventoRevision['tipo'], string> = {
   'nueva-version': 'Nueva versión (corrección)',
   observacion: 'Observación',
   'seguimiento-sin-calculo': 'Seguimiento de caso sin cálculo',
+  'evidencia-referenciada': 'Referencia de evidencia agregada',
+}
+
+const textoEvidencia = (e: ReferenciaEvidencia) =>
+  `${e.descripcion}${e.nombre ? `: ${e.nombre}` : ''}${e.tipoArchivo ? ` · ${e.tipoArchivo}` : ''}${e.tamanoKb !== null ? ` · ${e.tamanoKb} KB` : ''}${e.estado === 'archivo-no-almacenado' ? ' — Referencia al documento, archivo no almacenado.' : ''}`
+
+/** Referencia de evidencia posterior: solo metadatos; no cambia la versión ni sus huellas. */
+function FormularioEvidencia({ documento, onRegistrar }: { documento: DocumentoSeleccionado | null; onRegistrar: (e: ReferenciaEvidencia) => ResultadoGuardado }) {
+  const [descripcion, setDescripcion] = useState('')
+  const [nombre, setNombre] = useState('')
+  const [usarDocumento, setUsarDocumento] = useState(false)
+  const [aviso, setAviso] = useState<{ tono: 'success' | 'error'; texto: string } | null>(null)
+  const id = useId()
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(ev) => {
+        ev.preventDefault()
+        const e: ReferenciaEvidencia =
+          usarDocumento && documento
+            ? { tipo: 'documento-local', descripcion: descripcion.trim(), nombre: documento.nombre, tipoArchivo: documento.tipo, tamanoKb: documento.kb, estado: 'archivo-no-almacenado' }
+            : { tipo: 'referencia-documental', descripcion: descripcion.trim(), nombre: nombre.trim() || null, tipoArchivo: null, tamanoKb: null, estado: 'referencia' }
+        const r = onRegistrar(e)
+        if (r.estado === 'evento-registrado') {
+          setDescripcion('')
+          setNombre('')
+          setAviso({ tono: 'success', texto: 'Se agregó una referencia documental a esta versión. El cálculo y su huella financiera no se modificaron.' })
+        } else if (r.estado === 'evidencia-duplicada') setAviso({ tono: 'error', texto: 'Esa referencia ya está registrada en esta versión.' })
+        else setAviso({ tono: 'error', texto: 'motivo' in r ? r.motivo : 'No se registró.' })
+      }}
+    >
+      <TextField label="Descripción de la evidencia" fullWidth required value={descripcion} onChange={(e) => setDescripcion(e.target.value)} supportingText="Se guarda solo una referencia local (3 a 300 caracteres); no se sube ningún archivo." />
+      {!usarDocumento && <TextField label="Nombre o ubicación del documento (opcional)" fullWidth value={nombre} onChange={(e) => setNombre(e.target.value)} />}
+      {documento && (
+        <label htmlFor={id} className="flex items-center gap-2 text-[13px]">
+          <input id={id} type="checkbox" checked={usarDocumento} onChange={(e) => setUsarDocumento(e.target.checked)} />
+          Usar el documento seleccionado en «Documento bancario»: {documento.nombre} (archivo no almacenado)
+        </label>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" variant="tonal" size="small" icon="attach_file">
+          Agregar referencia de evidencia
+        </Button>
+        {aviso && (
+          <Text variant="body-small" role="status" className={aviso.tono === 'error' ? 'text-error' : 'text-on-surface-variant'}>
+            {aviso.texto}
+          </Text>
+        )}
+      </div>
+    </form>
+  )
 }
 
 /** Formulario de observación técnica. No modifica el snapshot: solo agrega un evento. */
@@ -94,6 +145,7 @@ function Eventos({ eventos }: { eventos: EventoRevision[] }) {
           <span className="text-on-surface-variant"> · {fechaLocal(e.creadoEn)} · {e.autor}</span>
           <span className="block">{e.descripcion}</span>
           {e.referenciaEvidencia && <span className="block text-on-surface-variant">Referencia: {e.referenciaEvidencia} (archivo no almacenado)</span>}
+          {e.evidencia && <span className="block text-on-surface-variant">{textoEvidencia(e.evidencia)}</span>}
         </li>
       ))}
     </ol>
@@ -113,13 +165,16 @@ const valorInsumo = (valor: string | null, unidad: string) =>
   valor === null ? '—' : unidad === 'MXN' ? formatearImporte(valor) : unidad === 'fecha' ? etiquetaFecha(valor) : unidad === 'porcentaje-anual' ? `${valor} %` : unidad === 'puntos-porcentuales' ? `${valor} pp` : `${valor} días`
 
 /** Detalle de una versión guardada: solo lectura. */
-function DetalleVersion({ v, versiones, eventos, onCerrar, onComparar, onObservar }: {
+function DetalleVersion({ v, versiones, eventos, evidencias, documento, onCerrar, onComparar, onObservar, onEvidencia }: {
   v: VersionTecnica
   versiones: VersionTecnica[]
   eventos: EventoRevision[]
   onCerrar: () => void
   onComparar: (otraId: string) => void
   onObservar: (o: { tipo: TipoObservacion; descripcion: string; referencia: string }) => ResultadoGuardado
+  evidencias: EvidenciasVersion | null
+  documento: DocumentoSeleccionado | null
+  onEvidencia: (e: ReferenciaEvidencia) => ResultadoGuardado
 }) {
   const s = v.snapshot
   const r = s.regla
@@ -188,15 +243,26 @@ function DetalleVersion({ v, versiones, eventos, onCerrar, onComparar, onObserva
       )}
 
       <div className="flex flex-col gap-1 text-[13px]">
-        <Text variant="title-small" as="h5">Evidencia y limitaciones</Text>
+        <Text variant="title-small" as="h5">Evidencias</Text>
+        <span className="text-xs font-medium text-on-surface-variant">Registradas al crear la versión</span>
         <ul className="list-disc pl-5 text-on-surface-variant">
+          {v.referenciasEvidencia.length === 0 && <li>Sin referencias.</li>}
           {v.referenciasEvidencia.map((e, i) => (
-            <li key={i}>
-              {e.descripcion}
-              {e.nombre && `: ${e.nombre}`}
-              {e.estado === 'archivo-no-almacenado' && ' — Referencia al documento, archivo no almacenado.'}
+            <li key={i}>{textoEvidencia(e)}</li>
+          ))}
+        </ul>
+        <span className="text-xs font-medium text-on-surface-variant">Incorporadas después</span>
+        <ul className="list-disc pl-5 text-on-surface-variant">
+          {(evidencias?.posteriores.length ?? 0) === 0 && <li>Ninguna.</li>}
+          {evidencias?.posteriores.map((p) => (
+            <li key={p.evento.id}>
+              {textoEvidencia(p.evidencia)} <span className="whitespace-nowrap">(agregada localmente el {fechaLocal(p.evento.creadoEn)}; no verificada por SAFIN)</span>
             </li>
           ))}
+        </ul>
+        <FormularioEvidencia documento={documento} onRegistrar={onEvidencia} />
+        <Text variant="title-small" as="h5" className="pt-2">Limitaciones</Text>
+        <ul className="list-disc pl-5 text-on-surface-variant">
           {s.limitaciones.map((l) => (
             <li key={l}>{l}</li>
           ))}
@@ -316,6 +382,16 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
   const noGuardable = snapshot ? motivoNoGuardable(snapshot) : null
   const existente = snapshot && !noGuardable ? versiones.find((v) => v.huellaComparativo === snapshot.huellaComparativo) : undefined
   const bloqueadoCalculo = snapshot?.resultadoEstado.estado === 'bloqueado'
+  const bloqueoCaso = repo.bloqueoVersiones(casoId)
+  const problemasCaso = estado.problemas.filter((p) => p.casoId === casoId)
+  const documentoComoEvidencia = (): ReferenciaEvidencia | null =>
+    documento ? { tipo: 'documento-local', descripcion: 'Aviso bancario seleccionado en el navegador', nombre: documento.nombre, tipoArchivo: documento.tipo, tamanoKb: documento.kb, estado: 'archivo-no-almacenado' } : null
+  const docPendienteEn = (v: VersionTecnica) => {
+    const d = documentoComoEvidencia()
+    if (!d) return false
+    const ev = repo.evidenciasDe(v.id)
+    return !!ev && ![...ev.iniciales, ...ev.posteriores.map((p) => p.evidencia)].some((x) => claveEvidencia(x) === claveEvidencia(d))
+  }
 
   function navegar(cambios: Record<string, string | null>) {
     setParams((prev) => {
@@ -330,15 +406,20 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
 
   function guardar() {
     if (!snapshot) return
+    const d = documentoComoEvidencia()
     const evidencias: ReferenciaEvidencia[] = [
       ...snapshot.fuentes.map((f): ReferenciaEvidencia => ({ tipo: 'referencia-documental', descripcion: f, nombre: null, tipoArchivo: null, tamanoKb: null, estado: 'referencia' })),
-      ...(documento ? [{ tipo: 'documento-local' as const, descripcion: 'Aviso bancario seleccionado en el navegador', nombre: documento.nombre, tipoArchivo: documento.tipo, tamanoKb: documento.kb, estado: 'archivo-no-almacenado' as const }] : []),
+      ...(d ? [d] : []),
     ]
     const r = repo.guardarVersion(snapshot, { motivo, referenciasEvidencia: evidencias })
     if (r.estado === 'creada') {
       setMotivo('')
       setAviso({ tono: 'success', texto: `Versión v${r.version.version} guardada en el historial local del navegador.${estado.persistente ? '' : ' Atención: el almacenamiento local no está disponible; se perderá al recargar.'}` })
-    } else if (r.estado === 'duplicada') setAviso({ tono: 'info', texto: `Esta previsualización ya está guardada como v${r.version.version}; no se creó otra versión.` })
+    } else if (r.estado === 'duplicada')
+      setAviso({
+        tono: 'info',
+        texto: `Esta previsualización ya está guardada como v${r.version.version}; no se creó otra versión.${r.evidenciasRegistradas ? ` Se registró ${r.evidenciasRegistradas} referencia(s) de evidencia nueva(s) en v${r.version.version}; el cálculo y su huella no cambiaron.` : ''}`,
+      })
     else setAviso({ tono: 'error', texto: 'motivo' in r ? r.motivo : 'No se guardó.' })
     refrescar()
   }
@@ -361,11 +442,20 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
       <Text variant="body-small" color="on-surface-variant">
         {versiones.length === 0
           ? 'No hay versiones técnicas guardadas para este crédito, disposición y periodo.'
-          : `${versiones.length} versión(es) · última v${ultima!.version} (guardada localmente el ${fechaLocal(ultima!.creadoEn)}).`}{' '}
+          : bloqueoCaso
+            ? `${versiones.length} versión(es) verificable(s); el historial de este caso está incompleto y no se indica cuál es la última.`
+            : `${versiones.length} versión(es) · última v${ultima!.version} (guardada localmente el ${fechaLocal(ultima!.creadoEn)}).`}{' '}
         Los registros se conservan localmente en este navegador. No representan validación institucional.
       </Text>
       {!estado.persistente && <InlineNotice tone="warning">El almacenamiento local no está disponible: el historial vive en memoria y se perderá al recargar.</InlineNotice>}
       {estado.bloqueado && <InlineNotice tone="error" title="Historial local no disponible">{estado.bloqueado}</InlineNotice>}
+      {bloqueoCaso && !estado.bloqueado && (
+        <InlineNotice tone="warning" title="Historial incompleto en este caso">
+          {bloqueoCaso} Las versiones mostradas son solo las que se pudieron verificar
+          {problemasCaso.length ? ` (${problemasCaso.length} registro(s) de este caso no verificados, conservados sin cambios)` : ''}; la secuencia puede tener huecos. No se reparó ni
+          reescribió nada.
+        </InlineNotice>
+      )}
       {estado.problemas.length > 0 && !estado.bloqueado && (
         <InlineNotice tone="warning">
           {estado.problemas.length} registro(s) del historial local no se pudieron verificar (dañados o de esquema desconocido) y no se muestran. No se modificaron.
@@ -383,6 +473,11 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
           <Button variant="text" size="small" icon="visibility" onClick={() => navegar({ [PARAM_VERSION]: existente.id, [PARAM_COMPARAR]: null })}>
             Ver v{existente.version}
           </Button>
+          {docPendienteEn(existente) && (
+            <Button variant="outlined" size="small" icon="attach_file" onClick={guardar}>
+              Registrar el documento seleccionado en v{existente.version}
+            </Button>
+          )}
         </div>
       ) : (
         <div className="flex flex-col gap-2">
@@ -397,7 +492,7 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
             />
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <Button variant="filled" size="small" icon="save" onClick={guardar} disabled={!!estado.bloqueado}>
+            <Button variant="filled" size="small" icon="save" onClick={guardar} disabled={!!estado.bloqueado || !!bloqueoCaso}>
               Guardar versión técnica
             </Button>
             <Text variant="body-small" color="on-surface-variant">
@@ -435,7 +530,7 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
                   <tr key={v.id} className="border-b border-divider-tabla">
                     <th scope="row" className={`${td} text-left font-medium`}>
                       v{v.version}
-                      {v === ultima && <span className="ml-1 text-xs font-normal text-on-surface-variant">(última)</span>}
+                      {v === ultima && !bloqueoCaso && <span className="ml-1 text-xs font-normal text-on-surface-variant">(última)</span>}
                     </th>
                     <td className={td}>{fechaLocal(v.creadoEn)}</td>
                     <td className={`${td} text-right`}>{monto(v.snapshot.resultadoEstado.valor)}</td>
@@ -465,6 +560,13 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
           onCerrar={() => navegar({ [PARAM_VERSION]: null, [PARAM_COMPARAR]: null })}
           onComparar={(id) => navegar({ [PARAM_COMPARAR]: id })}
           onObservar={observar(seleccion.id)}
+          evidencias={repo.evidenciasDe(seleccion.id)}
+          documento={documento}
+          onEvidencia={(e) => {
+            const r = repo.registrarEvidencia({ casoId, versionId: seleccion.id, evidencia: e })
+            refrescar()
+            return r
+          }}
         />
       ) : null}
 

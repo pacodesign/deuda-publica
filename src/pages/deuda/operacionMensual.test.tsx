@@ -205,4 +205,22 @@ describe('operación mensual (iteración 1: navegación)', () => {
     expect(comparacion).toContain('Motivo registrado en v2: Aviso corregido (escenario controlado).')
     expect(comparacion).toContain('La diferencia cambió de 1.78 a 1.74.')
   })
+  it('correctivo IT04 · evidencia posterior visible en el detalle, separada de la inicial, sin nueva versión', () => {
+    const repo = repositorioLocal()
+    const v1 = repo.versionesDe('documental|doc:banamex-120-p04-0814128|120_Primera|2026-06|intereses-ordinarios')[0]
+    const r = repo.registrarEvidencia({
+      casoId: v1.casoId,
+      versionId: v1.id,
+      evidencia: { tipo: 'documento-local', descripcion: 'Aviso bancario de junio', nombre: '06. SOLIC PAGO BX JUN FIN 9.pdf', tipoArchivo: 'application/pdf', tamanoKb: 120, estado: 'archivo-no-almacenado' },
+    })
+    expect(r.estado).toBe('evento-registrado')
+    const html = render(`/deuda/bx-120/operacion-mensual?mes=2026-06&disposicion=bx-120-hoja-primera&version=${encodeURIComponent(v1.id)}`)
+    expect(html).toContain('Registradas al crear la versión')
+    expect(html).toContain('Incorporadas después')
+    expect(html).toContain('06. SOLIC PAGO BX JUN FIN 9.pdf · application/pdf · 120 KB — Referencia al documento, archivo no almacenado.')
+    expect(html).toContain('no verificada por SAFIN')
+    expect(html).toContain('Agregar referencia de evidencia')
+    expect(html).toContain('2 versión(es)')
+    expect(html).not.toMatch(/href="(blob:|data:)/)
+  })
 })

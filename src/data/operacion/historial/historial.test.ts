@@ -205,7 +205,7 @@ describe('T09–T13 · comparación de versiones', () => {
     if (c.estado !== 'compatible') throw new Error(c.motivo)
     expect(c.anterior.id).toBe(v1.id)
     expect(c.cambios.map((x) => [x.campo, x.anterior, x.nuevo])).toEqual([
-      ['banco.intereses.valor', '482093.96', '482094.00'],
+      ['insumosBanco.intereses.valor', '482093.96', '482094.00'],
       ['comparacion.diferencia', '1.78', '1.74'],
     ])
     expect(c.sinCambios).toEqual(expect.arrayContaining(['Regla de cálculo', 'Saldo inicial (Estado)', 'TIIE de referencia', 'Intereses del Estado']))
@@ -255,7 +255,8 @@ describe('T16–T18 · almacenamiento local e integridad', () => {
     const a = almacenPrueba('{esto no es json')
     const repo = nuevoRepo(a)
     expect(repo.estado()).toMatchObject({ versiones: [], bloqueado: expect.stringMatching(/dañado/) })
-    expect(repo.guardarVersion(snapshotDe())).toMatchObject({ estado: 'error' })
+    // Correctivo: resultado estructurado en lugar de un error genérico.
+    expect(repo.guardarVersion(snapshotDe())).toMatchObject({ estado: 'historial-inconsistente' })
     expect(a.dato()).toBe('{esto no es json')
   })
 
@@ -267,7 +268,11 @@ describe('T16–T18 · almacenamiento local e integridad', () => {
     a.poner(JSON.stringify(datos))
     const repo = nuevoRepo(a)
     expect(repo.versionesDe(v1.casoId)).toHaveLength(0)
-    expect(repo.estado().problemas).toEqual([expect.objectContaining({ tipo: 'registro-invalido', id: v1.id })])
+    // La versión manipulada y su evento (que queda huérfano) se reportan; ninguno se usa.
+    expect(repo.estado().problemas).toEqual([
+      expect.objectContaining({ tipo: 'registro-invalido', id: v1.id, registro: 'version', casoId: v1.casoId }),
+      expect.objectContaining({ tipo: 'relacion-invalida', registro: 'evento' }),
+    ])
     creada(repo.guardarVersion(snapshotDe(segunda)))
     expect(JSON.parse(a.dato()!).versiones[0].snapshot.comparacion.diferencia).toBe('0.00')
   })

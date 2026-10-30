@@ -9,8 +9,16 @@
 import type { SnapshotComparativo } from '../calculo/snapshot'
 import type { ContextoFinanciero } from '../calculo/tipos'
 
-/** Esquema del registro (versiones y eventos). Distinto del esquema del snapshot que contiene. */
+/** Esquema de las versiones técnicas. Distinto del esquema del snapshot que contienen. */
 export const SCHEMA_REGISTRO = 1
+
+/**
+ * Esquema de los eventos. 2 (correctivo IT04) agrega el campo `evidencia` y el tipo
+ * 'evidencia-referenciada'. Los eventos de esquema 1 (IT04) se siguen leyendo tal cual: no tenían
+ * evidencia (no se les inventa) y no pueden ser de ese tipo.
+ */
+export const SCHEMA_EVENTO = 2
+export const ESQUEMAS_EVENTO_LEGIBLES = [1, 2] as const
 
 /** Autoría local: no hay autenticación; no se atribuye a ninguna persona. */
 export const AUTOR_LOCAL = 'Usuario local no autenticado'
@@ -73,7 +81,8 @@ export interface VersionTecnica {
   referenciasEvidencia: ReferenciaEvidencia[]
 }
 
-export type TipoEvento = 'version-guardada' | 'nueva-version' | 'observacion' | 'seguimiento-sin-calculo'
+export type TipoEvento = 'version-guardada' | 'nueva-version' | 'observacion' | 'seguimiento-sin-calculo' | 'evidencia-referenciada'
+export const TIPOS_EVENTO: readonly TipoEvento[] = ['version-guardada', 'nueva-version', 'observacion', 'seguimiento-sin-calculo', 'evidencia-referenciada']
 
 export interface EventoRevision {
   /** `${casoId}#e${n}` */
@@ -88,6 +97,8 @@ export interface EventoRevision {
   referenciaEvidencia: string | null
   versionAnteriorId: string | null
   autor: typeof AUTOR_LOCAL
+  /** Solo en 'evidencia-referenciada' (esquema 2): la referencia agregada después de guardar la versión. */
+  evidencia?: ReferenciaEvidencia | null
 }
 
 /**
@@ -99,4 +110,38 @@ export function casoIdDe(c: ContextoFinanciero): string {
   return [c.naturaleza, quien, c.disposicion, c.periodoOperativo, 'intereses-ordinarios'].join('|')
 }
 
-export type ProblemaHistorial = { tipo: 'almacenamiento-danado' | 'esquema-desconocido' | 'registro-invalido'; detalle: string; id: string | null }
+export type ProblemaHistorial = {
+  tipo: 'almacenamiento-danado' | 'esquema-desconocido' | 'registro-invalido' | 'relacion-invalida' | 'id-duplicado'
+  detalle: string
+  id: string | null
+  /** Caso al que se puede atribuir el registro con seguridad; null si no se puede. */
+  casoId: string | null
+  registro: 'version' | 'evento' | 'almacen'
+}
+
+const KEYS_EVIDENCIA = ['descripcion', 'estado', 'nombre', 'tamanoKb', 'tipo', 'tipoArchivo']
+const CONTROL = /[\u0000-\u001f\u007f]/
+
+/**
+ * Valida una referencia de evidencia (de la interfaz o del almacenamiento, no confiable). Exige el conjunto
+ * exacto de campos, longitudes razonables y estado coherente con el tipo. Devuelve el motivo o null.
+ */
+export function problemaEvidencia(e: unknown): string | null {
+  if (typeof e !== 'object' || e === null || Array.isArray(e)) return 'La evidencia no es un objeto.'
+  const o = e as Record<string, unknown>
+  if (Object.keys(o).sort().join() !== KEYS_EVIDENCIA.join()) return 'La evidencia tiene campos no reconocidos o faltantes.'
+  if (o.tipo !== 'referencia-documental' && o.tipo !== 'documento-local') return 'Tipo de evidencia no reconocido.'
+  if (typeof o.descripcion !== 'string' || o.descripcion.trim().length < 3 || o.descripcion.length > 300 || CONTROL.test(o.descripcion)) return 'La descripción de la evidencia no es válida (3 a 300 caracteres).'
+  if (o.nombre !== null && (typeof o.nombre !== 'string' || !o.nombre.trim() || o.nombre.length > 255 || CONTROL.test(o.nombre))) return 'El nombre del documento no es válido.'
+  if (o.tipoArchivo !== null && (typeof o.tipoArchivo !== 'string' || o.tipoArchivo.length > 100 || CONTROL.test(o.tipoArchivo))) return 'El tipo de archivo no es válido.'
+  if (o.tamanoKb !== null && (typeof o.tamanoKb !== 'number' || !Number.isInteger(o.tamanoKb) || o.tamanoKb < 0 || o.tamanoKb > 10_000_000)) return 'El tamaño del archivo no es válido.'
+  if (o.tipo === 'documento-local' && (o.estado !== 'archivo-no-almacenado' || o.nombre === null)) return 'Un documento local debe tener nombre y estado «archivo no almacenado».'
+  if (o.tipo === 'referencia-documental' && o.estado !== 'referencia') return 'Una referencia documental debe tener estado «referencia».'
+  return null
+}
+
+/** Clave para detectar la misma referencia (no un hash documental: no hay bytes del archivo). */
+export function claveEvidencia(e: ReferenciaEvidencia): string {
+  const n = (x: string | null) => (x === null ? '' : x.trim().replace(/\s+/g, ' ').toLowerCase())
+  return [e.tipo, n(e.descripcion), n(e.nombre), n(e.tipoArchivo), e.tamanoKb ?? ''].join('|')
+}
