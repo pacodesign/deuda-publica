@@ -9,6 +9,7 @@
  */
 import { importeMXN, validarFecha } from '@/utils/insumos'
 import { huella } from './canonico'
+import { normalizarValor } from './normalizacion'
 import { aTexto, aTextoExplicativo, comparar, decimal, dividir, entero, multiplicar, redondearExcel, restar, sumar, type Racional } from './decimal'
 import { contarDias } from './dias'
 import type {
@@ -45,10 +46,26 @@ export function reglaAplica(regla: ReglaFinanciera | null, c: ContextoCalculo): 
   )
 }
 
-const insumoCanonico = (i: InsumoFinanciero | null) =>
-  i === null
-    ? null
-    : { id: i.id, valor: i.valor, unidad: i.unidad, fuente: i.fuente, referencia: i.referencia, estadoFuente: i.estadoFuente, fechaReferencia: i.fechaReferencia ?? null }
+/**
+ * Insumo en forma canónica: valor normalizado por unidad (si no es válido para su unidad se conserva el
+ * texto tal cual, para que el cambio siga detectándose), fuente, referencia y fecha de referencia.
+ */
+export const insumoCanonico = (i: InsumoFinanciero) => ({
+  id: String(i.id),
+  valor: i.valor === null ? null : (normalizarValor(i.valor, i.unidad) ?? String(i.valor)),
+  unidad: i.unidad,
+  fuente: String(i.fuente),
+  referencia: i.referencia === null ? null : String(i.referencia),
+  estadoFuente: i.estadoFuente,
+  fechaReferencia: i.fechaReferencia ? String(i.fechaReferencia) : null,
+})
+
+/** Insumos del cálculo de intereses en orden fijo (el mismo que guarda el snapshot). */
+export function insumosDelCalculo(c: ContextoCalculo) {
+  return [c.saldoInicial, c.inicio, c.fin, ...(c.diasFuente ? [c.diasFuente] : []), c.tiie, c.sobretasa].map(insumoCanonico)
+}
+
+export const ubicacionCanonica = (u: ContextoCalculo['ubicacionDocumental']) => (u ? { archivo: String(u.archivo), hoja: String(u.hoja), fila: u.fila } : null)
 
 export const reglaCanonica = (r: ReglaFinanciera | null) =>
   r === null
@@ -56,12 +73,14 @@ export const reglaCanonica = (r: ReglaFinanciera | null) =>
     : {
         id: r.id,
         version: r.version,
+        descripcion: r.descripcion,
         formulaExcel: r.formulaExcel,
         baseDias: r.baseDias,
         convencionDias: r.convencionDias,
         tasaIntegrada: r.tasaIntegrada,
-        redondeo: { funcion: r.redondeo.funcion, decimales: r.redondeo.decimales, modo: r.redondeo.modo },
+        redondeo: { funcion: r.redondeo.funcion, decimales: r.redondeo.decimales, modo: r.redondeo.modo, momento: r.redondeo.momento },
         alcance: { identidadDocumentalId: r.alcance.identidadDocumentalId, ubicaciones: r.alcance.ubicaciones.map((u) => ({ hoja: u.hoja, filas: [...u.filas] })) },
+        evidencia: [...r.evidencia],
         estadoVerificacion: r.estadoVerificacion,
       }
 
@@ -71,16 +90,17 @@ export const reglaCanonica = (r: ReglaFinanciera | null) =>
  * No incluye datos del banco: cambiar un importe bancario no obliga a recalcular los intereses propios.
  */
 export function huellaContexto(c: ContextoCalculo): string {
+  return huellaDeCalculo({ contexto: contextoFinanciero(c), ubicacionDocumental: ubicacionCanonica(c.ubicacionDocumental), insumos: insumosDelCalculo(c), regla: reglaCanonica(c.regla) })
+}
+
+/** Huella del cálculo a partir de sus partes canónicas (la usa también la verificación de snapshots guardados). */
+export function huellaDeCalculo(partes: { contexto: ContextoFinanciero; ubicacionDocumental: unknown; insumos: unknown[]; regla: unknown }): string {
+  const c = partes.contexto
   return huella('calculo', {
-    contexto: contextoFinanciero(c),
-    ubicacionDocumental: c.ubicacionDocumental ? { hoja: c.ubicacionDocumental.hoja, fila: c.ubicacionDocumental.fila } : null,
-    inicio: insumoCanonico(c.inicio),
-    fin: insumoCanonico(c.fin),
-    saldoInicial: insumoCanonico(c.saldoInicial),
-    tiie: insumoCanonico(c.tiie),
-    sobretasa: insumoCanonico(c.sobretasa),
-    diasFuente: insumoCanonico(c.diasFuente),
-    regla: reglaCanonica(c.regla),
+    contexto: { naturaleza: c.naturaleza, creditoId: c.creditoId ?? null, identidadDocumentalId: c.identidadDocumentalId ?? null, disposicion: c.disposicion, periodoOperativo: c.periodoOperativo },
+    ubicacionDocumental: partes.ubicacionDocumental,
+    insumos: partes.insumos,
+    regla: partes.regla,
   })
 }
 export const huellaCalculo = huellaContexto
@@ -211,9 +231,14 @@ export function motivoIncompatibilidad(
   if (!ctx || !ctx.naturaleza || !ctx.disposicion || !ctx.periodoOperativo) return 'sin-identidad'
   if (ctx.naturaleza === 'documental' ? !ctx.identidadDocumentalId : !ctx.creditoId) return 'sin-identidad'
   if (banco.concepto !== conceptoEsperado) return 'concepto'
+  // Documental: el importe del archivo o uno capturado para esa misma revisión documental (contexto
+  // documental, misma identidad, disposición y periodo; queda marcado como captura local, no como Excel).
+  // Operación: solo la captura de esa operación. Nunca demostración ni pendiente. (IT04, decisión D-01.)
   const fuenteCompatible =
     ctx.naturaleza === resultado.naturaleza &&
-    (resultado.naturaleza === 'documental' ? banco.estadoFuente === 'documental' : banco.estadoFuente === 'captura-local')
+    (resultado.naturaleza === 'documental'
+      ? banco.estadoFuente === 'documental' || banco.estadoFuente === 'captura-local'
+      : banco.estadoFuente === 'captura-local')
   if (!fuenteCompatible) return 'naturaleza'
   if (resultado.naturaleza === 'documental' && ctx.identidadDocumentalId !== resultado.identidadDocumentalId) return 'identidad-documental'
   if (resultado.naturaleza === 'operacion' && ctx.creditoId !== resultado.creditoId) return 'credito'

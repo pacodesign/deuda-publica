@@ -27,7 +27,7 @@ export function contextoDocumental(caso: CasoDocumental, creditoId: string): Con
     sobretasa: caso.estado.sobretasa,
     diasFuente: caso.estado.dias,
     regla: reglaPara(caso.identidadDocumentalId, caso.hoja, caso.fila),
-    ubicacionDocumental: { hoja: caso.hoja, fila: caso.fila },
+    ubicacionDocumental: { archivo: caso.archivo, hoja: caso.hoja, fila: caso.fila },
   }
 }
 

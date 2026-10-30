@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { Button, Icon, Tag, Text, TextField, Tile, type TagTone } from '@ds/index'
 import { Expandible } from '@/components/ui/Expandible'
 import { CalculoComparacion } from './CalculoComparacion'
+import type { DocumentoSeleccionado } from './HistorialRevisiones'
 import { InlineNotice } from '@/components/ui/States'
 import { claveBorrador, descartarBorrador, guardarBorrador, leerBorrador, type ValoresBancarios } from '@/data/operacion/borrador'
 import { ETIQUETA_CORRESPONDENCIA } from '@/data/operacion/correspondencia'
@@ -104,9 +105,8 @@ function CampoCaptura({ c, origen, valor, onCambio }: { c: CampoBancario; origen
 }
 
 /** Selección local del aviso bancario: solo nombre, tipo y tamaño en memoria; no se sube ni se guarda. */
-function DocumentoLocal() {
+function DocumentoLocal({ archivo, setArchivo }: { archivo: DocumentoSeleccionado | null; setArchivo: (a: DocumentoSeleccionado | null) => void }) {
   const id = useId()
-  const [archivo, setArchivo] = useState<{ nombre: string; tipo: string; kb: number } | null>(null)
   return (
     <Tile span={4} spanMedium={6} title="Documento bancario" icon="attach_file" subtitle="Aviso o solicitud de pago del banco">
       <div className="flex flex-col gap-2">
@@ -157,6 +157,8 @@ export function PreparacionInsumos({ insumos, credito }: { insumos: InsumosDispo
   const inicial = useMemo(() => leerBorrador(clave), [clave])
   const [valores, setValores] = useState<ValoresBancarios>(inicial?.valores ?? {})
   const [actualizado, setActualizado] = useState<string | null>(inicial?.actualizado ?? null)
+  // Documento del aviso bancario: solo metadatos en memoria (no se sube ni se guarda el archivo).
+  const [documento, setDocumento] = useState<DocumentoSeleccionado | null>(null)
   const resumen = resumenPreparacion(insumos, valores)
   const mes = etiquetaMesOperativo(insumos.mes)
   const principales = CAMPOS_BANCARIOS.filter((c) => c.grupo === 'principal')
@@ -226,7 +228,7 @@ export function PreparacionInsumos({ insumos, credito }: { insumos: InsumosDispo
         </Text>
       </Tile>
 
-      <DocumentoLocal key={clave} />
+      <DocumentoLocal archivo={documento} setArchivo={setDocumento} />
 
       <Tile span={12} title="Revisión de insumos" icon="checklist" subtitle="Disponibilidad de la información; no es una validación financiera">
         <ul className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4" aria-label="Resumen de preparación">
@@ -288,7 +290,7 @@ export function PreparacionInsumos({ insumos, credito }: { insumos: InsumosDispo
         </div>
       </Tile>
 
-      <CalculoComparacion insumos={insumos} valores={valores} credito={credito} />
+      <CalculoComparacion insumos={insumos} valores={valores} credito={credito} documento={documento} />
     </>
   )
 }

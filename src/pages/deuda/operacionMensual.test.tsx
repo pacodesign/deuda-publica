@@ -5,6 +5,11 @@ import { AppStateProvider } from '@/context/AppStateContext'
 import OperacionMensual from './OperacionMensual'
 import DetalleCredito from './DetalleCredito'
 import { claveBorrador, descartarBorrador, guardarBorrador } from '@/data/operacion/borrador'
+import { CASOS_DOCUMENTALES } from '@/data/operacion/calculo/documental'
+import { contextoDocumental } from '@/data/operacion/calculo/contexto'
+import { calcularIntereses } from '@/data/operacion/calculo/motor'
+import { construirSnapshot } from '@/data/operacion/calculo/snapshot'
+import { repositorioLocal } from '@/data/operacion/historial/repositorio'
 
 function render(url: string) {
   return renderToStaticMarkup(
@@ -164,5 +169,40 @@ describe('operación mensual (iteración 1: navegación)', () => {
     } finally {
       descartarBorrador(clave)
     }
+  })
+  it('IT04 · historial: operación bloqueada sin guardado de versión; seguimiento sin cálculo disponible', () => {
+    const html = render('/deuda/bx-120/operacion-mensual?mes=2026-06&disposicion=bx-120-hoja-primera')
+    expect(html).toContain('Historial y revisiones')
+    expect(html).toContain('Validación institucional: no disponible en esta versión')
+    expect(html).toContain('El cálculo está bloqueado: no hay resultado que guardar como versión.')
+    expect(html).toContain('Seguimiento de caso sin cálculo')
+    expect(html).toContain('Calcula intereses para poder guardar una versión técnica de esta referencia documental de prueba.')
+    expect(html).toContain('Referencia documental de prueba — no validada institucionalmente')
+    expect(html).not.toMatch(/Aprobar|Autorizar|Validar institucionalmente|Cerrar mes|Firmar/)
+  })
+
+  it('IT04 · versiones guardadas: tabla, detalle de solo lectura y comparación desde la URL', () => {
+    const caso = CASOS_DOCUMENTALES.find((c) => c.hoja === '120_Primera')!
+    const ctx = contextoDocumental(caso, 'bx-120')
+    const snap = (valor: string) =>
+      construirSnapshot({ contexto: ctx, resultado: calcularIntereses(ctx), bancoIntereses: { ...caso.banco.intereses, valor, contexto: { ...caso.contexto } }, bancoCapital: caso.banco.amortizacion, resultadoArchivo: caso.esperado.interesesEstado })
+    const repo = repositorioLocal()
+    const r1 = repo.guardarVersion(snap('482093.96'))
+    const r2 = repo.guardarVersion(snap('482094.00'), { motivo: 'Aviso corregido (escenario controlado).' })
+    if (r1.estado !== 'creada' || r2.estado !== 'creada') throw new Error('no se guardó')
+    const base = '/deuda/bx-120/operacion-mensual?mes=2026-06&disposicion=bx-120-hoja-primera'
+    const lista = render(base)
+    expect(lista).toContain('2 versión(es) · última v2')
+    expect(lista).toContain('+ $1.78')
+    expect(lista).toContain('+ $1.74')
+    const detalle = render(`${base}&version=${encodeURIComponent(r1.version.id)}`)
+    expect(detalle).toContain('Versión v1 · solo lectura')
+    expect(detalle).toContain('Fecha de referencia: 25 de mayo de 2026')
+    expect(detalle).toContain(r1.version.huellaComparativo)
+    expect(detalle).not.toMatch(/<input[^>]*value="482093.96"/)
+    const comparacion = render(`${base}&version=${encodeURIComponent(r1.version.id)}&comparar=${encodeURIComponent(r2.version.id)}`)
+    expect(comparacion).toContain('v1 contra v2')
+    expect(comparacion).toContain('Motivo registrado en v2: Aviso corregido (escenario controlado).')
+    expect(comparacion).toContain('La diferencia cambió de 1.78 a 1.74.')
   })
 })

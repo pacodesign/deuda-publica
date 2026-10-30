@@ -82,7 +82,7 @@ export interface ContextoCalculo {
   diasFuente: InsumoFinanciero | null
   regla: ReglaFinanciera | null
   /** Hoja y fila del archivo para los casos documentales; null en la operación. La regla se aplica solo dentro de su alcance. */
-  ubicacionDocumental: { hoja: string; fila: number } | null
+  ubicacionDocumental: { archivo: string; hoja: string; fila: number } | null
 }
 
 export interface Requisito {

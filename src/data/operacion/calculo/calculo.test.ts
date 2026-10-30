@@ -96,7 +96,10 @@ describe('2–4 · comparación Estado − Banco', () => {
     expect(compararIntereses(r, bancoPrueba('1,2x')).estado).toBe('banco-invalido')
     expect(compararIntereses(r, bancoPrueba('-5')).estado).toBe('banco-invalido')
     expect(compararIntereses(r, bancoPrueba('100', 'demostracion')).estado).toBe('incompatible')
-    expect(compararIntereses(r, bancoPrueba('100', 'captura-local')).estado).toBe('incompatible')
+    // IT04 D-01: captura hecha dentro del mismo contexto documental es comparable (queda marcada como captura local).
+    expect(compararIntereses(r, bancoPrueba('100', 'captura-local')).estado).toBe('disponible')
+    // Captura con contexto de operación del prototipo: incompatible.
+    expect(compararIntereses(r, { ...bancoPrueba('100', 'captura-local'), contexto: { ...primera.contexto, naturaleza: 'operacion', creditoId: 'bx-120' } }).estado).toBe('incompatible')
     expect(compararIntereses(r, null).estado).toBe('pendiente-banco')
     expect(compararIntereses(null, bancoPrueba('1')).estado).toBe('sin-resultado-propio')
   })

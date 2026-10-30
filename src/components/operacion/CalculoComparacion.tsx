@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Button, Icon, Tag, Text, Tile } from '@ds/index'
+import { useState, type ReactNode } from 'react'
+import { Button, Icon, Tag, Text, TextField, Tile } from '@ds/index'
 import { Expandible } from '@/components/ui/Expandible'
 import { InlineNotice } from '@/components/ui/States'
 import type { ValoresBancarios } from '@/data/operacion/borrador'
@@ -7,10 +7,11 @@ import type { InsumosDisposicion } from '@/data/operacion/insumos'
 import { casosDocumentalesDe, type CasoDocumental } from '@/data/operacion/calculo/documental'
 import { contextoDocumental, evaluarOperacion } from '@/data/operacion/calculo/contexto'
 import { identidadDeCredito, identidadDocumental } from '@/data/operacion/calculo/identidades'
-import { calcularIntereses, compararIntereses, resultadoVigente } from '@/data/operacion/calculo/motor'
+import { calcularIntereses, compararIntereses, contextoFinanciero, resultadoVigente } from '@/data/operacion/calculo/motor'
+import { HistorialRevisiones, type DocumentoSeleccionado } from './HistorialRevisiones'
 import type { Comparacion, ContextoCalculo, InsumoBancario, InsumoFinanciero, Requisito, ResultadoCalculo } from '@/data/operacion/calculo/tipos'
 import { etiquetaMesOperativo } from '@/navegacion/operacionMensual'
-import { etiquetaFecha, formatearDiferencia, formatearImporte, importeMXN } from '@/utils/insumos'
+import { etiquetaFecha, formatearDiferencia, formatearImporte, importeMXN, validarImporte } from '@/utils/insumos'
 
 /** Importe del banco para mostrar: solo se formatea si es válido; lo demás se nombra, no se convierte. */
 export function mostrarImporteBanco(texto: string | null | undefined): string {
@@ -153,12 +154,15 @@ function EjecucionIntereses({
   capitalBanco,
   notaCapitalEstado,
   esperado,
+  historial,
 }: {
   contexto: ContextoCalculo
   banco: InsumoBancario | null
   capitalBanco: InsumoBancario | null
   notaCapitalEstado: string
   esperado?: InsumoFinanciero
+  /** Historial del caso; recibe el resultado vigente (o null) para poder guardarlo como versión técnica. */
+  historial?: (resultado: ResultadoCalculo | null) => ReactNode
 }) {
   const [resultado, setResultado] = useState<ResultadoCalculo | null>(null)
   const vigente = resultado ? resultadoVigente(resultado, contexto) : false
@@ -213,15 +217,31 @@ function EjecucionIntereses({
       </Text>
 
       {calculado && <DetalleCalculo r={calculado} />}
+      {historial?.(resultado && vigente ? resultado : null)}
     </div>
   )
 }
 
-function CasoDocumentalVista({ caso, creditoId }: { caso: CasoDocumental; creditoId: string }) {
+function CasoDocumentalVista({ caso, creditoId, documento }: { caso: CasoDocumental; creditoId: string; documento: DocumentoSeleccionado | null }) {
+  // Importe bancario capturado para esta revisión documental (opcional). Vacío: se usa el del archivo.
+  // Queda marcado como captura local en el mismo contexto documental; nunca se presenta como dato del Excel.
+  const [capturaBanco, setCapturaBanco] = useState('')
+  const validacionCaptura = validarImporte(capturaBanco)
   const identidad = identidadDocumental(caso.identidadDocumentalId)!
   const contexto = contextoDocumental(caso, creditoId)
   const e = caso.estado
   const b = caso.banco
+  const bancoEfectivo: InsumoBancario =
+    capturaBanco.trim() === ''
+      ? b.intereses
+      : {
+          ...b.intereses,
+          valor: validacionCaptura.estado === 'valido' ? validacionCaptura.normalizado : capturaBanco,
+          fuente: 'Captura local en la revisión del caso documental',
+          referencia: null,
+          estadoFuente: 'captura-local',
+          contexto: { ...caso.contexto },
+        }
   const fechasDifieren = [
     e.inicio.valor !== b.inicio.valor && `inicio (Estado ${etiquetaFecha(e.inicio.valor!)}, ${e.inicio.referencia?.split(' / ').pop()}; banco ${etiquetaFecha(b.inicio.valor!)}, ${b.inicio.referencia?.split(' / ').pop()})`,
     e.fin.valor !== b.fin.valor && `fin (Estado ${etiquetaFecha(e.fin.valor!)}; banco ${etiquetaFecha(b.fin.valor!)})`,
@@ -233,7 +253,7 @@ function CasoDocumentalVista({ caso, creditoId }: { caso: CasoDocumental; credit
       title="Caso documental de referencia · Excel"
       icon="description"
       subtitle={`${caso.archivo} / ${caso.hoja} / fila ${caso.fila} · ${identidad.nombre}, registro ${identidad.registroShcp}`}
-      actions={<Tag label="Referencia documental" icon="description" tone="info" />}
+      actions={<Tag label="Referencia documental de prueba — no validada institucionalmente" icon="description" tone="info" className="!whitespace-normal" />}
     >
       <InlineNotice tone="info" bordered={false}>
         Este caso reproduce una fila del archivo del área para probar el motor. Es otra identidad: no es la operación del crédito de demostración
@@ -253,12 +273,30 @@ function CasoDocumentalVista({ caso, creditoId }: { caso: CasoDocumental; credit
           Fechas del periodo distintas entre Estado y banco: {fechasDifieren.join('; ')}. Se muestran por separado; no se resuelve cuál es correcta.
         </Text>
       )}
+      <TextField
+        label="Intereses del banco para esta revisión (opcional)"
+        inputMode="decimal"
+        autoComplete="off"
+        prefixText="$"
+        value={capturaBanco}
+        onChange={(e) => setCapturaBanco(e.target.value)}
+        errorText={validacionCaptura.estado === 'invalido' ? validacionCaptura.error : undefined}
+        supportingText={`Vacío: se usa el importe del archivo (${b.intereses.referencia?.split(' / ').pop()}, ${formatearImporte(b.intereses.valor!)}). Si escribes otro, se compara como captura local de esta revisión, no como dato del Excel.`}
+      />
       <EjecucionIntereses
         contexto={contexto}
-        banco={b.intereses}
+        banco={bancoEfectivo}
         capitalBanco={b.amortizacion}
         notaCapitalEstado={`Sin validación independiente (${caso.capitalEstadoFormula})`}
         esperado={caso.esperado.interesesEstado}
+        historial={(resultado) => (
+          <HistorialRevisiones
+            contexto={caso.contexto}
+            entrada={resultado ? { contexto, resultado, bancoIntereses: bancoEfectivo, bancoCapital: b.amortizacion, resultadoArchivo: caso.esperado.interesesEstado } : null}
+            documento={documento}
+            sinResultado="Calcula intereses para poder guardar una versión técnica de esta referencia documental de prueba."
+          />
+        )}
       />
     </Tile>
   )
@@ -269,7 +307,7 @@ function CasoDocumentalVista({ caso, creditoId }: { caso: CasoDocumental; credit
  * si falta identidad, regla o fuentes) del caso documental de referencia, si existe para el periodo.
  * Es una previsualización: no registra, confirma ni autoriza nada.
  */
-export function CalculoComparacion({ insumos, valores, credito }: { insumos: InsumosDisposicion; valores: ValoresBancarios; credito: string }) {
+export function CalculoComparacion({ insumos, valores, credito, documento }: { insumos: InsumosDisposicion; valores: ValoresBancarios; credito: string; documento: DocumentoSeleccionado | null }) {
   const ev = evaluarOperacion(insumos, valores)
   const mes = etiquetaMesOperativo(insumos.mes)
   const identidad = identidadDeCredito(insumos.creditoId)
@@ -331,16 +369,22 @@ export function CalculoComparacion({ insumos, valores, credito }: { insumos: Ins
           </Text>
         </section>
 
+        <HistorialRevisiones
+          contexto={contextoFinanciero(ev.contexto)}
+          entrada={{ contexto: ev.contexto, resultado: ev.resultado, bancoIntereses: ev.interesesBanco, bancoCapital: ev.capitalBanco }}
+          documento={documento}
+        />
+
         <div className="flex flex-wrap items-center gap-2 border-t border-outline-variant pt-3">
           <Tag label="Previsualización no registrada" icon="visibility" tone="neutral" />
           <Text variant="body-small" color="on-surface-variant" as="span">
-            Nada de esta sección se guarda como cálculo, pago ni registro institucional.
+            Nada se guarda como cálculo, pago ni registro institucional; solo las versiones técnicas que guardes de forma explícita, en este navegador.
           </Text>
         </div>
       </Tile>
 
       {casos.map((c) => (
-        <CasoDocumentalVista key={c.id} caso={c} creditoId={insumos.creditoId} />
+        <CasoDocumentalVista key={c.id} caso={c} creditoId={insumos.creditoId} documento={documento} />
       ))}
     </>
   )

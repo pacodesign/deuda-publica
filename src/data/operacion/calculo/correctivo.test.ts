@@ -133,7 +133,7 @@ describe('IT03-P1-03 · snapshot y huella integral', () => {
   it('snapshot del caso Primera: contenido completo y elegible, sin registro', () => {
     const s = construirSnapshot(entrada())
     expect(s).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2, // IT04: esquema 2 (regla completa, archivo, resultadoArchivo, importes canónicos)
       tipo: 'previsualizacion-tecnica',
       naturaleza: 'documental',
       contexto: { identidadDocumentalId: 'banamex-120-p04-0814128', disposicion: '120_Primera', periodoOperativo: '2026-06', concepto: 'intereses-ordinarios', ubicacionDocumental: { hoja: '120_Primera', fila: 158 } },
@@ -233,7 +233,7 @@ describe('P2 · fechas reales, alcance de la regla y fecha TIIE', () => {
   })
 
   it('P2-02 · regla fuera de su alcance (otra fila o sin ubicación) no se aplica aunque llegue en el contexto', () => {
-    expect(calcularIntereses({ ...ctx(), ubicacionDocumental: { hoja: '120_Primera', fila: 157 } }).estado).toBe('bloqueado')
+    expect(calcularIntereses({ ...ctx(), ubicacionDocumental: { archivo: 'Crédito BX.xlsm', hoja: '120_Primera', fila: 157 } }).estado).toBe('bloqueado')
     expect(calcularIntereses({ ...ctx(), ubicacionDocumental: null }).estado).toBe('bloqueado')
     expect(calcularIntereses({ ...ctx(), identidadDocumentalId: 'otra' }).estado).toBe('bloqueado')
   })
