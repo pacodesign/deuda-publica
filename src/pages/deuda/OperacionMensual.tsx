@@ -1,0 +1,355 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { BentoGrid, Button, Chip, Icon, Tag, Text, Tile } from '@ds/index'
+import { Select } from '@/components/ui/Select'
+import { DataTable, type Column } from '@/components/ui/Table'
+import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
+import { MarcaNivel, NIVELES } from '@/navegacion/niveles'
+import { hrefExplorador } from '@/navegacion/contexto'
+import {
+  MESES,
+  PARAM_DISPOSICION,
+  PARAM_MES,
+  aniosOperativos,
+  dentroDeVigencia,
+  disposicionesOperativas,
+  etiquetaMesOperativo,
+  mesOperativo,
+  parseMesOperativo,
+  recordarOperacion,
+  type DisposicionOperativa,
+} from '@/navegacion/operacionMensual'
+import { creditoPorId, PENDIENTE } from '@/data'
+import { formatDate } from '@/utils/format'
+
+/**
+ * Operación mensual de un crédito (iteración 1: navegación). Fija el crédito, el periodo operativo y la
+ * disposición sobre los que trabajarán las siguientes iteraciones. No calcula ni registra importes.
+ * Periodo y disposición viven en la URL (?mes=, ?disposicion=): atrás/adelante del navegador los recorre.
+ */
+export default function OperacionMensual() {
+  const { creditoId } = useParams()
+  const [params, setParams] = useSearchParams()
+  const credito = creditoId ? creditoPorId(creditoId) : undefined
+  const operativas = useMemo(() => (credito ? disposicionesOperativas(credito) : null), [credito])
+
+  const mesCrudo = params.get(PARAM_MES)
+  const dispCruda = params.get(PARAM_DISPOSICION)
+  const mes = parseMesOperativo(mesCrudo)
+  const seleccionada = operativas?.filas.find((f) => f.clave === dispCruda) ?? null
+
+  // Parámetros que no corresponden (periodo imposible o disposición de otro crédito): se limpian y se avisa.
+  const [avisos, setAvisos] = useState<string[]>([])
+  useEffect(() => {
+    if (!credito) return
+    const nuevos: string[] = []
+    if (mesCrudo !== null && !mes) nuevos.push(`El periodo «${mesCrudo}» no es válido (se espera mes y año); se limpió la selección.`)
+    if (dispCruda !== null && !seleccionada) nuevos.push('La disposición indicada no pertenece a este crédito; se muestran todas sus disposiciones.')
+    if (nuevos.length === 0) return
+    setAvisos(nuevos)
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (mesCrudo !== null && !mes) next.delete(PARAM_MES)
+        if (dispCruda !== null && !seleccionada) next.delete(PARAM_DISPOSICION)
+        return next
+      },
+      { replace: true },
+    )
+  }, [credito, mesCrudo, mes, dispCruda, seleccionada, setParams])
+
+  useEffect(() => {
+    if (credito) recordarOperacion(credito.id, mes, seleccionada?.clave ?? null)
+  }, [credito, mes, seleccionada])
+
+  function actualizar(cambios: Partial<Record<typeof PARAM_MES | typeof PARAM_DISPOSICION, string | null>>) {
+    setAvisos([])
+    setParams((prev) => {
+      const next = new URLSearchParams(prev)
+      for (const [k, v] of Object.entries(cambios)) {
+        if (v) next.set(k, v)
+        else next.delete(k)
+      }
+      return next
+    })
+  }
+
+  if (!credito || !operativas) {
+    return (
+      <div className="flex flex-col items-center gap-4">
+        <EmptyState title="Crédito no encontrado" description="No existe un crédito con ese identificador en los datos del prototipo; no se muestra operación mensual." />
+        <Button variant="outlined" icon={NIVELES.banco.icono} href={hrefExplorador()}>
+          Ir a bancos, créditos y disposiciones
+        </Button>
+      </div>
+    )
+  }
+
+  const hrefDetalle = `/deuda/${credito.id}`
+  const total = operativas.filas.length
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <Button variant="text" size="small" icon={NIVELES.banco.icono} href={hrefExplorador(credito.acreedor)} className="-ml-3 self-start">
+            {`Banco: ${credito.acreedor}`}
+          </Button>
+          <Text variant="headline-medium" as="h2" className="flex items-center gap-2">
+            <Icon name={NIVELES.credito.icono} className="text-primary" />
+            {credito.nombre}
+          </Text>
+          <Text variant="body-small" color="on-surface-variant">
+            Crédito · {credito.srpu} · Operación mensual
+          </Text>
+        </div>
+        <Button variant="outlined" size="small" icon="arrow_back" href={hrefDetalle}>
+          Volver al detalle del crédito
+        </Button>
+      </div>
+
+      {avisos.length > 0 && (
+        <InlineNotice tone="warning">
+          {avisos.map((a) => (
+            <span key={a} className="block">
+              {a}
+            </span>
+          ))}
+        </InlineNotice>
+      )}
+
+      <BentoGrid>
+        <PeriodoOperativo
+          key={mes ?? 'sin-periodo'}
+          anios={aniosOperativos(credito)}
+          mes={mes}
+          fueraDeVigencia={mes !== null && !dentroDeVigencia(credito, mes)}
+          onCambiar={(m) => actualizar({ [PARAM_MES]: m })}
+        />
+
+        <Tile span={5} spanMedium={6} title="Contexto del financiamiento" icon={NIVELES.credito.icono}>
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <Dato k="Institución financiera">{credito.acreedor}</Dato>
+            <Dato k="Crédito">{credito.nombre}</Dato>
+            <Dato k="Referencia del financiamiento">{credito.srpu}</Dato>
+            <Dato k="Disposiciones vinculadas">
+              {total === 0 ? 'Sin disposiciones registradas' : total}
+              {operativas.archivo && (
+                <span className="block text-xs text-on-surface-variant">
+                  {operativas.filas.filter((f) => f.enArchivo).length} en {operativas.archivo} · {operativas.filas.filter((f) => f.disposicionId).length} con datos de
+                  demostración
+                </span>
+              )}
+            </Dato>
+          </dl>
+        </Tile>
+
+        <DisposicionesCredito
+          credito={credito.nombre}
+          operativas={operativas}
+          mes={mes}
+          seleccionada={seleccionada}
+          hrefDetalle={hrefDetalle}
+          onSeleccionar={(clave) => actualizar({ [PARAM_DISPOSICION]: clave })}
+        />
+      </BentoGrid>
+
+      <InlineNotice tone="info" title={mes ? 'Financiamiento y periodo seleccionados' : 'Falta seleccionar el periodo'}>
+        {mes
+          ? `${credito.nombre} · ${etiquetaMesOperativo(mes)} · ${seleccionada ? `Disposición ${seleccionada.numero}` : 'todas las disposiciones'}. `
+          : 'Elige mes y año para preparar la operación mensual de este crédito. '}
+        La incorporación de insumos y el cálculo mensual se habilitarán en las siguientes iteraciones: esta vista no calcula importes ni
+        genera registros, y seleccionar un periodo no lo marca como revisado, registrado ni pagado.
+      </InlineNotice>
+
+      <SimulatedDataNotice />
+    </div>
+  )
+}
+
+function Dato({ k, children }: { k: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs font-medium text-on-surface-variant">{k}</dt>
+      <dd className="mt-0.5 text-on-surface">{children}</dd>
+    </div>
+  )
+}
+
+/** Selector de mes y año. El periodo solo se aplica cuando ambos están elegidos; no hay mes por defecto. */
+function PeriodoOperativo({
+  anios,
+  mes,
+  fueraDeVigencia,
+  onCambiar,
+}: {
+  anios: number[]
+  mes: string | null
+  fueraDeVigencia: boolean
+  onCambiar: (mes: string | null) => void
+}) {
+  const [borrador, setBorrador] = useState({ anio: mes?.slice(0, 4) ?? '', mes: mes ? String(Number(mes.slice(5, 7))) : '' })
+  const anioFuera = mes !== null && !anios.includes(Number(mes.slice(0, 4)))
+
+  function elegir(campo: 'anio' | 'mes', valor: string) {
+    const siguiente = { ...borrador, [campo]: valor }
+    setBorrador(siguiente)
+    if (siguiente.anio && siguiente.mes) onCambiar(mesOperativo(Number(siguiente.anio), Number(siguiente.mes)))
+  }
+
+  return (
+    <Tile span={7} spanMedium={6} title="Periodo operativo" icon="calendar_month" subtitle="Selecciona el periodo que deseas consultar o preparar para su revisión.">
+      <div className="flex flex-wrap items-end gap-3">
+        <Select label="Mes" value={borrador.mes} onChange={(e) => elegir('mes', e.target.value)}>
+          <option value="" disabled>
+            Selecciona el mes
+          </option>
+          {MESES.map((m, i) => (
+            <option key={m} value={i + 1}>
+              {m}
+            </option>
+          ))}
+        </Select>
+        <Select label="Año" value={borrador.anio} onChange={(e) => elegir('anio', e.target.value)}>
+          <option value="" disabled>
+            Selecciona el año
+          </option>
+          {anioFuera && <option value={mes!.slice(0, 4)}>{mes!.slice(0, 4)} (fuera de la vigencia registrada)</option>}
+          {anios.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </Select>
+        {mes && (
+          <Button variant="text" size="small" icon="close" onClick={() => onCambiar(null)}>
+            Quitar periodo
+          </Button>
+        )}
+      </div>
+      <div role="status" className="flex flex-wrap items-center gap-2">
+        <Text variant="label-medium" color="on-surface-variant" as="span">
+          Periodo seleccionado:
+        </Text>
+        {mes ? (
+          <Tag label={etiquetaMesOperativo(mes)} icon="event" tone="primary" />
+        ) : (
+          <Text variant="body-medium" color="on-surface-variant" as="span" className="italic">
+            Sin periodo seleccionado
+          </Text>
+        )}
+      </div>
+      {fueraDeVigencia && (
+        <InlineNotice tone="warning">El periodo está fuera de las fechas de contratación y vencimiento registradas para este crédito.</InlineNotice>
+      )}
+      <Text variant="body-small" color="on-surface-variant">
+        El mes y año identifican el periodo operativo de consulta; no equivalen necesariamente al periodo contractual de intereses, cuyas
+        fechas se definirán en la siguiente iteración. Los años disponibles van de la contratación al vencimiento registrados.
+      </Text>
+    </Tile>
+  )
+}
+
+function DisposicionesCredito({
+  credito,
+  operativas,
+  mes,
+  seleccionada,
+  hrefDetalle,
+  onSeleccionar,
+}: {
+  credito: string
+  operativas: ReturnType<typeof disposicionesOperativas>
+  mes: string | null
+  seleccionada: DisposicionOperativa | null
+  hrefDetalle: string
+  onSeleccionar: (clave: string | null) => void
+}) {
+  const { filas, archivo, difiereDelArchivo } = operativas
+  const columnas: Column<DisposicionOperativa>[] = [
+    { key: 'numero', header: 'Disposición', render: (f) => <MarcaNivel nivel="disposicion">{f.numero}</MarcaNivel> },
+    { key: 'credito', header: 'Crédito', hideBelow: 'medium', render: () => credito },
+    {
+      key: 'archivo',
+      header: 'Registro en archivo fuente',
+      hideBelow: 'medium',
+      render: (f) => (archivo ? (f.enArchivo ? `Hoja ${f.numero}` : <span className="text-on-warning-container">No está en el archivo · revisar</span>) : 'Sin archivo fuente asociado'),
+    },
+    {
+      key: 'datos',
+      header: 'Datos en el prototipo',
+      render: (f) => (f.disposicionId ? 'Datos de demostración' : <span className="text-on-surface-variant">Sin datos cargados</span>),
+    },
+    {
+      key: 'fecha',
+      header: 'Fecha de disposición',
+      hideBelow: 'medium',
+      render: (f) => (f.fechaDisposicion ? `${formatDate(f.fechaDisposicion)} (demostración)` : <span className="italic text-on-surface-variant">{PENDIENTE}</span>),
+    },
+  ]
+
+  return (
+    <Tile
+      padding="none"
+      title="Disposiciones del crédito"
+      icon={NIVELES.disposicion.icono}
+      subtitle={seleccionada ? `Alcance: Disposición ${seleccionada.numero}` : `Alcance: todas las disposiciones (${filas.length})`}
+      actions={
+        seleccionada ? (
+          <Button variant="text" size="small" icon="arrow_back" onClick={() => onSeleccionar(null)}>
+            Ver todas
+          </Button>
+        ) : undefined
+      }
+    >
+      {filas.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 px-6 pb-6">
+          <EmptyState title="Sin disposiciones" description="Este crédito no tiene disposiciones registradas en los datos del prototipo ni en el archivo fuente." />
+          <Button variant="outlined" size="small" icon="arrow_back" href={hrefDetalle}>
+            Volver al detalle del crédito
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col gap-3 px-6 max-sm:px-4">
+            <div role="group" aria-label="Alcance de la operación mensual" className="flex flex-wrap gap-2">
+              <Chip
+                variant="filter"
+                label={`Todas las disposiciones (${filas.length})`}
+                selected={!seleccionada}
+                aria-pressed={!seleccionada}
+                onClick={() => onSeleccionar(null)}
+              />
+              {filas.map((f) => (
+                <Chip
+                  key={f.clave}
+                  variant="filter"
+                  label={f.numero}
+                  selected={seleccionada?.clave === f.clave}
+                  aria-pressed={seleccionada?.clave === f.clave}
+                  onClick={() => onSeleccionar(f.clave)}
+                />
+              ))}
+            </div>
+            <InlineNotice tone={difiereDelArchivo ? 'warning' : 'info'} bordered={false}>
+              Se listan las disposiciones asociadas al crédito
+              {archivo ? ` (hojas de ${archivo} y datos de demostración del prototipo)` : ' en los datos de demostración del prototipo'}. El
+              prototipo no tiene reglas de vigencia por periodo, así que no se afirma cuáles intervienen
+              {mes ? ` en ${etiquetaMesOperativo(mes).toLowerCase()}` : ' en un mes determinado'}.
+              {difiereDelArchivo && ' Hay diferencias entre el archivo fuente y los datos del prototipo que deben revisarse.'}
+            </InlineNotice>
+          </div>
+          <DataTable
+            caption={seleccionada ? `Disposición ${seleccionada.numero} de ${credito}` : `Disposiciones de ${credito}`}
+            columns={columnas}
+            rows={seleccionada ? [seleccionada] : filas}
+            rowKey={(f) => f.clave}
+            rowLabel="seleccionar la disposición"
+            activeRowKey={seleccionada?.clave}
+            onRowClick={(f) => onSeleccionar(f.clave)}
+          />
+        </>
+      )}
+    </Tile>
+  )
+}

@@ -10,6 +10,7 @@ import CapturaMunicipal from '@/pages/municipal/CapturaMunicipal'
 import ExploradorDeuda from '@/pages/deuda/ExploradorDeuda'
 import DetalleCredito from '@/pages/deuda/DetalleCredito'
 import DetalleDisposicion from '@/pages/deuda/DetalleDisposicion'
+import OperacionMensual from '@/pages/deuda/OperacionMensual'
 import ConsultaPersonalizada from '@/pages/ConsultaPersonalizada'
 import Historico from '@/pages/Historico'
 import CatalogoReportes from '@/pages/reportes/CatalogoReportes'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/composicion" element={<Composicion />} />
           <Route path="/deuda" element={<ExploradorDeuda />} />
           <Route path="/deuda/:creditoId" element={<DetalleCredito />} />
+          <Route path="/deuda/:creditoId/operacion-mensual" element={<OperacionMensual />} />
           <Route path="/deuda/:creditoId/:disposicionId" element={<DetalleDisposicion />} />
           <Route path="/pagos" element={<ConsultaPersonalizada />} />
           <Route path="/historico" element={<Historico />} />

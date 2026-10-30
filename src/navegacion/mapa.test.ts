@@ -18,7 +18,7 @@ function rutasDeLaApp(): string[] {
 describe('mapa de navegación', () => {
   it('cada ruta de la app tiene título y destino de menú (ninguna queda fuera de la arquitectura)', () => {
     const rutas = rutasDeLaApp()
-    expect(rutas.length).toBe(18)
+    expect(rutas.length).toBe(19)
     for (const r of rutas) {
       expect(tituloDeRuta(r), r).not.toBe('Deuda Pública')
       expect(grupoDeDestino(destinoActivo(r)), r).toBeDefined()
@@ -85,6 +85,13 @@ describe('mapa de navegación', () => {
       { label: 'Disposición Primera' },
     ])
     expect(migas('/deuda/no-existe', '', NOMBRES).at(-1)).toEqual({ label: 'Crédito no encontrado' })
+    expect(migas('/deuda/bbva-806/operacion-mensual', '?mes=2026-06', NOMBRES).slice(-3)).toEqual([
+      { label: 'BBVA', href: '/deuda?banco=BBVA' },
+      { label: 'BBVA 806', href: '/deuda/bbva-806' },
+      { label: 'Operación mensual' },
+    ])
+    expect(tituloDeRuta('/deuda/bbva-806/operacion-mensual')).toBe('Operación mensual')
+    expect(destinoActivo('/deuda/bbva-806/operacion-mensual')).toBe('deuda')
   })
 
   it('migas de reportes y páginas de primer nivel', () => {

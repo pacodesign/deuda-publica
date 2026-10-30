@@ -148,6 +148,7 @@ export const RUTAS: RutaDef[] = [
   { patron: /^\/composicion\/?$/, titulo: 'Composición de la deuda', nav: 'composicion', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/pagos\/?$/, titulo: 'Saldos, pagos e intereses', nav: 'pagos', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/deuda\/?$/, titulo: 'Explorador de deuda', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/deuda\/[^/]+\/operacion-mensual\/?$/, titulo: 'Operación mensual', nav: 'deuda', periodo: 'Operación mensual: usa su propio periodo operativo (mes y año), no el periodo consultado', universo: 'estatal' },
   { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
@@ -239,6 +240,7 @@ export function migas(pathname: string, search: string, nombres: ResolutorNombre
     if (!credito) return [...base, explorador, { label: 'Crédito no encontrado' }]
     const banco = { label: credito.acreedor, href: aExplorador(credito.acreedor) }
     if (partes.length === 2) return [...base, explorador, banco, { label: credito.nombre }]
+    if (partes[2] === 'operacion-mensual') return [...base, explorador, banco, { label: credito.nombre, href: `/deuda/${partes[1]}` }, { label: 'Operación mensual' }]
     const disp = nombres.disposicion(partes[1], partes[2])
     return [...base, explorador, banco, { label: credito.nombre, href: `/deuda/${partes[1]}` }, { label: disp ? `Disposición ${disp.numero}` : 'Disposición no encontrada' }]
   }

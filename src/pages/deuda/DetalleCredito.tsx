@@ -16,6 +16,7 @@ import { MarcaNivel, NIVELES } from '@/navegacion/niveles'
 import { PanelTrazabilidad } from '@/components/trazabilidad/PanelTrazabilidad'
 import { trazaSaldoCredito } from '@/data/trazabilidad'
 import { hrefExplorador } from '@/navegacion/contexto'
+import { hrefOperacionMensual, operacionRecordada } from '@/navegacion/operacionMensual'
 import {
   creditoPorId,
   saldoCreditoEnCorte,
@@ -198,6 +199,9 @@ export default function DetalleCredito() {
         </div>
         <div className="flex flex-col items-end gap-2">
           {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
+          <Button variant="tonal" size="small" icon="event_repeat" href={hrefOperacionMensual(credito.id, operacionRecordada(credito.id))}>
+            Operación mensual
+          </Button>
           <Button
             variant="outlined"
             size="small"
