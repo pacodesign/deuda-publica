@@ -53,3 +53,11 @@ export function etiquetaFecha(iso: string): string {
   const [anio, mes, dia] = iso.split('-').map(Number)
   return `${dia} de ${MESES[mes - 1]} de ${anio}`
 }
+
+/** Diferencia con signo explícito: "1.78" → "+ $1.78", "-0.26" → "− $0.26", "0.00" → "$0.00". */
+export function formatearDiferencia(texto: string): string {
+  const negativa = texto.startsWith('-')
+  const abs = negativa ? texto.slice(1) : texto
+  if (/^0+(\.0+)?$/.test(abs)) return formatearImporte('0')
+  return `${negativa ? '−' : '+'} ${formatearImporte(abs)}`
+}

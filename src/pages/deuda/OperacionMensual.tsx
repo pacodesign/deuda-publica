@@ -26,6 +26,7 @@ import type { Credito } from '@/types'
 import { claveBorrador, leerBorrador } from '@/data/operacion/borrador'
 import { estadoCapturaBancaria } from '@/data/operacion/revision'
 import { PreparacionInsumos } from '@/components/operacion/PreparacionInsumos'
+import { ConsolidadoCredito } from '@/components/operacion/ConsolidadoCredito'
 
 /**
  * Operación mensual de un crédito (iteración 1: navegación). Fija el crédito, el periodo operativo y la
@@ -161,8 +162,10 @@ export default function OperacionMensual() {
           onSeleccionar={(clave) => actualizar({ [PARAM_DISPOSICION]: clave })}
         />
 
+        {mes && !seleccionada && operativas.filas.length > 0 && <ConsolidadoCredito credito={credito} filas={operativas.filas} mes={mes} />}
+
         {mes && seleccionada && (
-          <PreparacionInsumos key={`${credito.id}|${mes}|${seleccionada.clave}`} insumos={insumosDisposicion(credito, mes, seleccionada)} />
+          <PreparacionInsumos key={`${credito.id}|${mes}|${seleccionada.clave}`} insumos={insumosDisposicion(credito, mes, seleccionada)} credito={credito.nombre} />
         )}
       </BentoGrid>
 
@@ -175,8 +178,8 @@ export default function OperacionMensual() {
           : !seleccionada
             ? `${credito.nombre} · ${etiquetaMesOperativo(mes)}: elige una disposición para revisar su información base y capturar lo que comunica el banco. `
             : `${credito.nombre} · ${etiquetaMesOperativo(mes)} · Disposición ${seleccionada.numero}. `}
-        El cálculo mensual y la comparación con el banco se habilitarán en la siguiente iteración: esta vista no calcula importes ni genera
-        registros, y seleccionar un periodo no lo marca como revisado, registrado ni pagado.
+        Los cálculos de esta vista son previsualizaciones: solo se ejecutan con regla verificada y fuentes suficientes, no se guardan ni
+        generan registros, y seleccionar un periodo no lo marca como revisado, registrado ni pagado.
       </InlineNotice>
 
       <SimulatedDataNotice />
@@ -261,7 +264,7 @@ function PeriodoOperativo({
       )}
       <Text variant="body-small" color="on-surface-variant">
         El mes y año identifican el periodo operativo de consulta; no equivalen necesariamente al periodo contractual de intereses, cuyas
-        fechas se definirán en la siguiente iteración. Los años disponibles van de la contratación al vencimiento registrados.
+        fechas se muestran por separado en «Periodo de intereses» al elegir una disposición. Los años disponibles van de la contratación al vencimiento registrados.
       </Text>
     </Tile>
   )

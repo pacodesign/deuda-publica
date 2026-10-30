@@ -1,11 +1,13 @@
 import { useId, useMemo, useState } from 'react'
 import { Button, Icon, Tag, Text, TextField, Tile, type TagTone } from '@ds/index'
 import { Expandible } from '@/components/ui/Expandible'
+import { CalculoComparacion } from './CalculoComparacion'
 import { InlineNotice } from '@/components/ui/States'
 import { claveBorrador, descartarBorrador, guardarBorrador, leerBorrador, type ValoresBancarios } from '@/data/operacion/borrador'
 import { ETIQUETA_CORRESPONDENCIA } from '@/data/operacion/correspondencia'
 import { CAMPOS_BANCARIOS, ETIQUETA_ESTADO_CAMPO, type CampoBancario, type CampoOperativo, type EstadoCampo, type InsumosDisposicion } from '@/data/operacion/insumos'
 import { resumenPreparacion, validarCampoBancario } from '@/data/operacion/revision'
+import { SIN_MAPEO, mapeoEvidencia } from '@/data/operacion/evidencias'
 import { etiquetaMesOperativo } from '@/navegacion/operacionMensual'
 import { etiquetaFecha, formatearImporte } from '@/utils/insumos'
 
@@ -68,7 +70,7 @@ function CampoLectura({ c }: { c: CampoOperativo }) {
   )
 }
 
-function CampoCaptura({ c, valor, onCambio }: { c: CampoBancario; valor: string; onCambio: (v: string) => void }) {
+function CampoCaptura({ c, origen, valor, onCambio }: { c: CampoBancario; origen: string; valor: string; onCambio: (v: string) => void }) {
   const r = validarCampoBancario(c, valor)
   const ayuda =
     r.estado === 'valido'
@@ -93,7 +95,7 @@ function CampoCaptura({ c, valor, onCambio }: { c: CampoBancario; valor: string;
         <>
           {ayuda}
           <span className="block">
-            {c.obligatoriedad === 'principal-por-confirmar' ? 'Dato principal · obligatoriedad por confirmar' : 'Condicional'} · evidencia: columna {c.evidencia}
+            {c.obligatoriedad === 'principal-por-confirmar' ? 'Dato principal · obligatoriedad por confirmar' : 'Condicional'} · {origen}
           </span>
         </>
       }
@@ -150,7 +152,7 @@ function DocumentoLocal() {
  * Preparación de insumos de una disposición en un mes operativo (IT02). Montar con key
  * crédito|mes|disposición: cada combinación tiene su propio borrador y nunca se mezclan.
  */
-export function PreparacionInsumos({ insumos }: { insumos: InsumosDisposicion }) {
+export function PreparacionInsumos({ insumos, credito }: { insumos: InsumosDisposicion; credito: string }) {
   const clave = claveBorrador(insumos.creditoId, insumos.mes, insumos.disposicion.clave)
   const inicial = useMemo(() => leerBorrador(clave), [clave])
   const [valores, setValores] = useState<ValoresBancarios>(inicial?.valores ?? {})
@@ -159,6 +161,13 @@ export function PreparacionInsumos({ insumos }: { insumos: InsumosDisposicion })
   const mes = etiquetaMesOperativo(insumos.mes)
   const principales = CAMPOS_BANCARIOS.filter((c) => c.grupo === 'principal')
   const adicionales = CAMPOS_BANCARIOS.filter((c) => c.grupo === 'adicional')
+
+  // Origen por crédito y disposición: sin mapeo, no se muestran columnas de otro libro.
+  const origenDe = (c: CampoBancario) => {
+    const m = mapeoEvidencia(insumos.creditoId, insumos.disposicion.enArchivo ? insumos.disposicion.numero : '', c.campoCalendario)
+    return m.estado === 'mapeado' ? `origen: ${m.hoja}, columna ${m.columna}` : m.texto
+  }
+  const hojaMapeada = mapeoEvidencia(insumos.creditoId, insumos.disposicion.enArchivo ? insumos.disposicion.numero : '', 'interesesBanco')
 
   function cambiar(id: CampoBancario['id'], v: string) {
     const siguiente = { ...valores, [id]: v }
@@ -193,7 +202,7 @@ export function PreparacionInsumos({ insumos }: { insumos: InsumosDisposicion })
       <Tile span={8} spanMedium={6} title="Información del banco" icon="account_balance" subtitle={`Importes y datos comunicados por el banco para ${mes} · se guardan como borrador local`}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {principales.map((c) => (
-            <CampoCaptura key={c.id} c={c} valor={valores[c.id] ?? ''} onCambio={(v) => cambiar(c.id, v)} />
+            <CampoCaptura key={c.id} c={c} origen={origenDe(c)} valor={valores[c.id] ?? ''} onCambio={(v) => cambiar(c.id, v)} />
           ))}
         </div>
         <Expandible
@@ -206,13 +215,14 @@ export function PreparacionInsumos({ insumos }: { insumos: InsumosDisposicion })
           </Text>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {adicionales.map((c) => (
-              <CampoCaptura key={c.id} c={c} valor={valores[c.id] ?? ''} onCambio={(v) => cambiar(c.id, v)} />
+              <CampoCaptura key={c.id} c={c} origen={origenDe(c)} valor={valores[c.id] ?? ''} onCambio={(v) => cambiar(c.id, v)} />
             ))}
           </div>
         </Expandible>
         <Text variant="body-small" color="on-surface-variant">
-          En el archivo de ejemplo (120_Primera) estas columnas no tienen fórmula; eso no demuestra que se capturen a mano: pueden copiarse de
-          documentos o importarse. Las columnas de otros libros pueden estar desplazadas.
+          {hojaMapeada.estado === 'mapeado'
+            ? `En ${hojaMapeada.hoja} estas columnas no tienen fórmula; eso no demuestra que se capturen a mano: pueden copiarse de documentos o importarse.`
+            : `${SIN_MAPEO} Las columnas de otros libros pueden estar desplazadas: no se usan las de Banamex como referencia de este crédito.`}
         </Text>
       </Tile>
 
@@ -277,6 +287,8 @@ export function PreparacionInsumos({ insumos }: { insumos: InsumosDisposicion })
           )}
         </div>
       </Tile>
+
+      <CalculoComparacion insumos={insumos} valores={valores} credito={credito} />
     </>
   )
 }

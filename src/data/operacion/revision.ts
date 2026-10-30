@@ -5,6 +5,7 @@
 import { validarFecha, validarImporte, type ResultadoValidacion } from '@/utils/insumos'
 import { CAMPOS_BANCARIOS, esPendiente, type CampoBancario, type InsumosDisposicion } from './insumos'
 import type { ValoresBancarios } from './borrador'
+import { evaluarOperacion } from './calculo/contexto'
 
 export function validarCampoBancario(c: CampoBancario, texto: string | undefined): ResultadoValidacion {
   return c.tipo === 'importe' ? validarImporte(texto ?? '') : validarFecha(texto ?? '')
@@ -21,7 +22,10 @@ export interface ResumenPreparacion {
   correspondenciaPendiente: boolean
   /** Avisos de fechas (no son errores financieros: la revisión de discrepancias es de IT03). */
   avisosFechas: string[]
-  /** Siempre false mientras falten periodo de intereses, TIIE o correspondencia: no hay cálculo validado posible. */
+  /**
+   * true solo si el motor puede calcular intereses (evaluarOperacion: identidad, correspondencia, regla,
+   * saldo, fechas, TIIE y sobretasa). Antes (IT02) solo revisaba correspondencia y variables del periodo.
+   */
   listoParaCalculo: boolean
 }
 
@@ -59,7 +63,7 @@ export function resumenPreparacion(insumos: InsumosDisposicion, valores: Valores
     principalesCapturados: resultados.filter((x) => x.c.grupo === 'principal' && x.r.estado === 'valido').length,
     correspondenciaPendiente,
     avisosFechas,
-    listoParaCalculo: !correspondenciaPendiente && insumos.periodo.every((c) => !esPendiente(c.estado)),
+    listoParaCalculo: evaluarOperacion(insumos, valores).calculabilidad.intereses === 'calculable',
   }
 }
 

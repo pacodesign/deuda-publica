@@ -68,11 +68,11 @@ export function evidenciaDe(creditoId: string, numero: string): EvidenciaHoja | 
 }
 
 /**
- * Columnas del calendario de la hoja 120_Primera (encabezados de la fila 17, revisados en la fila 158).
- * Explican el origen de cada campo; NO son coordenadas universales: otras hojas (p. ej. BBVA Segunda)
- * tienen columnas desplazadas.
+ * Columnas del calendario de las hojas 120_Primera y 120_Segunda (encabezados de la fila 17, revisados en
+ * las filas 158 y 155). NO son coordenadas universales: otros libros (p. ej. BBVA Segunda) tienen
+ * columnas desplazadas. Solo se usan a través de mapeoEvidencia, por crédito y disposición.
  */
-export const COLUMNAS_CALENDARIO_BX120 = {
+const COLUMNAS_CALENDARIO_BX120 = {
   fechaPago: 'C',
   amortizacionEstado: 'F (fórmula: toma la amortización del banco)',
   inicioEstado: 'G',
@@ -88,3 +88,25 @@ export const COLUMNAS_CALENDARIO_BX120 = {
   saldoFinalBanco: 'Y (sin fórmula)',
   interesesBanco: 'Z (sin fórmula)',
 } as const
+
+export type CampoCalendario = keyof typeof COLUMNAS_CALENDARIO_BX120
+
+/** Hojas cuyo calendario se mapeó campo por campo, con la verificación que lo respalda. */
+const MAPEOS_CALENDARIO: { creditoId: string; numero: string; archivo: string; hoja: string; columnas: Record<CampoCalendario, string>; verificado: string }[] = [
+  { creditoId: 'bx-120', numero: 'Primera', archivo: BX, hoja: '120_Primera', columnas: COLUMNAS_CALENDARIO_BX120, verificado: 'Encabezados de la fila 17 y fórmulas de la fila 158' },
+  { creditoId: 'bx-120', numero: 'Segunda', archivo: BX, hoja: '120_Segunda', columnas: COLUMNAS_CALENDARIO_BX120, verificado: 'Encabezados de la fila 17 y fórmulas de la fila 155' },
+]
+
+export type MapeoEvidencia =
+  | { estado: 'mapeado'; archivo: string; hoja: string; columna: string; texto: string }
+  | { estado: 'pendiente'; texto: string }
+
+export const SIN_MAPEO = 'Referencia de origen pendiente de mapear.'
+
+/** Columna de origen de un campo para el crédito y la disposición actuales; nunca la de otro crédito. */
+export function mapeoEvidencia(creditoId: string, numero: string, campo: CampoCalendario): MapeoEvidencia {
+  const m = MAPEOS_CALENDARIO.find((x) => x.creditoId === creditoId && x.numero === numero)
+  if (!m) return { estado: 'pendiente', texto: SIN_MAPEO }
+  const columna = m.columnas[campo]
+  return { estado: 'mapeado', archivo: m.archivo, hoja: m.hoja, columna, texto: `${m.archivo} / ${m.hoja} / columna ${columna}` }
+}

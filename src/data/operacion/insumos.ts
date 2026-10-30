@@ -9,7 +9,7 @@
  */
 import type { Credito } from '@/types'
 import { etiquetaFecha } from '@/utils/insumos'
-import { COLUMNAS_CALENDARIO_BX120, evidenciaDe, type EvidenciaHoja } from './evidencias'
+import { evidenciaDe, mapeoEvidencia, type CampoCalendario, type EvidenciaHoja } from './evidencias'
 import { discrepanciaDe, estadoCorrespondencia, type EstadoCorrespondencia } from './correspondencia'
 
 export type EstadoCampo =
@@ -54,18 +54,18 @@ export interface CampoBancario {
   tipo: 'importe' | 'fecha'
   grupo: 'principal' | 'adicional'
   obligatoriedad: 'principal-por-confirmar' | 'condicional'
-  /** Columna del calendario de 120_Primera que respalda el campo (ejemplo, no coordenada universal). */
-  evidencia: string
+  /** Campo del calendario: su columna de origen se resuelve por crédito y disposición (mapeoEvidencia). */
+  campoCalendario: CampoCalendario
 }
 
 export const CAMPOS_BANCARIOS: CampoBancario[] = [
-  { id: 'amortizacionBanco', etiqueta: 'Amortización solicitada por el banco', tipo: 'importe', grupo: 'principal', obligatoriedad: 'principal-por-confirmar', evidencia: COLUMNAS_CALENDARIO_BX120.amortizacionBanco },
-  { id: 'interesesBanco', etiqueta: 'Intereses solicitados por el banco', tipo: 'importe', grupo: 'principal', obligatoriedad: 'principal-por-confirmar', evidencia: COLUMNAS_CALENDARIO_BX120.interesesBanco },
-  { id: 'inicioBanco', etiqueta: 'Inicio del periodo (banco)', tipo: 'fecha', grupo: 'adicional', obligatoriedad: 'condicional', evidencia: COLUMNAS_CALENDARIO_BX120.inicioBanco },
-  { id: 'finBanco', etiqueta: 'Fin del periodo (banco)', tipo: 'fecha', grupo: 'adicional', obligatoriedad: 'condicional', evidencia: COLUMNAS_CALENDARIO_BX120.finBanco },
-  { id: 'fechaTiieBanco', etiqueta: 'Fecha de referencia TIIE (banco)', tipo: 'fecha', grupo: 'adicional', obligatoriedad: 'condicional', evidencia: COLUMNAS_CALENDARIO_BX120.fechaTiieBanco },
-  { id: 'saldoInicialBanco', etiqueta: 'Saldo inicial (banco)', tipo: 'importe', grupo: 'adicional', obligatoriedad: 'condicional', evidencia: COLUMNAS_CALENDARIO_BX120.saldoInicialBanco },
-  { id: 'saldoFinalBanco', etiqueta: 'Saldo final (banco)', tipo: 'importe', grupo: 'adicional', obligatoriedad: 'condicional', evidencia: COLUMNAS_CALENDARIO_BX120.saldoFinalBanco },
+  { id: 'amortizacionBanco', etiqueta: 'Amortización solicitada por el banco', tipo: 'importe', grupo: 'principal', obligatoriedad: 'principal-por-confirmar', campoCalendario: 'amortizacionBanco' },
+  { id: 'interesesBanco', etiqueta: 'Intereses solicitados por el banco', tipo: 'importe', grupo: 'principal', obligatoriedad: 'principal-por-confirmar', campoCalendario: 'interesesBanco' },
+  { id: 'inicioBanco', etiqueta: 'Inicio del periodo (banco)', tipo: 'fecha', grupo: 'adicional', obligatoriedad: 'condicional', campoCalendario: 'inicioBanco' },
+  { id: 'finBanco', etiqueta: 'Fin del periodo (banco)', tipo: 'fecha', grupo: 'adicional', obligatoriedad: 'condicional', campoCalendario: 'finBanco' },
+  { id: 'fechaTiieBanco', etiqueta: 'Fecha de referencia TIIE (banco)', tipo: 'fecha', grupo: 'adicional', obligatoriedad: 'condicional', campoCalendario: 'fechaTiieBanco' },
+  { id: 'saldoInicialBanco', etiqueta: 'Saldo inicial (banco)', tipo: 'importe', grupo: 'adicional', obligatoriedad: 'condicional', campoCalendario: 'saldoInicialBanco' },
+  { id: 'saldoFinalBanco', etiqueta: 'Saldo final (banco)', tipo: 'importe', grupo: 'adicional', obligatoriedad: 'condicional', campoCalendario: 'saldoFinalBanco' },
 ]
 
 export interface ReferenciaDisposicion {
@@ -187,23 +187,26 @@ function datosBase(credito: Credito, d: ReferenciaDisposicion, ev: EvidenciaHoja
  * el calendario contractual no está incorporado y la TIIE del prototipo es una serie mensual ilustrativa.
  * Quedan pendientes, con la evidencia de dónde vive cada una en el archivo cuando se conoce.
  */
-function variablesPeriodo(ev: EvidenciaHoja | null): CampoOperativo[] {
-  const enArchivo = (col: string) => (ev ? `${ev.archivo} / ${ev.hoja} / columna ${col} (una fila por periodo; no importada)` : null)
-  const p = (id: string, etiqueta: string, tipo: TipoCampo, col: string, motivo: string, estado: EstadoCampo = 'pendiente-fuente') =>
+function variablesPeriodo(creditoId: string, numero: string): CampoOperativo[] {
+  const enArchivo = (col: CampoCalendario) => {
+    const m = mapeoEvidencia(creditoId, numero, col)
+    return m.estado === 'mapeado' ? `${m.texto} (una fila por periodo; no importada)` : null
+  }
+  const p = (id: string, etiqueta: string, tipo: TipoCampo, col: CampoCalendario, motivo: string, estado: EstadoCampo = 'pendiente-fuente') =>
     campo({ id, etiqueta, tipo, valor: null, fuente: 'Sin fuente para este periodo', referencia: enArchivo(col), estado, motivoPendiente: motivo })
   return [
-    p('inicioEstado', 'Inicio del periodo de intereses (Estado)', 'fecha', COLUMNAS_CALENDARIO_BX120.inicioEstado, 'Pendiente de calendario contractual: no se deriva del primer día del mes.'),
-    p('finEstado', 'Fin del periodo de intereses (Estado)', 'fecha', COLUMNAS_CALENDARIO_BX120.finEstado, 'Pendiente de calendario contractual: no se deriva del último día del mes.'),
-    p('fechaTiieEstado', 'Fecha de referencia TIIE (Estado)', 'fecha', COLUMNAS_CALENDARIO_BX120.fechaTiieEstado, 'Regla temporal para elegir la fecha de la TIIE pendiente de definición.', 'pendiente-definicion'),
+    p('inicioEstado', 'Inicio del periodo de intereses (Estado)', 'fecha', 'inicioEstado', 'Pendiente de calendario contractual: no se deriva del primer día del mes.'),
+    p('finEstado', 'Fin del periodo de intereses (Estado)', 'fecha', 'finEstado', 'Pendiente de calendario contractual: no se deriva del último día del mes.'),
+    p('fechaTiieEstado', 'Fecha de referencia TIIE (Estado)', 'fecha', 'fechaTiieEstado', 'Regla temporal para elegir la fecha de la TIIE pendiente de definición.', 'pendiente-definicion'),
     p(
       'tiieEstado',
       'TIIE de referencia',
       'porcentaje',
-      COLUMNAS_CALENDARIO_BX120.tiieEstado,
+      'tiieEstado',
       'TIIE pendiente de fuente. La serie mensual del prototipo es ilustrativa y no se usa como referencia contractual.',
     ),
-    p('saldoInicialEstado', 'Saldo inicial (Estado)', 'importe', COLUMNAS_CALENDARIO_BX120.saldoInicialEstado, 'Sin registro mensual anterior. El saldo simulado al corte no es un saldo validado.'),
-    p('fechaPago', 'Fecha prevista de pago', 'fecha', COLUMNAS_CALENDARIO_BX120.fechaPago, 'Sin fuente verificable para el periodo.'),
+    p('saldoInicialEstado', 'Saldo inicial (Estado)', 'importe', 'saldoInicialEstado', 'Sin registro mensual anterior. El saldo simulado al corte no es un saldo validado.'),
+    p('fechaPago', 'Fecha prevista de pago', 'fecha', 'fechaPago', 'Sin fuente verificable para el periodo.'),
   ]
 }
 
@@ -223,7 +226,7 @@ export function insumosDisposicion(credito: Credito, mes: string, disposicion: R
     correspondencia: estadoCorrespondencia(credito.id, disposicion),
     evidencia: ev,
     base: datosBase(credito, disposicion, ev),
-    periodo: variablesPeriodo(ev),
+    periodo: variablesPeriodo(credito.id, disposicion.enArchivo ? disposicion.numero : ''),
   }
 }
 
