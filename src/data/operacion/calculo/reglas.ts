@@ -4,9 +4,10 @@
  * filas (la base 360 y la convención de días no son constantes globales).
  */
 import type { ReglaFinanciera } from './tipos'
+import { congelar } from './canonico'
 import { ID_BX120_DOCUMENTAL } from './identidades'
 
-export const REGLA_INTERESES_BX120: ReglaFinanciera = {
+export const REGLA_INTERESES_BX120: ReglaFinanciera = congelar({
   id: 'intereses-ordinarios-bx120',
   version: 1,
   tipo: 'intereses-ordinarios',
@@ -28,7 +29,7 @@ export const REGLA_INTERESES_BX120: ReglaFinanciera = {
     'Crédito BX.xlsm / 120_Segunda / O155, L155, I155 (mismas fórmulas)',
   ],
   estadoVerificacion: 'verificada-en-archivo',
-}
+})
 
 export const REGLAS: ReglaFinanciera[] = [REGLA_INTERESES_BX120]
 

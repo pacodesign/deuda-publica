@@ -4,6 +4,7 @@
  */
 import { TIIE_MENSUAL } from '@/data/seed'
 import { ID_BX120_DOCUMENTAL } from './identidades'
+import { congelar } from './canonico'
 
 export interface ReferenciaTasa {
   tasaId: 'TIIE28'
@@ -20,7 +21,7 @@ export interface ReferenciaTasa {
  * Valores de la tabla TIIE_28_Banxico (hoja TIIE de Crédito BX.xlsm, A1:B3189) leídos para las fechas
  * que usan los casos documentales. No es la tabla completa: otras fechas quedan pendientes.
  */
-export const TIIE_DOCUMENTAL: ReferenciaTasa[] = [
+export const TIIE_DOCUMENTAL: readonly ReferenciaTasa[] = congelar([
   {
     tasaId: 'TIIE28',
     fecha: '2026-05-25',
@@ -29,7 +30,7 @@ export const TIIE_DOCUMENTAL: ReferenciaTasa[] = [
     referencia: 'Crédito BX.xlsm / TIIE / A3116:B3116',
     estado: 'documental',
   },
-]
+])
 
 export type ResolucionTasa =
   | { estado: 'encontrada'; tasa: ReferenciaTasa }
@@ -61,10 +62,10 @@ export interface ReferenciaSobretasa {
  * Sobretasa aplicada en filas concretas, según la fórmula de esas filas. No es una vigencia: el archivo
  * no indica desde cuándo rige la nueva sobretasa (0.45) ni el convenio que la respalda (P1-06).
  */
-export const SOBRETASAS_DOCUMENTALES: ReferenciaSobretasa[] = [
+export const SOBRETASAS_DOCUMENTALES: readonly ReferenciaSobretasa[] = congelar([
   { identidadDocumentalId: ID_BX120_DOCUMENTAL, hoja: '120_Primera', filas: [158], valor: '0.45', referencia: "L158 usa nuevasobretasa120 = '120_Primera'!D16 (0.0045)" },
   { identidadDocumentalId: ID_BX120_DOCUMENTAL, hoja: '120_Segunda', filas: [155], valor: '0.45', referencia: "L155 usa nuevasobretasa120 = '120_Primera'!D16 (0.0045)" },
-]
+])
 
 export type ResolucionSobretasa = { estado: 'encontrada'; sobretasa: ReferenciaSobretasa } | { estado: 'pendiente'; motivo: string }
 

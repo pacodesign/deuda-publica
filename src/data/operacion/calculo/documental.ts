@@ -8,10 +8,11 @@
  * ROUND(…, 2) en la fila anterior (N = ROUND(M − F, 2)); el binario guardado (p. ej. 77262681.620000005)
  * es la representación de ese valor.
  */
+import { congelar } from './canonico'
 import { ID_BX120_DOCUMENTAL } from './identidades'
 import { REGLA_INTERESES_BX120 } from './reglas'
 import { TIIE_DOCUMENTAL, SOBRETASAS_DOCUMENTALES } from './tasas'
-import type { InsumoFinanciero, ReglaFinanciera, Unidad } from './tipos'
+import type { ContextoFinanciero, InsumoBancario, InsumoFinanciero, ReglaFinanciera, Unidad } from './tipos'
 
 export interface CasoDocumental {
   id: string
@@ -32,9 +33,11 @@ export interface CasoDocumental {
     sobretasa: InsumoFinanciero
     saldoInicial: InsumoFinanciero
   }
+  /** Contexto financiero del caso: el mismo para el resultado propio y para los importes del banco. */
+  contexto: ContextoFinanciero
   banco: {
-    amortizacion: InsumoFinanciero
-    intereses: InsumoFinanciero
+    amortizacion: InsumoBancario
+    intereses: InsumoBancario
     inicio: InsumoFinanciero
     fin: InsumoFinanciero
     fechaTiie: InsumoFinanciero
@@ -61,7 +64,7 @@ function doc(archivo: string, hoja: string) {
 
 function tiieDe(fecha: string) {
   const t = TIIE_DOCUMENTAL.find((x) => x.fecha === fecha)!
-  return { id: 'tiie', etiqueta: 'TIIE 28 (Estado)', valor: t.valor, unidad: 'porcentaje-anual', fuente: t.fuente, referencia: t.referencia, estadoFuente: 'documental' } satisfies InsumoFinanciero
+  return { id: 'tiie', etiqueta: 'TIIE 28 (Estado)', valor: t.valor, unidad: 'porcentaje-anual', fuente: t.fuente, referencia: t.referencia, estadoFuente: 'documental', fechaReferencia: t.fecha } satisfies InsumoFinanciero
 }
 
 function sobretasaDe(hoja: string, fila: number) {
@@ -81,6 +84,19 @@ function caso(c: {
 }): CasoDocumental {
   const d = doc('Crédito BX.xlsm', c.hoja)
   const f = c.fila
+  const contexto: ContextoFinanciero = {
+    naturaleza: 'documental',
+    creditoId: null,
+    identidadDocumentalId: ID_BX120_DOCUMENTAL,
+    disposicion: c.hoja,
+    periodoOperativo: '2026-06',
+  }
+  const banco = (concepto: InsumoBancario['concepto'], id: string, etiqueta: string, valor: string, celda: string): InsumoBancario => ({
+    ...d(id, etiqueta, valor, 'MXN', celda),
+    unidad: 'MXN',
+    concepto,
+    contexto: { ...contexto },
+  })
   return {
     id: `bx120-${c.disposicion.toLowerCase()}-2026-06`,
     identidadDocumentalId: ID_BX120_DOCUMENTAL,
@@ -88,7 +104,8 @@ function caso(c: {
     hoja: c.hoja,
     fila: f,
     disposicion: c.disposicion,
-    periodoOperativo: '2026-06',
+    periodoOperativo: contexto.periodoOperativo,
+    contexto,
     regla: REGLA_INTERESES_BX120,
     estado: {
       inicio: d('inicio', 'Inicio del periodo (Estado)', '2026-05-26', 'fecha', `G${f}`),
@@ -100,8 +117,8 @@ function caso(c: {
       saldoInicial: d('saldoInicial', 'Saldo inicial (Estado)', c.saldo, 'MXN', `M${f}`),
     },
     banco: {
-      amortizacion: d('amortizacionBanco', 'Amortización solicitada por el banco', c.banco.amortizacion, 'MXN', `Q${f}`),
-      intereses: d('interesesBanco', 'Intereses solicitados por el banco', c.banco.intereses, 'MXN', `Z${f}`),
+      amortizacion: banco('amortizacion', 'amortizacionBanco', 'Amortización solicitada por el banco', c.banco.amortizacion, `Q${f}`),
+      intereses: banco('intereses-ordinarios', 'interesesBanco', 'Intereses solicitados por el banco', c.banco.intereses, `Z${f}`),
       inicio: d('inicioBanco', 'Inicio del periodo (banco)', '2026-05-25', 'fecha', `R${f}`),
       fin: d('finBanco', 'Fin del periodo (banco)', '2026-06-25', 'fecha', `S${f}`),
       fechaTiie: d('fechaTiieBanco', 'Fecha de referencia TIIE (banco)', '2026-05-25', 'fecha', `U${f}`),
@@ -116,7 +133,8 @@ function caso(c: {
   }
 }
 
-export const CASOS_DOCUMENTALES: CasoDocumental[] = [
+/** Congelados: ningún consumidor puede alterar la evidencia (lo detectó la prueba N14 del correctivo). */
+export const CASOS_DOCUMENTALES: readonly CasoDocumental[] = congelar([
   caso({
     hoja: '120_Primera',
     fila: 158,
@@ -137,7 +155,7 @@ export const CASOS_DOCUMENTALES: CasoDocumental[] = [
     diferencia: '0.00',
     banco: { amortizacion: '6848.60', intereses: '7715.97', saldoFinal: '1229745.77' },
   }),
-]
+])
 
 /** Casos documentales del periodo para la identidad documental relacionada con un crédito. */
 export function casosDocumentalesDe(identidadDocumentalId: string, periodo: string): CasoDocumental[] {

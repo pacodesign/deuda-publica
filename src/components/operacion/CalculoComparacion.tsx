@@ -8,9 +8,16 @@ import { casosDocumentalesDe, type CasoDocumental } from '@/data/operacion/calcu
 import { contextoDocumental, evaluarOperacion } from '@/data/operacion/calculo/contexto'
 import { identidadDeCredito, identidadDocumental } from '@/data/operacion/calculo/identidades'
 import { calcularIntereses, compararIntereses, resultadoVigente } from '@/data/operacion/calculo/motor'
-import type { Comparacion, ContextoCalculo, InsumoFinanciero, Requisito, ResultadoCalculo } from '@/data/operacion/calculo/tipos'
+import type { Comparacion, ContextoCalculo, InsumoBancario, InsumoFinanciero, Requisito, ResultadoCalculo } from '@/data/operacion/calculo/tipos'
 import { etiquetaMesOperativo } from '@/navegacion/operacionMensual'
-import { etiquetaFecha, formatearDiferencia, formatearImporte } from '@/utils/insumos'
+import { etiquetaFecha, formatearDiferencia, formatearImporte, importeMXN } from '@/utils/insumos'
+
+/** Importe del banco para mostrar: solo se formatea si es válido; lo demás se nombra, no se convierte. */
+export function mostrarImporteBanco(texto: string | null | undefined): string {
+  if (texto === null || texto === undefined || String(texto).trim() === '') return 'Sin importe'
+  const v = importeMXN(texto)
+  return v === null ? 'Formato inválido' : formatearImporte(v)
+}
 
 export function valorInsumo(i: InsumoFinanciero): string {
   if (i.valor === null) return 'Sin valor'
@@ -148,8 +155,8 @@ function EjecucionIntereses({
   esperado,
 }: {
   contexto: ContextoCalculo
-  banco: InsumoFinanciero | null
-  capitalBanco: InsumoFinanciero | null
+  banco: InsumoBancario | null
+  capitalBanco: InsumoBancario | null
   notaCapitalEstado: string
   esperado?: InsumoFinanciero
 }) {
@@ -196,8 +203,8 @@ function EjecucionIntereses({
       <TablaComparativo
         comparacion={comparacion}
         estadoIntereses={calculado ? formatearImporte(calculado.valor) : resultado ? 'No calculado' : 'Sin calcular'}
-        bancoIntereses={banco?.valor ? (comparacion.estado === 'banco-invalido' ? 'Formato inválido' : formatearImporte(banco.valor)) : 'Sin importe'}
-        capitalBanco={capitalBanco?.valor && /^\d+(\.\d+)?$/.test(capitalBanco.valor) ? formatearImporte(capitalBanco.valor) : 'Sin importe'}
+        bancoIntereses={mostrarImporteBanco(banco?.valor)}
+        capitalBanco={mostrarImporteBanco(capitalBanco?.valor)}
         notaCapitalEstado={notaCapitalEstado}
       />
       <Text variant="body-small" as="p">
@@ -305,8 +312,8 @@ export function CalculoComparacion({ insumos, valores, credito }: { insumos: Ins
               <TablaComparativo
                 comparacion={compararIntereses(null, ev.interesesBanco)}
                 estadoIntereses="No calculado"
-                bancoIntereses={ev.interesesBanco?.valor ? (/^\d+(\.\d+)?$/.test(ev.interesesBanco.valor) ? formatearImporte(ev.interesesBanco.valor) : 'Formato inválido') : 'Sin importe'}
-                capitalBanco={ev.capitalBanco?.valor && /^\d+(\.\d+)?$/.test(ev.capitalBanco.valor) ? formatearImporte(ev.capitalBanco.valor) : 'Sin importe'}
+                bancoIntereses={mostrarImporteBanco(ev.interesesBanco?.valor)}
+                capitalBanco={mostrarImporteBanco(ev.capitalBanco?.valor)}
                 notaCapitalEstado="Pendiente de regla contractual"
               />
               <Text variant="body-small" as="p">
@@ -318,7 +325,8 @@ export function CalculoComparacion({ insumos, valores, credito }: { insumos: Ins
             <EjecucionIntereses contexto={ev.contexto} banco={ev.interesesBanco} capitalBanco={ev.capitalBanco} notaCapitalEstado="Pendiente de regla contractual" />
           )}
           <Text variant="body-small" color="on-surface-variant">
-            Capital solicitado por el banco: {ev.capitalBanco?.valor ? 'importe disponible.' : 'sin importe.'} Validación independiente de capital: pendiente de regla
+            Capital solicitado por el banco:{' '}
+            {!ev.capitalBanco ? 'sin importe.' : importeMXN(ev.capitalBanco.valor) === null ? 'formato inválido; no se usa ni se suma (corrígelo en «Información del banco»).' : 'importe disponible.'} Validación independiente de capital: pendiente de regla
             contractual.
           </Text>
         </section>

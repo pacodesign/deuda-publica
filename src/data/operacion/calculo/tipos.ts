@@ -24,6 +24,28 @@ export interface InsumoFinanciero {
   fuente: string
   referencia: string | null
   estadoFuente: EstadoFuente
+  /** Fecha a la que corresponde el valor (p. ej. fecha de la TIIE), solo si la fuente la da; nunca se deduce del mes. */
+  fechaReferencia?: string | null
+}
+
+/**
+ * Contexto financiero: a qué operación pertenece un resultado o un importe. Documental se identifica por
+ * identidad documental; operación, por crédito del prototipo. disposicion es la clave estable (hoja del
+ * archivo o clave de IT01).
+ */
+export interface ContextoFinanciero {
+  naturaleza: 'documental' | 'operacion'
+  creditoId: string | null
+  identidadDocumentalId: string | null
+  disposicion: string
+  periodoOperativo: string
+}
+
+/** Importe del banco: siempre lleva el contexto al que pertenece (obligatorio, no se infiere). */
+export interface InsumoBancario extends InsumoFinanciero {
+  unidad: 'MXN'
+  concepto: 'intereses-ordinarios' | 'amortizacion'
+  contexto: ContextoFinanciero
 }
 
 export interface ReglaFinanciera {
@@ -59,6 +81,8 @@ export interface ContextoCalculo {
   /** Días que registra la fuente, si existen: el motor los contrasta con su conteo. */
   diasFuente: InsumoFinanciero | null
   regla: ReglaFinanciera | null
+  /** Hoja y fila del archivo para los casos documentales; null en la operación. La regla se aplica solo dentro de su alcance. */
+  ubicacionDocumental: { hoja: string; fila: number } | null
 }
 
 export interface Requisito {
@@ -90,12 +114,26 @@ export type ResultadoCalculo =
       regla: ReglaFinanciera
       /** Huella de los insumos: si cambian, el resultado deja de estar vigente. */
       huella: string
-      contexto: Pick<ContextoCalculo, 'creditoId' | 'identidadDocumentalId' | 'disposicion' | 'periodoOperativo'>
+      contexto: ContextoFinanciero
     }
   | { estado: 'bloqueado'; requisitos: Requisito[]; huella: string }
   | { estado: 'error'; mensaje: string; huella: string }
 
 export type EstadoComparacion = 'disponible' | 'sin-resultado-propio' | 'pendiente-banco' | 'banco-invalido' | 'incompatible' | 'desactualizada'
+
+/** Causa precisa por la que no se compara. */
+export type MotivoNoComparable =
+  | 'sin-resultado-propio'
+  | 'desactualizada'
+  | 'pendiente-banco'
+  | 'banco-invalido'
+  | 'sin-identidad'
+  | 'credito'
+  | 'identidad-documental'
+  | 'disposicion'
+  | 'periodo'
+  | 'naturaleza'
+  | 'concepto'
 
 export interface Comparacion {
   concepto: 'intereses-ordinarios'
@@ -106,6 +144,8 @@ export interface Comparacion {
   diferencia: string | null
   signo: 'positiva' | 'negativa' | 'cero' | null
   lectura: string
+  /** null si la comparación está disponible. */
+  motivo: MotivoNoComparable | null
   origenBanco: string | null
   limitaciones: string[]
 }

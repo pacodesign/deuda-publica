@@ -3,15 +3,15 @@
  * borrador) en un ContextoCalculo, y evalúa la operación por capas (preparación, integridad,
  * verificabilidad, calculabilidad, comparabilidad). La revisión institucional es de IT04.
  */
-import { validarFecha, validarImporte } from '@/utils/insumos'
+import { importeMXN, validarFecha, validarImporte } from '@/utils/insumos'
 import type { ValoresBancarios } from '../borrador'
 import { CAMPOS_BANCARIOS, type InsumosDisposicion } from '../insumos'
-import { calcularIntereses, compararIntereses, requisitosIntereses } from './motor'
+import { calcularIntereses, compararIntereses, contextoFinanciero, huellaContexto, requisitosIntereses } from './motor'
 import type { CasoDocumental } from './documental'
 import { identidadDeCredito } from './identidades'
 import { reglaPara } from './reglas'
 import { resolverSobretasa, resolverTiie } from './tasas'
-import type { Comparacion, ContextoCalculo, InsumoFinanciero, Requisito, ResultadoCalculo } from './tipos'
+import type { Comparacion, ContextoCalculo, ContextoFinanciero, InsumoBancario, InsumoFinanciero, Requisito, ResultadoCalculo } from './tipos'
 
 export function contextoDocumental(caso: CasoDocumental, creditoId: string): ContextoCalculo {
   return {
@@ -27,6 +27,7 @@ export function contextoDocumental(caso: CasoDocumental, creditoId: string): Con
     sobretasa: caso.estado.sobretasa,
     diasFuente: caso.estado.dias,
     regla: reglaPara(caso.identidadDocumentalId, caso.hoja, caso.fila),
+    ubicacionDocumental: { hoja: caso.hoja, fila: caso.fila },
   }
 }
 
@@ -66,7 +67,7 @@ export function contextoOperacion(insumos: InsumosDisposicion): ContextoCalculo 
     saldoInicial: desdeCampo(insumos, 'saldoInicialEstado', 'MXN'),
     tiie:
       tiie.estado === 'encontrada'
-        ? { id: 'tiie', etiqueta: 'TIIE de referencia', valor: tiie.tasa.valor, unidad: 'porcentaje-anual', fuente: tiie.tasa.fuente, referencia: tiie.tasa.referencia, estadoFuente: 'documental' }
+        ? { id: 'tiie', etiqueta: 'TIIE de referencia', valor: tiie.tasa.valor, unidad: 'porcentaje-anual', fuente: tiie.tasa.fuente, referencia: tiie.tasa.referencia, estadoFuente: 'documental', fechaReferencia: tiie.tasa.fecha }
         : pendiente('tiie', 'TIIE de referencia', 'porcentaje-anual', tiie.motivo),
     sobretasa:
       sobretasa.estado === 'encontrada'
@@ -74,19 +75,30 @@ export function contextoOperacion(insumos: InsumosDisposicion): ContextoCalculo 
         : pendiente('sobretasa', 'Sobretasa', 'puntos-porcentuales', sobretasa.motivo),
     diasFuente: null,
     regla: null,
+    ubicacionDocumental: null,
   }
 }
 
-export function bancoDesdeBorrador(id: 'interesesBanco' | 'amortizacionBanco', etiqueta: string, valores: ValoresBancarios): InsumoFinanciero | null {
+/**
+ * Importe del banco capturado en el borrador de esta operación. El texto llega de sessionStorage (no
+ * confiable): si no es un importe válido se conserva tal cual para que el comparador lo rechace y la
+ * interfaz lo señale, nunca se convierte ni se redondea.
+ */
+export function bancoDesdeBorrador(
+  id: 'interesesBanco' | 'amortizacionBanco',
+  etiqueta: string,
+  valores: ValoresBancarios,
+  contexto: ContextoFinanciero,
+): InsumoBancario | null {
   const texto = valores[id]
-  if (!texto) return null
-  const r = validarImporte(texto)
+  if (typeof texto !== 'string' || texto.trim() === '') return null
   return {
     id,
     etiqueta,
-    // Un texto inválido nunca llega como número: el comparador lo marca como inválido.
-    valor: r.estado === 'valido' ? r.normalizado : texto,
+    valor: importeMXN(texto) ?? texto,
     unidad: 'MXN',
+    concepto: id === 'interesesBanco' ? 'intereses-ordinarios' : 'amortizacion',
+    contexto: { ...contexto },
     fuente: 'Captura local (borrador)',
     referencia: null,
     estadoFuente: 'captura-local',
@@ -106,8 +118,8 @@ export interface EvaluacionOperacion {
   /** Requisitos incumplidos, primero los que impiden calcular. */
   bloqueos: Requisito[]
   resultado: ResultadoCalculo
-  interesesBanco: InsumoFinanciero | null
-  capitalBanco: InsumoFinanciero | null
+  interesesBanco: InsumoBancario | null
+  capitalBanco: InsumoBancario | null
 }
 
 /** Evaluación completa de la operación del mes (sustituye al criterio listoParaCalculo de IT02). */
@@ -144,10 +156,10 @@ export function evaluarOperacion(insumos: InsumosDisposicion, valores: ValoresBa
   ]
   const verificabilidad = requisitosIntereses(contexto)
   const resultado: ResultadoCalculo = identidad.some((r) => r.bloquea)
-    ? { estado: 'bloqueado', requisitos: [...identidad, ...verificabilidad], huella: '' }
+    ? { estado: 'bloqueado', requisitos: [...identidad, ...verificabilidad], huella: huellaContexto(contexto) }
     : calcularIntereses(contexto)
-  const interesesBanco = bancoDesdeBorrador('interesesBanco', 'Intereses solicitados por el banco', valores)
-  const capitalBanco = bancoDesdeBorrador('amortizacionBanco', 'Amortización solicitada por el banco', valores)
+  const interesesBanco = bancoDesdeBorrador('interesesBanco', 'Intereses solicitados por el banco', valores, contextoFinanciero(contexto))
+  const capitalBanco = bancoDesdeBorrador('amortizacionBanco', 'Amortización solicitada por el banco', valores, contextoFinanciero(contexto))
   return {
     contexto,
     preparacion: textos.length === 0 ? 'sin-datos' : textos.length < 2 ? 'parcial' : 'con-datos',

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { AppStateProvider } from '@/context/AppStateContext'
 import OperacionMensual from './OperacionMensual'
 import DetalleCredito from './DetalleCredito'
+import { claveBorrador, descartarBorrador, guardarBorrador } from '@/data/operacion/borrador'
 
 function render(url: string) {
   return renderToStaticMarkup(
@@ -135,5 +136,33 @@ describe('operación mensual (iteración 1: navegación)', () => {
     expect(html).toContain('$489,809.93')
     expect(html).toContain('+ $1.78')
     expect(html).toContain('$434,750.78')
+  })
+  it('correctivo · consolidado con capitales 100.00 / 1.001 / 50.00: no falla, excluye el inválido y marca subtotal parcial', () => {
+    const claves = ['bx-120-hoja-primera', 'bx-120-hoja-segunda', 'bx-120-d1'].map((d) => claveBorrador('bx-120', '2026-06', d))
+    guardarBorrador(claves[0], { amortizacionBanco: '100.00' })
+    guardarBorrador(claves[1], { amortizacionBanco: '1.001' })
+    guardarBorrador(claves[2], { amortizacionBanco: '50.00' })
+    try {
+      const html = render('/deuda/bx-120/operacion-mensual?mes=2026-06')
+      expect(html).toContain('2 de 3 importes válidos · subtotal parcial $150.00, no es el total del crédito (formato inválido, excluido: Segunda)')
+      expect(html).toContain('Formato inválido')
+      expect(html).not.toContain('$1.00')
+    } finally {
+      claves.forEach(descartarBorrador)
+    }
+  })
+
+  it('correctivo · interés bancario con tres decimales: formato inválido, sin diferencia', () => {
+    const clave = claveBorrador('bx-120', '2026-06', 'bx-120-hoja-primera')
+    guardarBorrador(clave, { interesesBanco: '100.005', amortizacionBanco: '-1' })
+    try {
+      const html = render('/deuda/bx-120/operacion-mensual?mes=2026-06&disposicion=bx-120-hoja-primera')
+      expect(html).toContain('Formato inválido')
+      expect(html).toContain('formato inválido; no se usa ni se suma')
+      expect(html).not.toContain('$100.01')
+      expect(html).not.toContain('$100.00')
+    } finally {
+      descartarBorrador(clave)
+    }
   })
 })

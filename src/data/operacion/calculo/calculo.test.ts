@@ -13,7 +13,7 @@ import { calcularIntereses, compararIntereses, consolidar, resultadoVigente, typ
 import { contextoDocumental, evaluarOperacion } from './contexto'
 import { reglaPara } from './reglas'
 import { resolverSobretasa, resolverTiie } from './tasas'
-import type { ContextoCalculo, InsumoFinanciero, ResultadoCalculo } from './tipos'
+import type { ContextoCalculo, InsumoBancario, InsumoFinanciero, ResultadoCalculo } from './tipos'
 
 const primera = CASOS_DOCUMENTALES.find((c) => c.hoja === '120_Primera')!
 const segunda = CASOS_DOCUMENTALES.find((c) => c.hoja === '120_Segunda')!
@@ -22,11 +22,13 @@ const calculado = (r: ResultadoCalculo) => {
   if (r.estado !== 'calculado') throw new Error(`No calculado: ${r.estado}`)
   return r
 }
-const bancoPrueba = (valor: string, estadoFuente: InsumoFinanciero['estadoFuente'] = 'documental'): InsumoFinanciero => ({
+const bancoPrueba = (valor: string, estadoFuente: InsumoFinanciero['estadoFuente'] = 'documental'): InsumoBancario => ({
   id: 'interesesBanco',
   etiqueta: 'Intereses del banco',
   valor,
   unidad: 'MXN',
+  concepto: 'intereses-ordinarios',
+  contexto: { ...primera.contexto },
   fuente: 'prueba',
   referencia: null,
   estadoFuente,
@@ -238,7 +240,7 @@ describe('12–13 · consolidado', () => {
       calculadas: 2,
       completo: true,
       intereses: { estado: '489811.71', banco: '489809.93', diferencia: '1.78', comparadas: 2 },
-      capitalBanco: '434750.78',
+      capitalBanco: { suma: '434750.78', validos: 2, total: 2, estado: 'completo' },
     })
   })
 

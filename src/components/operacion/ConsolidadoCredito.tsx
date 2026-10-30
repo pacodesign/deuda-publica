@@ -6,19 +6,32 @@ import { insumosDisposicion } from '@/data/operacion/insumos'
 import { casosDocumentalesDe } from '@/data/operacion/calculo/documental'
 import { contextoDocumental, evaluarOperacion } from '@/data/operacion/calculo/contexto'
 import { identidadDeCredito } from '@/data/operacion/calculo/identidades'
-import { calcularIntereses, compararIntereses, consolidar, sumaImportes, type FilaConsolidado } from '@/data/operacion/calculo/motor'
+import { calcularIntereses, compararIntereses, consolidar, sumaImportes, type Cobertura, type FilaConsolidado } from '@/data/operacion/calculo/motor'
 import { etiquetaMesOperativo, type DisposicionOperativa } from '@/navegacion/operacionMensual'
 import { formatearDiferencia, formatearImporte } from '@/utils/insumos'
-
-const importe = (v: string | null | undefined) => (v && /^\d+(\.\d+)?$/.test(v) ? formatearImporte(v) : '—')
+import { mostrarImporteBanco } from './CalculoComparacion'
 
 const th = 'py-2 pr-3 text-xs font-medium text-on-surface-variant'
 const td = 'py-2 pr-3 tabular-nums'
+const monto = (v: string | null) => (v === null ? '—' : formatearImporte(v))
+const diferencia = (v: string | null) => (v === null ? '—' : formatearDiferencia(v))
+
+/** Lectura de la cobertura de un importe agregado: completo, parcial (con exclusiones) o no disponible. */
+function lecturaCobertura(etiqueta: string, c: Cobertura): string {
+  const excluidos = [
+    c.invalidos.length ? `formato inválido, excluido: ${c.invalidos.join(', ')}` : null,
+    c.ausentes.length ? `sin importe: ${c.ausentes.join(', ')}` : null,
+  ].filter(Boolean)
+  if (c.estado === 'no-disponible') return `${etiqueta}: no disponible (0 de ${c.total} importes válidos${excluidos.length ? `; ${excluidos.join('; ')}` : ''}).`
+  if (c.estado === 'completo') return `${etiqueta}: ${c.validos} de ${c.total} importes válidos · total ${formatearImporte(c.suma!)}.`
+  return `${etiqueta}: ${c.validos} de ${c.total} importes válidos · subtotal parcial ${formatearImporte(c.suma!)}, no es el total del crédito (${excluidos.join('; ')}).`
+}
 
 /**
  * Consolidado del crédito en el mes (IT03). La operación solo suma disposiciones calculadas por el
- * motor; si ninguna lo está, no hay total. El caso documental se muestra aparte, con el total del
- * archivo y el reproducido por el motor en filas distintas.
+ * motor; si ninguna lo está, no hay total. Los importes del banco vienen del borrador (no confiable) y se
+ * validan antes de sumarse: los inválidos se excluyen y se nombran, nunca se convierten en cero. El caso
+ * documental se muestra aparte, con el total del archivo y el reproducido por el motor en filas distintas.
  */
 export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; filas: DisposicionOperativa[]; mes: string }) {
   const etiquetaMes = etiquetaMesOperativo(mes)
@@ -56,12 +69,12 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
       capitalBanco: d.c.banco.amortizacion.valor,
     })),
   )
-  const suma = (vals: (string | null)[]) => sumaImportes(vals.filter((v): v is string => v !== null))
+  const suma = (vals: (string | null)[]) => (vals.some((v) => v === null) ? null : sumaImportes(vals as string[]))
 
   return (
     <>
       <Tile span={12} title="Consolidado del crédito" icon="summarize" subtitle={`Operación del mes · ${credito.nombre} · ${etiquetaMes}`}>
-        <div role="status">
+        <div role="status" className="flex flex-col gap-2">
           {totalOperacion.calculadas === 0 ? (
             <InlineNotice tone="warning" title={`Consolidado no disponible: 0 de ${totalOperacion.total} disposiciones calculadas.`}>
               No se muestra un total en cero. Motivos: {motivos.join(' · ')}.
@@ -72,6 +85,9 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
               {totalOperacion.completo ? '.' : ' · subtotal parcial, no es el total del crédito.'}
             </Text>
           )}
+          <Text variant="body-small" color={totalOperacion.capitalBanco.invalidos.length ? undefined : 'on-surface-variant'}>
+            {lecturaCobertura('Capital solicitado por el banco (sin validación independiente)', totalOperacion.capitalBanco)}
+          </Text>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-[13px]">
@@ -94,17 +110,18 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
                     <Tag label={ev.calculabilidad.intereses === 'calculable' ? 'Calculado' : 'Bloqueado'} icon={ev.calculabilidad.intereses === 'calculable' ? 'check_circle' : 'block'} tone="neutral" />
                   </td>
                   <td className={`${td} text-right`}>{fila.resultado?.estado === 'calculado' ? formatearImporte(fila.resultado.valor) : 'No calculado'}</td>
-                  <td className={`${td} text-right`}>{importe(ev.interesesBanco?.valor)}</td>
-                  <td className={`${td} text-right`}>{fila.comparacion?.diferencia ? formatearDiferencia(fila.comparacion.diferencia) : '—'}</td>
-                  <td className={`${td} text-right`}>{importe(ev.capitalBanco?.valor)}</td>
+                  <td className={`${td} text-right`}>{mostrarImporteBanco(ev.interesesBanco?.valor)}</td>
+                  <td className={`${td} text-right`}>{diferencia(fila.comparacion?.diferencia ?? null)}</td>
+                  <td className={`${td} text-right`}>{mostrarImporteBanco(ev.capitalBanco?.valor)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <Text variant="body-small" color="on-surface-variant">
-          Importes del banco: captura local (borrador). La columna de capital no tiene validación independiente. No se suman disposiciones sin
-          cálculo ni periodos distintos.
+          Importes del banco: captura local (borrador), validados antes de sumarse; los de formato inválido se excluyen y se conservan en el
+          borrador para corregirlos. La columna de capital no tiene validación independiente. No se suman disposiciones sin cálculo ni periodos
+          distintos.
         </Text>
       </Tile>
 
@@ -136,31 +153,31 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
                       {c.hoja} · fila {c.fila}
                     </th>
                     <td className={`${td} text-right`}>
-                      {formatearImporte(c.esperado.interesesEstado.valor!)}
+                      {monto(c.esperado.interesesEstado.valor)}
                       <span className="block text-[11px] text-on-surface-variant">
                         motor: {resultado.estado === 'calculado' ? formatearImporte(resultado.valor) : 'no calculado'}
                       </span>
                     </td>
-                    <td className={`${td} text-right`}>{formatearImporte(c.banco.intereses.valor!)}</td>
-                    <td className={`${td} text-right`}>{comparacion.diferencia ? formatearDiferencia(comparacion.diferencia) : '—'}</td>
-                    <td className={`${td} text-right`}>{formatearImporte(c.banco.amortizacion.valor!)}</td>
+                    <td className={`${td} text-right`}>{mostrarImporteBanco(c.banco.intereses.valor)}</td>
+                    <td className={`${td} text-right`}>{diferencia(comparacion.diferencia)}</td>
+                    <td className={`${td} text-right`}>{mostrarImporteBanco(c.banco.amortizacion.valor)}</td>
                   </tr>
                 ))}
                 <tr className="border-b border-divider-tabla font-semibold">
                   <th scope="row" className={`${td} text-left`}>Total · referencia documental del Excel</th>
-                  <td className={`${td} text-right`}>{formatearImporte(suma(casos.map((c) => c.esperado.interesesEstado.valor)))}</td>
-                  <td className={`${td} text-right`}>{formatearImporte(suma(casos.map((c) => c.banco.intereses.valor)))}</td>
-                  <td className={`${td} text-right`}>{formatearDiferencia(suma(casos.map((c) => c.esperado.diferenciaIntereses.valor)))}</td>
-                  <td className={`${td} text-right`}>{formatearImporte(suma(casos.map((c) => c.banco.amortizacion.valor)))}</td>
+                  <td className={`${td} text-right`}>{monto(suma(casos.map((c) => c.esperado.interesesEstado.valor)))}</td>
+                  <td className={`${td} text-right`}>{monto(suma(casos.map((c) => c.banco.intereses.valor)))}</td>
+                  <td className={`${td} text-right`}>{diferencia(suma(casos.map((c) => c.esperado.diferenciaIntereses.valor)))}</td>
+                  <td className={`${td} text-right`}>{monto(suma(casos.map((c) => c.banco.amortizacion.valor)))}</td>
                 </tr>
                 {totalMotor.intereses && (
                   <tr>
                     <th scope="row" className={`${td} text-left font-medium`}>
                       Total · reproducido por el motor ({totalMotor.calculadas} de {totalMotor.total})
                     </th>
-                    <td className={`${td} text-right`}>{formatearImporte(totalMotor.intereses.estado)}</td>
-                    <td className={`${td} text-right`}>{totalMotor.intereses.banco ? formatearImporte(totalMotor.intereses.banco) : '—'}</td>
-                    <td className={`${td} text-right`}>{totalMotor.intereses.diferencia ? formatearDiferencia(totalMotor.intereses.diferencia) : '—'}</td>
+                    <td className={`${td} text-right`}>{monto(totalMotor.intereses.estado)}</td>
+                    <td className={`${td} text-right`}>{monto(totalMotor.intereses.banco)}</td>
+                    <td className={`${td} text-right`}>{diferencia(totalMotor.intereses.diferencia)}</td>
                     <td className={`${td} text-right text-on-surface-variant`}>No se recalcula</td>
                   </tr>
                 )}
@@ -168,8 +185,9 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
             </table>
           </div>
           <Text variant="body-small" color="on-surface-variant">
-            El capital del Estado en el archivo toma el del banco (columna F = Q): el capital no tiene validación independiente. Este consolidado no
-            corresponde al crédito de demostración ni está validado por SAFIN.
+            {lecturaCobertura('Capital solicitado por el banco', totalMotor.capitalBanco)} El capital del Estado en el archivo toma el del banco
+            (columna F = Q): el capital no tiene validación independiente. Este consolidado no corresponde al crédito de demostración ni está
+            validado por SAFIN.
           </Text>
         </Tile>
       )}
