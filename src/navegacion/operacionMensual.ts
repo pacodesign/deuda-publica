@@ -8,6 +8,7 @@
  * - Sin `disposicion`, el alcance es el crédito completo.
  */
 import { disposicionesConRegistro } from '@/data'
+import { estadoCorrespondencia, type EstadoCorrespondencia } from '@/data/operacion/correspondencia'
 import type { Credito } from '@/types'
 
 export const PARAM_MES = 'mes'
@@ -56,6 +57,8 @@ export interface DisposicionOperativa {
   enArchivo: boolean
   /** Fecha de disposición de los datos de demostración, si existe. */
   fechaDisposicion: string | null
+  /** Correspondencia entre el archivo fuente y los datos del prototipo (solo es identificada si se validó). */
+  correspondencia: EstadoCorrespondencia
 }
 
 const sinAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -66,13 +69,15 @@ export function disposicionesOperativas(credito: Credito): { archivo: string | n
   return {
     archivo: registro.archivo,
     difiereDelArchivo: registro.difiereDelArchivo,
-    filas: registro.filas.map((f) => ({
-      clave: f.disposicion?.id ?? `${credito.id}-hoja-${sinAcentos(f.numero)}`,
-      numero: f.numero,
-      disposicionId: f.disposicion?.id ?? null,
-      enArchivo: f.enArchivo,
-      fechaDisposicion: f.disposicion?.fechaDisposicion ?? null,
-    })),
+    filas: registro.filas.map((f) => {
+      const fila = { numero: f.numero, disposicionId: f.disposicion?.id ?? null, enArchivo: f.enArchivo }
+      return {
+        ...fila,
+        clave: f.disposicion?.id ?? `${credito.id}-hoja-${sinAcentos(f.numero)}`,
+        fechaDisposicion: f.disposicion?.fechaDisposicion ?? null,
+        correspondencia: estadoCorrespondencia(credito.id, fila),
+      }
+    }),
   }
 }
 

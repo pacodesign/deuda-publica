@@ -19,8 +19,13 @@ import {
   recordarOperacion,
   type DisposicionOperativa,
 } from '@/navegacion/operacionMensual'
-import { creditoPorId, PENDIENTE } from '@/data'
-import { formatDate } from '@/utils/format'
+import { creditoPorId } from '@/data'
+import { ETIQUETA_CORRESPONDENCIA, discrepanciaDe, type EstadoCorrespondencia } from '@/data/operacion/correspondencia'
+import { datosBaseDisposicion, esPendiente, insumosDisposicion } from '@/data/operacion/insumos'
+import type { Credito } from '@/types'
+import { claveBorrador, leerBorrador } from '@/data/operacion/borrador'
+import { estadoCapturaBancaria } from '@/data/operacion/revision'
+import { PreparacionInsumos } from '@/components/operacion/PreparacionInsumos'
 
 /**
  * Operación mensual de un crédito (iteración 1: navegación). Fija el crédito, el periodo operativo y la
@@ -131,7 +136,10 @@ export default function OperacionMensual() {
           <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <Dato k="Institución financiera">{credito.acreedor}</Dato>
             <Dato k="Crédito">{credito.nombre}</Dato>
-            <Dato k="Referencia del financiamiento">{credito.srpu}</Dato>
+            <Dato k="Referencia del financiamiento">
+              {credito.srpu}
+              <span className="block text-xs text-on-surface-variant">Dato de demostración del prototipo</span>
+            </Dato>
             <Dato k="Disposiciones vinculadas">
               {total === 0 ? 'Sin disposiciones registradas' : total}
               {operativas.archivo && (
@@ -145,21 +153,30 @@ export default function OperacionMensual() {
         </Tile>
 
         <DisposicionesCredito
-          credito={credito.nombre}
+          credito={credito}
           operativas={operativas}
           mes={mes}
           seleccionada={seleccionada}
           hrefDetalle={hrefDetalle}
           onSeleccionar={(clave) => actualizar({ [PARAM_DISPOSICION]: clave })}
         />
+
+        {mes && seleccionada && (
+          <PreparacionInsumos key={`${credito.id}|${mes}|${seleccionada.clave}`} insumos={insumosDisposicion(credito, mes, seleccionada)} />
+        )}
       </BentoGrid>
 
-      <InlineNotice tone="info" title={mes ? 'Financiamiento y periodo seleccionados' : 'Falta seleccionar el periodo'}>
-        {mes
-          ? `${credito.nombre} · ${etiquetaMesOperativo(mes)} · ${seleccionada ? `Disposición ${seleccionada.numero}` : 'todas las disposiciones'}. `
-          : 'Elige mes y año para preparar la operación mensual de este crédito. '}
-        La incorporación de insumos y el cálculo mensual se habilitarán en las siguientes iteraciones: esta vista no calcula importes ni
-        genera registros, y seleccionar un periodo no lo marca como revisado, registrado ni pagado.
+      <InlineNotice
+        tone="info"
+        title={!mes ? 'Falta seleccionar el periodo' : !seleccionada ? 'Falta seleccionar una disposición' : 'Preparación de insumos'}
+      >
+        {!mes
+          ? 'Selecciona el mes y año para preparar los insumos de la operación mensual. '
+          : !seleccionada
+            ? `${credito.nombre} · ${etiquetaMesOperativo(mes)}: elige una disposición para revisar su información base y capturar lo que comunica el banco. `
+            : `${credito.nombre} · ${etiquetaMesOperativo(mes)} · Disposición ${seleccionada.numero}. `}
+        El cálculo mensual y la comparación con el banco se habilitarán en la siguiente iteración: esta vista no calcula importes ni genera
+        registros, y seleccionar un periodo no lo marca como revisado, registrado ni pagado.
       </InlineNotice>
 
       <SimulatedDataNotice />
@@ -258,7 +275,7 @@ function DisposicionesCredito({
   hrefDetalle,
   onSeleccionar,
 }: {
-  credito: string
+  credito: Credito
   operativas: ReturnType<typeof disposicionesOperativas>
   mes: string | null
   seleccionada: DisposicionOperativa | null
@@ -266,26 +283,30 @@ function DisposicionesCredito({
   onSeleccionar: (clave: string | null) => void
 }) {
   const { filas, archivo, difiereDelArchivo } = operativas
+  const nombre = credito.nombre
+  const discrepancia = discrepanciaDe(credito.id)
+  // Disponibilidad de datos base por disposición (no depende del mes).
+  const baseDe = (f: DisposicionOperativa) => {
+    const base = datosBaseDisposicion(credito, f)
+    const fuente = base.filter((c) => c.estado === 'disponible-con-fuente').length
+    const demo = base.filter((c) => c.estado === 'demostracion').length
+    const pendientes = base.filter((c) => esPendiente(c.estado)).length
+    return [fuente && `${fuente} de archivo fuente`, demo && `${demo} de demostración`, pendientes && `${pendientes} ${pendientes === 1 ? 'pendiente' : 'pendientes'}`].filter(Boolean).join(' · ')
+  }
   const columnas: Column<DisposicionOperativa>[] = [
     { key: 'numero', header: 'Disposición', render: (f) => <MarcaNivel nivel="disposicion">{f.numero}</MarcaNivel> },
-    { key: 'credito', header: 'Crédito', hideBelow: 'medium', render: () => credito },
-    {
-      key: 'archivo',
-      header: 'Registro en archivo fuente',
-      hideBelow: 'medium',
-      render: (f) => (archivo ? (f.enArchivo ? `Hoja ${f.numero}` : <span className="text-on-warning-container">No está en el archivo · revisar</span>) : 'Sin archivo fuente asociado'),
-    },
-    {
-      key: 'datos',
-      header: 'Datos en el prototipo',
-      render: (f) => (f.disposicionId ? 'Datos de demostración' : <span className="text-on-surface-variant">Sin datos cargados</span>),
-    },
-    {
-      key: 'fecha',
-      header: 'Fecha de disposición',
-      hideBelow: 'medium',
-      render: (f) => (f.fechaDisposicion ? `${formatDate(f.fechaDisposicion)} (demostración)` : <span className="italic text-on-surface-variant">{PENDIENTE}</span>),
-    },
+    { key: 'credito', header: 'Crédito', hideBelow: 'expanded', render: () => nombre },
+    { key: 'correspondencia', header: 'Correspondencia', render: (f) => <CorrespondenciaTag estado={f.correspondencia} /> },
+    { key: 'base', header: 'Datos base', hideBelow: 'medium', render: baseDe },
+    ...(mes
+      ? [
+          {
+            key: 'banco',
+            header: `Datos bancarios · ${etiquetaMesOperativo(mes).toLowerCase()}`,
+            render: (f: DisposicionOperativa) => estadoCapturaBancaria(leerBorrador(claveBorrador(credito.id, mes, f.clave))?.valores ?? null),
+          },
+        ]
+      : []),
   ]
 
   return (
@@ -325,22 +346,31 @@ function DisposicionesCredito({
                   key={f.clave}
                   variant="filter"
                   label={f.numero}
+                  icon={ICONO_CORRESPONDENCIA[f.correspondencia]}
+                  title={ETIQUETA_CORRESPONDENCIA[f.correspondencia]}
                   selected={seleccionada?.clave === f.clave}
                   aria-pressed={seleccionada?.clave === f.clave}
                   onClick={() => onSeleccionar(f.clave)}
                 />
               ))}
             </div>
-            <InlineNotice tone={difiereDelArchivo ? 'warning' : 'info'} bordered={false}>
+            {difiereDelArchivo && (
+              <InlineNotice tone="warning" title="Correspondencia pendiente de validación">
+                Las disposiciones registradas en los archivos fuente no coinciden completamente con las disponibles en los datos del
+                prototipo. Se requiere validar su correspondencia antes de utilizar estos registros para cálculos.
+                {discrepancia && <span className="block pt-1">{discrepancia.nota}</span>}
+              </InlineNotice>
+            )}
+            <InlineNotice tone="info" bordered={false}>
               Se listan las disposiciones asociadas al crédito
               {archivo ? ` (hojas de ${archivo} y datos de demostración del prototipo)` : ' en los datos de demostración del prototipo'}. El
               prototipo no tiene reglas de vigencia por periodo, así que no se afirma cuáles intervienen
               {mes ? ` en ${etiquetaMesOperativo(mes).toLowerCase()}` : ' en un mes determinado'}.
-              {difiereDelArchivo && ' Hay diferencias entre el archivo fuente y los datos del prototipo que deben revisarse.'}
+              {mes && !seleccionada && ' Selecciona una disposición para preparar sus insumos.'}
             </InlineNotice>
           </div>
           <DataTable
-            caption={seleccionada ? `Disposición ${seleccionada.numero} de ${credito}` : `Disposiciones de ${credito}`}
+            caption={seleccionada ? `Disposición ${seleccionada.numero} de ${nombre}` : `Disposiciones de ${nombre}`}
             columns={columnas}
             rows={seleccionada ? [seleccionada] : filas}
             rowKey={(f) => f.clave}
@@ -351,5 +381,22 @@ function DisposicionesCredito({
         </>
       )}
     </Tile>
+  )
+}
+
+const ICONO_CORRESPONDENCIA: Record<EstadoCorrespondencia, string> = {
+  identificada: 'link',
+  'solo-archivo': 'description',
+  'solo-prototipo': 'science',
+  'pendiente-validacion': 'pending',
+}
+
+function CorrespondenciaTag({ estado }: { estado: EstadoCorrespondencia }) {
+  return (
+    <Tag
+      label={ETIQUETA_CORRESPONDENCIA[estado]}
+      icon={ICONO_CORRESPONDENCIA[estado]}
+      tone={estado === 'identificada' ? 'success' : estado === 'solo-prototipo' ? 'warning' : 'neutral'}
+    />
   )
 }

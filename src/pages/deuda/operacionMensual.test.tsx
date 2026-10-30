@@ -56,4 +56,48 @@ describe('operación mensual (iteración 1: navegación)', () => {
     expect(html).toContain('Crédito no encontrado')
     expect(html).toContain('Ir a bancos, créditos y disposiciones')
   })
+  it('IT02 · sin periodo: pide mes y año y no muestra la preparación de insumos', () => {
+    const html = render('/deuda/bx-120/operacion-mensual?disposicion=bx-120-d1')
+    expect(html).toContain('Selecciona el mes y año para preparar los insumos de la operación mensual.')
+    expect(html).not.toContain('Información del banco')
+  })
+
+  it('IT02 · BX 120 todas: aviso de correspondencia, estado por referencia y panorama del mes', () => {
+    const html = render('/deuda/bx-120/operacion-mensual?mes=2026-06')
+    expect(html).toContain('no coinciden completamente con las disponibles en los datos del prototipo')
+    expect(html.match(/Solo en archivo fuente/g)?.length).toBeGreaterThanOrEqual(2)
+    expect(html).toContain('Solo en datos de demostración')
+    expect(html).not.toContain('Correspondencia identificada')
+    expect(html).toContain('Datos bancarios · junio 2026')
+    expect(html).toContain('Sin capturar')
+    expect(html).toContain('elige una disposición')
+  })
+
+  it('IT02 · BX 120 Primera: base del archivo fuente, periodo pendiente, captura bancaria y sin resultados calculados', () => {
+    const html = render('/deuda/bx-120/operacion-mensual?mes=2026-06&disposicion=bx-120-hoja-primera')
+    expect(html).toContain('Crédito BX.xlsm / 120_Primera / D9')
+    expect(html).toContain('$107,752,995.08')
+    expect(html).toContain('Periodo de intereses')
+    expect(html).toContain('Pendiente de calendario contractual')
+    expect(html).toContain('TIIE pendiente de fuente')
+    expect(html).toContain('Amortización solicitada por el banco')
+    expect(html).toContain('Intereses solicitados por el banco')
+    expect(html).toContain('Información bancaria adicional')
+    expect(html).toContain('Documento bancario')
+    expect(html).toContain('El caso todavía no está listo para un cálculo validado')
+    expect(html).not.toMatch(/Intereses calculados|Pago total|Diferencia|Confirmar cálculo|Registrar pago/)
+  })
+
+  it('IT02 · BBVA Séptima (solo en archivo): campos pendientes sin valores fabricados', () => {
+    const html = render('/deuda/bbva-806/operacion-mensual?mes=2026-06&disposicion=bbva-806-hoja-septima')
+    expect(html).toContain('Solo en archivo fuente')
+    expect(html).toContain('La disposición solo está registrada en el archivo fuente')
+    expect(html).not.toMatch(/\$\s?\d/)
+  })
+
+  it('IT02 · Única: datos de demostración marcados, nunca como archivo fuente', () => {
+    const html = render('/deuda/bx-120/operacion-mensual?mes=2026-06&disposicion=bx-120-d1')
+    expect(html).toContain('Dato de demostración')
+    expect(html).not.toContain('120_Primera / D9')
+  })
 })
