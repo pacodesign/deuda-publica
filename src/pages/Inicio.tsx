@@ -291,8 +291,6 @@ export default function Inicio() {
           <Nivel id="titulo-distribucion" titulo="Distribución y evolución del saldo" detalle={`Saldo insoluto al cierre de ${mesMin(corteSaldo!)} · pesos (MXN)`}>
             <BentoGrid>
               <Tile
-                span={7}
-                spanMedium={6}
                 padding="none"
                 as="section"
                 aria-labelledby="titulo-acreedor"
@@ -305,6 +303,8 @@ export default function Inicio() {
                   </Button>
                 }
               >
+                <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+                <div className="flex min-w-0 flex-col gap-2">
                 <div className="px-4">
                   <SegmentedButton
                     size="small"
@@ -376,42 +376,42 @@ export default function Inicio() {
                     />
                   )}
                 </div>
-              </Tile>
-
-              <Tile
-                span={5}
-                spanMedium={6}
-                padding="none"
-                as="section"
-                aria-labelledby="titulo-banca"
-                title={<span id="titulo-banca">Por tipo de banca</span>}
-                headingLevel={3}
-                subtitle="Comercial y de desarrollo"
-              >
-                <div className={styles.tabla}>
-                  <TablaDatos
-                    columnas={[
-                      {
-                        header: 'Tipo de banca',
-                        render: (c) => (
-                          <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?tipo=${encodeURIComponent(c.clave)}&vista=bancos`)}>
-                            {c.clave}
-                            <span className="ds-visually-hidden"> · ver créditos</span>
-                          </button>
-                        ),
-                      },
-                      { header: 'Saldo', align: 'right', render: (c) => formatCurrency(c.saldo) },
-                      { header: '% del total', align: 'right', render: (c) => pct(c.porcentaje) },
-                    ]}
-                    filas={porCategoria}
-                    filaKey={(c) => c.clave}
-                    total={['Total', formatCurrency(resumen.saldoAlCierre!), '100.0 %']}
-                  />
                 </div>
-                <div className="mt-auto px-3 pb-4">
-                  <Button variant="text" size="small" trailingIcon="arrow_forward" href="/composicion">
-                    Gráficas, desglose por crédito y exportación
-                  </Button>
+                <section aria-labelledby="titulo-banca" className="flex min-w-0 flex-col gap-2 border-t border-outline-variant pt-4 xl:border-l xl:border-t-0 xl:pt-0">
+                  <div className="px-4">
+                    <Text variant="title-small" as="h4" id="titulo-banca">
+                      Por tipo de banca
+                    </Text>
+                    <Text variant="body-small" color="on-surface-variant">
+                      Comercial y de desarrollo
+                    </Text>
+                  </div>
+                  <div className={styles.tabla}>
+                    <TablaDatos
+                      columnas={[
+                        {
+                          header: 'Tipo de banca',
+                          render: (c) => (
+                            <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?tipo=${encodeURIComponent(c.clave)}&vista=bancos`)}>
+                              {c.clave}
+                              <span className="ds-visually-hidden"> · ver créditos</span>
+                            </button>
+                          ),
+                        },
+                        { header: 'Saldo', align: 'right', render: (c) => formatCurrency(c.saldo) },
+                        { header: '% del total', align: 'right', render: (c) => pct(c.porcentaje) },
+                      ]}
+                      filas={porCategoria}
+                      filaKey={(c) => c.clave}
+                      total={['Total', formatCurrency(resumen.saldoAlCierre!), '100.0 %']}
+                    />
+                  </div>
+                  <div className="px-3 pb-4">
+                    <Button variant="text" size="small" trailingIcon="arrow_forward" href="/composicion">
+                      Gráficas, desglose por crédito y exportación
+                    </Button>
+                  </div>
+                </section>
                 </div>
               </Tile>
 
