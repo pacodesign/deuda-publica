@@ -225,6 +225,8 @@ Sin cambios en Banamex 120: Primera 482,095.74 (banco 482,093.96, +1.78), Segund
 11. **Ver consolidado**: 207,969.44 · 207,969.33 · + $0.11 · capital 3,000,000.00 · saldo 9,000,000.00. **Descargar Excel** e **Imprimir / guardar PDF**.
 12. Recargar el navegador: todo se conserva.
 
+**Atajo «Rellenar con datos demo»:** en el alta, en «Configurar condiciones» y en «Tasas de referencia» hay un botón que rellena el formulario con los datos hipotéticos del escenario (pasos 2 a 6); no guarda nada: hay que revisar y pulsar «Crear crédito DEMO», «Confirmar contrato DEMO v1» y «Registrar TIIE simulada» (una vez por fecha). Si el crédito no tiene los datos del escenario, las condiciones se derivan de sus propios datos (sobretasa 0.75 pp desde la contratación, montos iguales, corte día 25, hasta 12 periodos dentro del vencimiento) y las TIIE sin valor de escenario se sugieren en 7.00 % ficticio.
+
 **Variantes:** «Nuevo crédito DEMO» → **Cargar escenario DEMO-CRED-001** (solo carga contrato, calendario y TIIE; se opera desde el paso 7) o **DEMO-CRED-002** (dos disposiciones). Cambio de sobretasa: en el expediente, **Modificar condiciones** → sobretasa 0.90 desde 01/05/2026 → revisar «Periodos que requieren recálculo» → motivo → **Registrar versión contractual v2**; mayo queda bloqueado hasta definir la política de vigencia.
 
 ## Restricciones respetadas

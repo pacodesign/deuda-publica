@@ -442,3 +442,25 @@ describe('IT07 · persistencia, integridad y aislamiento', () => {
     expect(m.cobertura.estado).toBe('parcial')
   })
 })
+
+describe('Relleno con datos demo', () => {
+  it('alta y configuración rellenadas son válidas: escenario 001 exacto y derivación genérica', async () => {
+    const { datosAltaDemo, configuracionDemoPara, tiieDemoPara } = await import('./escenario')
+    const alta = datosAltaDemo('DEMO-CRED-004')
+    const v = validarAlta(alta, new Set())
+    expect('credito' in v).toBe(true)
+    const credito = { ...(v as { credito: Omit<import('./tipos').CreditoDemo, 'creadoEn'> }).credito, creadoEn: '2026-11-05T10:00:00.000Z' }
+    expect(configuracionDemoPara(credito)).toEqual(CONFIGURACION_001)
+    expect(validarConfiguracion(credito, configuracionDemoPara(credito))).toEqual([])
+    const otro = { ...credito, numeroDisposiciones: 2, montoContratado: '10000000.01', fechaVencimiento: '2026-08-31' }
+    const cfg = configuracionDemoPara(otro)
+    expect(cfg.disposiciones.map((d) => [d.fecha, d.monto, d.numeroPeriodos])).toEqual([
+      ['2026-01-26', '5000000.00', 7],
+      ['2026-02-10', '5000000.00', 7], // 10/02 → 25/02 … 25/08 ≤ 31/08
+    ])
+    expect(validarConfiguracion(otro, cfg)).toEqual([])
+    expect(tiieDemoPara(['2026-02-25', '2026-03-25'])).toEqual({ fecha: '2026-02-25', valor: '6.80', delEscenario: true })
+    expect(tiieDemoPara(['2026-09-25'])).toEqual({ fecha: '2026-09-25', valor: '7.00', delEscenario: false })
+    expect(tiieDemoPara([])).toBeNull()
+  })
+})

@@ -9,6 +9,7 @@ import { generarPeriodos, mesDePeriodo } from '@/data/operacion/calculo/amortiza
 import { importeCanonico } from '@/data/operacion/calculo/normalizacion'
 import { importeMXN } from '@/utils/insumos'
 import { configuracionInicial, resolverSobretasaDemo, resolverTasaDemo, tasaValida, tramosConVigencia, validarConfiguracion, type ProblemaConfiguracion } from '@/data/simulacion/contrato'
+import { configuracionDemoPara, tiieDemoPara } from '@/data/simulacion/escenario'
 import { estadoConfiguracion, impactoCambio, nombreMes, saldosPrevistos, ultimaVersion } from '@/data/simulacion/operacion'
 import {
   ETIQUETA_CONVENCION,
@@ -283,6 +284,22 @@ function EditorContrato({ credito, estado, anterior, inicial, base, tieneBorrado
       <Tile
         title={<span id="t-condiciones">{anterior ? `Modificar condiciones · propuesta de v${nuevaVersion}` : 'Configurar condiciones del contrato DEMO'}</span>}
         icon="tune"
+        actions={
+          !anterior && (
+            <Button
+              variant="tonal"
+              size="small"
+              icon="auto_fix_high"
+              disabled={soloLectura}
+              onClick={() => {
+                setCfg(configuracionDemoPara(credito))
+                setAviso({ tono: 'ok', texto: 'Condiciones, sobretasa, disposiciones y calendario rellenados con datos DEMO. Revísalos y confirma el contrato; nada se guarda hasta entonces.' })
+              }}
+            >
+              Rellenar con datos demo
+            </Button>
+          )
+        }
         subtitle={anterior ? `Borrador basado en la v${anterior.version}. Al registrarlo se crea la v${nuevaVersion}; la v${anterior.version} y los cálculos guardados no cambian.` : 'Borrador de configuración: se confirma como contrato DEMO v1. Las fórmulas son plantillas seguras; no se escribe código.'}
       >
         <div className="flex flex-col gap-6">
@@ -627,6 +644,7 @@ function CatalogoTasas({ estado, cfg, fechasRequeridas, soloLectura, alRegistrar
   const [f, setF] = useState({ fecha: '', valor: '', motivo: '' })
   const [aviso, setAviso] = useState<{ tono: 'ok' | 'error'; texto: string } | null>(null)
   const existe = estado.tasas.some((t) => t.fecha === f.fecha)
+  const faltantes = cfg?.condiciones.tipoTasa === 'variable' ? fechasRequeridas.filter((x) => resolverTasaDemo(estado.tasas, cfg.condiciones, x).estado !== 'encontrada') : []
   const tasas = [...estado.tasas].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.version - b.version)
   return (
     <section id="seccion-tasas" aria-labelledby="t-tasas" className="scroll-mt-24">
@@ -663,9 +681,24 @@ function CatalogoTasas({ estado, cfg, fechasRequeridas, soloLectura, alRegistrar
             <TextField label="Fecha de referencia" type="date" placeholder="aaaa-mm-dd" value={f.fecha} onChange={(e) => setF((x) => ({ ...x, fecha: e.target.value }))} disabled={soloLectura} />
             <TextField label="TIIE 28 simulada (% anual)" inputMode="decimal" value={f.valor} onChange={(e) => setF((x) => ({ ...x, valor: e.target.value }))} disabled={soloLectura} />
             {existe && <TextField label="Motivo de la corrección" value={f.motivo} onChange={(e) => setF((x) => ({ ...x, motivo: e.target.value }))} supportingText="La versión anterior se conserva." />}
-            <Button type="submit" variant="tonal" icon="add" disabled={soloLectura} className="self-center">
-              {existe ? 'Registrar corrección de la tasa' : 'Registrar TIIE simulada'}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 self-center">
+              <Button type="submit" variant="tonal" icon="add" disabled={soloLectura}>
+                {existe ? 'Registrar corrección de la tasa' : 'Registrar TIIE simulada'}
+              </Button>
+              <Button
+                variant="text"
+                icon="auto_fix_high"
+                disabled={soloLectura || faltantes.length === 0}
+                onClick={() => {
+                  const t = tiieDemoPara(faltantes)
+                  if (!t) return
+                  setF({ fecha: t.fecha, valor: t.valor, motivo: '' })
+                  setAviso({ tono: 'ok', texto: `Rellenado con la siguiente fecha sin tasa (${fechaCorta(t.fecha)}) y un valor ficticio ${t.delEscenario ? 'del escenario DEMO' : 'sugerido'}. Pulsa «Registrar TIIE simulada» para guardarlo.` })
+                }}
+              >
+                Rellenar con datos demo
+              </Button>
+            </div>
           </form>
           {aviso && (
             <Text variant="body-small" role="status" className={aviso.tono === 'error' ? 'text-error' : ''}>

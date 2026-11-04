@@ -4,7 +4,7 @@ import { Button, Text, TextField, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { InlineNotice } from '@/components/ui/States'
 import { siguienteIdDemo, validarAlta, type EntradaCredito } from '@/data/simulacion/contrato'
-import { cargarEscenario, ID_ESCENARIO_001, ID_ESCENARIO_002 } from '@/data/simulacion/escenario'
+import { cargarEscenario, datosAltaDemo, ID_ESCENARIO_001, ID_ESCENARIO_002 } from '@/data/simulacion/escenario'
 import { TIPOS_FINANCIAMIENTO, type TipoFinanciamientoDemo } from '@/data/simulacion/tipos'
 import { AvisoAlmacen, MarcaDemo, hrefExpedienteDemo, useSimulacion } from './comun'
 
@@ -34,6 +34,7 @@ export default function NuevoCreditoDemo() {
   const [f, setF] = useState<EntradaCredito>(() => VACIO(siguienteIdDemo(estado.idsOcupados)))
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [aviso, setAviso] = useState<string | null>(null)
+  const [rellenado, setRellenado] = useState(false)
   const campo = (k: keyof EntradaCredito) => ({
     value: String(f[k] ?? ''),
     onChange: (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value })),
@@ -76,7 +77,32 @@ export default function NuevoCreditoDemo() {
         </Text>
       </div>
       <AvisoAlmacen estado={estado} />
-      <Tile as="section" title="Nuevo crédito DEMO" icon="add_card" aria-label="Alta de crédito DEMO">
+      <Tile
+        as="section"
+        title="Nuevo crédito DEMO"
+        icon="add_card"
+        aria-label="Alta de crédito DEMO"
+        actions={
+          <Button
+            variant="tonal"
+            size="small"
+            icon="auto_fix_high"
+            onClick={() => {
+              setF(datosAltaDemo(siguienteIdDemo(estado.idsOcupados)))
+              setErrores({})
+              setAviso(null)
+              setRellenado(true)
+            }}
+          >
+            Rellenar con datos demo
+          </Button>
+        }
+      >
+        {rellenado && (
+          <InlineNotice tone="info">
+            Formulario rellenado con datos DEMO hipotéticos (escenario de referencia). Revísalos y pulsa «Crear crédito DEMO»; nada se guarda hasta entonces.
+          </InlineNotice>
+        )}
         <form className="flex flex-col gap-6" onSubmit={crear} noValidate>
           <fieldset className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <legend className="mb-2 text-sm font-medium">Identificación</legend>
