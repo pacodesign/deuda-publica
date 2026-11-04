@@ -13,7 +13,7 @@ describe('catálogo de reportes', () => {
         expect(r.exportaciones, r.id).toEqual(['PDF', 'Excel'])
       }
     }
-    expect(REPORTES.map((r) => r.id).sort()).toEqual(['ejecutivo', 'formato-01', 'formato-02'])
+    expect(REPORTES.map((r) => r.id).sort()).toEqual(['ejecutivo', 'formato-01', 'formato-02', 'operacion-mensual'])
   })
 
   it('cada formato institucional cita su documento de SAFIN; el ejecutivo no se presenta como oficial', () => {

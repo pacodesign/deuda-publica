@@ -1,0 +1,73 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { AppStateProvider } from '@/context/AppStateContext'
+import { CASOS_DOCUMENTALES } from '@/data/operacion/calculo/documental'
+import { contextoDocumental } from '@/data/operacion/calculo/contexto'
+import { calcularIntereses } from '@/data/operacion/calculo/motor'
+import { construirSnapshot } from '@/data/operacion/calculo/snapshot'
+import { repositorioLocal } from '@/data/operacion/historial/repositorio'
+import { construirReporteOperacion } from '@/data/reportes/operacion/modelo'
+import ReporteOperacionMensual from './ReporteOperacionMensual'
+import CatalogoReportes from './CatalogoReportes'
+
+const render = (url: string) =>
+  renderToStaticMarkup(
+    <MemoryRouter initialEntries={[url]}>
+      <AppStateProvider>
+        <Routes>
+          <Route path="/reportes" element={<CatalogoReportes />} />
+          <Route path="/reportes/operacion-mensual" element={<ReporteOperacionMensual />} />
+        </Routes>
+      </AppStateProvider>
+    </MemoryRouter>,
+  )
+const URL_DOC = '/reportes/operacion-mensual?naturaleza=documental&sujeto=banamex-120-p04-0814128&mes=2026-06'
+
+describe('IT05 · página del reporte técnico', () => {
+  it('catálogo: sección técnica separada y entrada sin formato oficial', () => {
+    const html = render('/reportes')
+    expect(html).toContain('Reportes técnicos del circuito mensual')
+    expect(html).toContain('Abrir reporte técnico')
+    expect(html).toContain('href="/reportes/operacion-mensual')
+  })
+
+  it('estados vacíos: sin sujeto y sin registros (operación bloqueada)', () => {
+    expect(render('/reportes/operacion-mensual')).toContain('Selecciona un financiamiento o crédito')
+    expect(render('/reportes/operacion-mensual?naturaleza=operacion&sujeto=bx-120')).toContain('Sin registros disponibles')
+  })
+
+  it('sin versiones del mes documental: exportación restringida y diagnóstico sin consolidado', () => {
+    const html = render(URL_DOC)
+    expect(html).toContain('Exportación restringida')
+    expect(html).toContain('Consolidado no disponible')
+    const botones = [...html.matchAll(/<button[^>]*>(?:(?!<\/button>).)*(Imprimir \/ guardar PDF|Descargar Excel)/g)].map((x) => x[0])
+    expect(botones).toHaveLength(2)
+    expect(botones.every((b) => /disabled=""/.test(b))).toBe(true)
+  })
+
+  it('T24 · pantalla/PDF: mismas cifras y advertencias que el modelo', () => {
+    const repo = repositorioLocal()
+    for (const caso of CASOS_DOCUMENTALES) {
+      const ctx = contextoDocumental(caso, 'bx-120')
+      repo.guardarVersion(
+        construirSnapshot({
+          contexto: ctx,
+          resultado: calcularIntereses(ctx),
+          bancoIntereses: caso.banco.intereses,
+          bancoCapital: caso.banco.amortizacion,
+          resultadoArchivo: caso.esperado.interesesEstado,
+        }),
+      )
+    }
+    const m = construirReporteOperacion(repo, { naturaleza: 'documental', sujetoId: 'banamex-120-p04-0814128', periodo: '2026-06' }, new Date())!
+    const html = render(URL_DOC)
+    for (const t of ['$489,811.71', '$489,809.93', '+ $1.78', '$434,750.78', '$482,095.74', '$482,093.96', '$7,715.97', '2 de 2 (100 %)', 'Exportación técnica completa', 'BORRADOR / NO OFICIAL', 'No validado por SAFIN.', 'Sin integración contable institucional.', 'Conciliación contable institucional pendiente de integración y validación.'])
+      expect(html).toContain(t)
+    expect(m.consolidado!.interesesEstado.suma).toBe('489811.71')
+    expect(html).toContain('Ver detalle de la versión')
+    expect(html).toContain('/deuda/bx-120/operacion-mensual?mes=2026-06&amp;disposicion=bx-120-hoja-primera&amp;version=')
+    expect(html).not.toMatch(/Aprobad|Autorizad|Reporte oficial|Periodo cerrado|Firma de/)
+    expect(html).not.toContain('Firmantes')
+  })
+})

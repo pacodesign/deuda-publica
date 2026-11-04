@@ -10,6 +10,8 @@ import { ENCABEZADO_GOBIERNO, ENCABEZADO_SAFIN, ESPACIOS_LOGOTIPO, FIRMA_PENDIEN
 import type { BloqueReporte, Celda, TipoCelda } from '@/data/reportes/bloques'
 import type { Formato02, FilaCreditoF02, TotalesF02 } from '@/data/reportes/formato02'
 import type { Formato01 } from '@/data/reportes/formato01'
+import { ETIQUETA_ELEGIBILIDAD, type ModeloReporteOperacion } from '@/data/reportes/operacion/modelo'
+import { ETIQUETA_CORRESPONDENCIA, ETIQUETA_NIVEL, type FilaConciliacion } from '@/data/reportes/operacion/conciliacion'
 
 /** Imagen de una gráfica (PNG en data URL) para insertarla bajo su tabla. */
 export interface ImagenGrafica {
@@ -313,6 +315,123 @@ export async function construirLibroFormato01(meta: MetadatosReporte, f: Formato
   const totales = [f.filas.reduce((t, r) => t + r.montoContratado, 0), f.saldoTotal, f.capitalTotal]
   const rt = escribirFila(ws, ['Total', '', '', ...totales], tipos, true)
   totales.forEach((v, k) => formula(rt.getCell(4 + k), sumaFilas(ws.getColumn(4 + k).letter, filas), v, FORMATO_MONEDA))
+  return wb
+}
+
+/**
+ * Texto no confiable (capturas, observaciones, nombres de archivo) escrito de forma segura: exceljs guarda
+ * las cadenas como texto, pero si empiezan con = + - @ o tabulador se antepone un apóstrofo para que ningún
+ * programa que las reexporte (p. ej. a CSV) las interprete como fórmula.
+ */
+export function textoSeguro(s: string): string {
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s
+}
+
+/**
+ * Importe en texto decimal (a centavos) como celda: número de Excel solo si su representación es exacta a
+ * centavos (|v| < 10^13 y el redondeo de vuelta coincide); si no, texto exacto. null → "No disponible", nunca 0.
+ */
+export function celdaImporte(v: string | null): { valor: number | string; exacto: boolean } {
+  if (v === null) return { valor: 'No disponible', exacto: true }
+  const n = Number(v)
+  const exacto = /^-?\d+\.\d{2}$/.test(v) && Math.abs(n) < 1e13 && n.toFixed(2) === v
+  return exacto ? { valor: n, exacto } : { valor: v, exacto: false }
+}
+
+function filaSegura(ws: Worksheet, valores: (string | number | null | { importe: string | null })[], negrita = false) {
+  const r = ws.addRow(
+    valores.map((v) => (v !== null && typeof v === 'object' ? celdaImporte(v.importe).valor : typeof v === 'string' ? textoSeguro(v) : v === null ? 'No disponible' : v)),
+  )
+  valores.forEach((v, i) => {
+    if (v !== null && typeof v === 'object' && typeof r.getCell(i + 1).value === 'number') r.getCell(i + 1).numFmt = FORMATO_MONEDA
+  })
+  if (negrita) r.font = { bold: true }
+  return r
+}
+
+/**
+ * Libro del reporte técnico de operación mensual (IT05). Se construye solo desde el modelo del reporte (el
+ * mismo que pinta la pantalla y el PDF): no recalcula ni usa fórmulas financieras. Sin firmantes.
+ */
+export async function construirLibroOperacionMensual(meta: MetadatosReporte, m: ModeloReporteOperacion, matriz: readonly FilaConciliacion[]): Promise<Workbook> {
+  const wb = await nuevoLibro(meta)
+  const importe = (v: string | null) => ({ importe: v })
+
+  const resumen = wb.addWorksheet('Resumen')
+  resumen.columns = [{ width: 46 }, { width: 22 }, { width: 60 }]
+  encabezadoHoja(resumen, 'RESUMEN OPERATIVO · TÉCNICO')
+  filaSegura(resumen, ['Sujeto', `${m.sujeto.nombre}${m.sujeto.registro ? ` · ${m.sujeto.registro}` : ''}`])
+  filaSegura(resumen, ['Naturaleza', m.naturaleza === 'documental' ? 'Referencia documental' : 'Operación del prototipo (demostración)'])
+  filaSegura(resumen, ['Periodo operativo', m.periodo.operativo, m.periodo.criterio])
+  filaSegura(resumen, ['Exportación', m.exportabilidad.nivel, m.exportabilidad.motivos.join(' ')])
+  resumen.addRow([])
+  if (m.consolidado) {
+    filaSegura(resumen, ['Concepto (MXN)', 'Importe', 'Incluye'], true)
+    const c = m.consolidado
+    filaSegura(resumen, ['Intereses del Estado', importe(c.interesesEstado.suma), `${c.interesesEstado.filas} de ${c.interesesEstado.de} disposiciones`])
+    filaSegura(resumen, ['Intereses del banco (comparables)', importe(c.interesesBanco.suma), `${c.interesesBanco.filas} de ${c.interesesBanco.de} disposiciones`])
+    filaSegura(resumen, ['Diferencia Estado − Banco (comparables)', importe(c.diferencia.suma), `${c.diferencia.filas} de ${c.diferencia.de} disposiciones`])
+    filaSegura(resumen, ['Capital solicitado por el banco (sin validación independiente)', importe(c.capitalBanco.suma), `${c.capitalBanco.filas} de ${c.capitalBanco.de} disposiciones`])
+    filaSegura(resumen, ['Alcance del consolidado', c.alcance])
+    c.criterio.forEach((t) => filaSegura(resumen, ['', '', t]))
+  } else filaSegura(resumen, ['Consolidado', 'No disponible', 'Exportación restringida: solo diagnóstico.'])
+
+  const detalle = wb.addWorksheet('Detalle por disposición')
+  const cab = ['Disposición', 'Versión', 'VersionId', 'Guardada (hora local)', 'Elegibilidad', 'Estado del cálculo', 'Estado de la comparación', 'Intereses Estado (MXN)', 'Intereses banco (MXN)', 'Diferencia Estado − Banco (MXN)', 'Capital banco (MXN)', 'Capital Estado independiente', 'Advertencias y bloqueos']
+  detalle.columns = cab.map((_, i) => ({ width: [16, 9, 60, 22, 30, 16, 20, 18, 18, 20, 18, 18, 70][i] }))
+  encabezadoHoja(detalle, 'DETALLE POR DISPOSICIÓN')
+  filaSegura(detalle, cab, true)
+  for (const f of m.filas)
+    filaSegura(detalle, [
+      f.etiquetaDisposicion,
+      f.numeroVersion === null ? null : `v${f.numeroVersion}${f.seleccionManual ? ' (elegida)' : ''}`,
+      f.versionId,
+      f.fechaGuardadoLocal,
+      ETIQUETA_ELEGIBILIDAD[f.estadoElegibilidad],
+      f.estadoCalculo,
+      f.estadoComparacion,
+      importe(f.importeEstado),
+      importe(f.importeBanco),
+      importe(f.diferencia),
+      importe(f.capitalBanco),
+      'Sin regla contractual (no disponible)',
+      [...f.advertencias, ...f.bloqueos].join(' · ') || '—',
+    ])
+
+  const cob = wb.addWorksheet('Cobertura y pendientes')
+  cob.columns = [{ width: 40 }, { width: 90 }]
+  encabezadoHoja(cob, 'COBERTURA Y PENDIENTES')
+  const k = m.cobertura
+  ;[
+    ['Universo', `${k.universo.disposiciones.join(', ')} · ${k.universo.fuente}`],
+    ['Universo confirmado', k.universo.confirmado ? 'Sí' : 'No · universo total pendiente de confirmar'],
+    ['Casos identificados', String(k.casosIdentificados)],
+    ['Calculados', String(k.casosCalculados)],
+    ['Comparables', String(k.casosComparables)],
+    ['Pendientes (sin versión)', String(k.casosPendientes)],
+    ['Bloqueados por historial incompleto', String(k.casosBloqueados)],
+    ['Cobertura', k.porcentajeCobertura ?? 'Indeterminada'],
+  ].forEach((r) => filaSegura(cob, r))
+  k.observaciones.forEach((o) => filaSegura(cob, ['Observación', o]))
+  cob.addRow([])
+  filaSegura(cob, ['Pendientes'], true)
+  m.pendientes.forEach((p) => filaSegura(cob, ['', p]))
+
+  const traza = wb.addWorksheet('Fuentes y trazabilidad')
+  traza.columns = [{ width: 16 }, { width: 60 }, { width: 30 }, { width: 44 }, { width: 44 }, { width: 90 }]
+  encabezadoHoja(traza, 'FUENTES Y TRAZABILIDAD')
+  filaSegura(traza, ['Disposición', 'VersionId', 'Regla', 'Huella del cálculo', 'Huella del comparativo', 'Evidencia (referencias; archivos no almacenados)'], true)
+  for (const f of m.filas)
+    filaSegura(traza, [f.etiquetaDisposicion, f.versionId, f.regla ? `${f.regla.id} v${f.regla.version}` : null, f.huellaCalculo, f.huellaComparativo, f.evidencia.join(' · ') || '—'])
+  traza.addRow([])
+  filaSegura(traza, ['', 'Las huellas son funcionales (FNV-1a), no firmas ni evidencia criptográfica.'])
+
+  const conc = wb.addWorksheet('Matriz de conciliación')
+  const cc = ['Concepto', 'Fuente operativa', 'Fuente documental', 'Maestro mensual', 'Contabilidad', 'Formato 01', 'Formato 02', 'Estado', 'Nivel de evidencia', 'Limitación', 'Validación requerida']
+  conc.columns = cc.map(() => ({ width: 34 }))
+  encabezadoHoja(conc, 'MATRIZ DE CONCILIACIÓN DISPONIBLE (no es una conciliación)')
+  filaSegura(conc, cc, true)
+  for (const x of matriz) filaSegura(conc, [x.concepto, x.fuenteOperativa, x.fuenteDocumental, x.maestro, x.contable, x.formato01, x.formato02, ETIQUETA_CORRESPONDENCIA[x.estado], ETIQUETA_NIVEL[x.nivel], x.limitacion, x.validacionRequerida])
   return wb
 }
 

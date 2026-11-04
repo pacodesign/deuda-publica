@@ -6,7 +6,7 @@
  * encabezados y etiquetas, nunca cifras.
  */
 
-export type TipoReporte = 'institucional' | 'ejecutivo'
+export type TipoReporte = 'institucional' | 'ejecutivo' | 'tecnico'
 
 /**
  * fiel-a-fuente: replica la estructura de una hoja de SAFIN (encabezados y desglose).
@@ -192,6 +192,26 @@ export const CATALOGO_REPORTES: EntradaCatalogo[] = [
     exportaciones: ['PDF', 'Excel'],
     datosDisponibles: ['Todas las secciones reportables de la plataforma, cada una con su periodo'],
     faltantes: ['Plantilla final, imagen institucional y firmantes autorizados'],
+  },
+  {
+    id: 'operacion-mensual',
+    nombre: 'Reporte de operación mensual',
+    formato: 'Técnico',
+    tipo: 'tecnico',
+    periodicidad: 'Por mes operativo',
+    descripcion:
+      'Resultados del circuito mensual guardados como versiones técnicas: intereses del Estado, intereses y capital solicitados por el banco, diferencias, cobertura, fuentes y pendientes. Información técnica local del prototipo, no validada institucionalmente.',
+    ruta: '/reportes/operacion-mensual',
+    documentoFuente: null,
+    estructura: 'propio',
+    mencionado: 'Necesidad de reportabilidad del circuito mensual (IT05); los cuatro reportes institucionales prioritarios siguen sin confirmar con Geovanni y Julia',
+    unidades: 'Pesos (MXN)',
+    exportaciones: ['PDF', 'Excel'],
+    datosDisponibles: ['Versiones técnicas verificadas del historial local (IT04)', 'Caso documental Banamex 120 · junio 2026'],
+    faltantes: [
+      'Correspondencia con el maestro mensual y la contabilidad (ver matriz de conciliación)',
+      'Persistencia institucional, identidad de usuarios y validación de SAFIN',
+    ],
   },
 ]
 

@@ -25,7 +25,7 @@ function FichaReporte({ r, extra }: { r: EntradaCatalogo; extra?: string }) {
     <Card as="article" variant="outlined" className="flex h-full flex-col gap-4" aria-labelledby={`rep-${r.id}`}>
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-nested bg-primary-container text-on-primary-container">
-          <Icon name={r.tipo === 'institucional' ? 'description' : 'playlist_add_check'} />
+          <Icon name={r.tipo === 'institucional' ? 'description' : r.tipo === 'tecnico' ? 'fact_check' : 'playlist_add_check'} />
         </span>
         <div className="min-w-0">
           <Text variant="label-large" color="on-surface-variant">
@@ -61,7 +61,7 @@ function FichaReporte({ r, extra }: { r: EntradaCatalogo; extra?: string }) {
       )}
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <Button variant="tonal" icon={r.tipo === 'ejecutivo' ? 'playlist_add_check' : 'preview'} href={r.ruta!}>
-          {r.tipo === 'ejecutivo' ? 'Armar y previsualizar' : `Previsualizar ${r.formato}`}
+          {r.tipo === 'ejecutivo' ? 'Armar y previsualizar' : r.tipo === 'tecnico' ? 'Abrir reporte técnico' : `Previsualizar ${r.formato}`}
         </Button>
         {extra && (
           <Text variant="body-small" color="on-surface-variant" as="span">
@@ -83,6 +83,7 @@ export default function CatalogoReportes() {
   const institucionales = CATALOGO_REPORTES.filter((r) => r.tipo === 'institucional' && r.ruta)
   const pendientes = CATALOGO_REPORTES.filter((r) => r.estructura === 'no-implementado')
   const ejecutivo = CATALOGO_REPORTES.find((r) => r.id === 'ejecutivo')!
+  const tecnicos = CATALOGO_REPORTES.filter((r) => r.tipo === 'tecnico' && r.ruta)
 
   return (
     <div className="flex flex-col gap-8">
@@ -181,6 +182,23 @@ export default function CatalogoReportes() {
               Secciones sin formato oficial; mismas fuentes de cálculo que sus pantallas.
             </Text>
           </Tile>
+        </BentoGrid>
+      </section>
+
+      <section aria-labelledby="titulo-tecnicos" className="flex flex-col gap-3">
+        <Text variant="title-medium" as="h2" id="titulo-tecnicos">
+          Reportes técnicos del circuito mensual
+        </Text>
+        <Text variant="body-small" color="on-surface-variant">
+          Usan las versiones técnicas guardadas en Operación mensual. Información técnica local del prototipo: no son formatos oficiales ni están
+          validados por SAFIN.
+        </Text>
+        <BentoGrid>
+          {tecnicos.map((r) => (
+            <div key={r.id} className="col-span-full flex md:col-span-6 xl:col-span-5">
+              <FichaReporte r={r} />
+            </div>
+          ))}
         </BentoGrid>
       </section>
 

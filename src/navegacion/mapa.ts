@@ -153,6 +153,7 @@ export const RUTAS: RutaDef[] = [
   { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/ejecutivo\/?$/, titulo: 'Reporte ejecutivo', nav: 'ejecutivo', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/operacion-mensual\/?$/, titulo: 'Reporte de operación mensual · técnico', nav: 'reportes', periodo: 'Reporte técnico: usa el mes operativo elegido en el reporte, no el periodo consultado', universo: 'estatal' },
   { patron: /^\/reportes\/seccion\/[^/]+\/?$/, titulo: 'Vista previa de sección', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/formato-02\/?$/, titulo: 'Formato 02 · Estado de la deuda pública', nav: 'formato-02', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/formato-01\/?$/, titulo: 'Formato 01 · Registro de deuda (preliminar)', nav: 'formato-01', periodo: 'compartido', universo: 'estatal' },
@@ -248,6 +249,7 @@ export function migas(pathname: string, search: string, nombres: ResolutorNombre
   if (partes[0] === 'reportes' && partes.length >= 2) {
     const catalogo = { label: destino('reportes').label, href: '/reportes' }
     if (partes[1] === 'ejecutivo') return [...base, { label: 'Reporte ejecutivo' }]
+    if (partes[1] === 'operacion-mensual') return [...base, catalogo, { label: 'Reporte de operación mensual · técnico' }]
     if (partes[1] === 'seccion') return [...base, catalogo, { label: 'Vista previa de sección' }]
     return [...base, catalogo, { label: nombres.reporte(partes[1]) ?? 'Reporte no encontrado' }]
   }

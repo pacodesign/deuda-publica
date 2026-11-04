@@ -30,6 +30,7 @@ import {
   type EventoRevision,
   type ProblemaHistorial,
   type ReferenciaEvidencia,
+  type TipoEvento,
   type TipoObservacion,
   type VersionTecnica,
 } from './tipos'
@@ -163,6 +164,18 @@ function validarVersion(raw: unknown): Validacion<VersionTecnica> {
   return { ok: congelar({ ...(structuredClone(raw) as unknown as VersionTecnica), snapshot: s }) }
 }
 
+/**
+ * Metadatos que admite cada tipo de evento (true = obligatorio, false = debe ser null). referenciaEvidencia
+ * es opcional donde se admite. La evidencia estructurada solo existe en 'evidencia-referenciada'.
+ */
+const INVARIANTES_EVENTO: Record<TipoEvento, { versionId: boolean; versionAnteriorId: boolean; tipoObservacion: boolean; referenciaEvidencia: boolean }> = {
+  'version-guardada': { versionId: true, versionAnteriorId: false, tipoObservacion: false, referenciaEvidencia: false },
+  'nueva-version': { versionId: true, versionAnteriorId: true, tipoObservacion: false, referenciaEvidencia: false },
+  observacion: { versionId: true, versionAnteriorId: false, tipoObservacion: true, referenciaEvidencia: true },
+  'seguimiento-sin-calculo': { versionId: false, versionAnteriorId: false, tipoObservacion: true, referenciaEvidencia: true },
+  'evidencia-referenciada': { versionId: true, versionAnteriorId: false, tipoObservacion: false, referenciaEvidencia: false },
+}
+
 function validarEvento(raw: unknown): Validacion<EventoRevision> {
   if (!esObjeto(raw)) return { problema: 'El evento no es un objeto.' }
   if (!(ESQUEMAS_EVENTO_LEGIBLES as readonly unknown[]).includes(raw.schemaVersion)) return { problema: `Esquema de evento ${String(raw.schemaVersion)} no reconocido.`, tipo: 'esquema-desconocido' }
@@ -175,8 +188,12 @@ function validarEvento(raw: unknown): Validacion<EventoRevision> {
   if (raw.versionAnteriorId !== null && typeof raw.versionAnteriorId !== 'string') return { problema: 'Versión anterior del evento no válida.' }
   if (raw.tipoObservacion !== null && !((raw.tipoObservacion as string) in ETIQUETA_OBSERVACION)) return { problema: 'Tipo de observación no reconocido.' }
   if (raw.referenciaEvidencia !== null && (typeof raw.referenciaEvidencia !== 'string' || raw.referenciaEvidencia.length > 500)) return { problema: 'Referencia de evidencia del evento no válida.' }
-  const conObservacion = raw.tipo === 'observacion' || raw.tipo === 'seguimiento-sin-calculo'
-  if (conObservacion !== (raw.tipoObservacion !== null)) return { problema: 'El tipo de observación no corresponde al tipo de evento.' }
+  // Invariantes por tipo (IT05, P2 heredado): cada tipo admite solo los metadatos que le corresponden.
+  const regla = INVARIANTES_EVENTO[raw.tipo as TipoEvento]
+  if ((raw.versionId !== null) !== regla.versionId) return { problema: `Un evento «${raw.tipo}» ${regla.versionId ? 'debe' : 'no puede'} ligarse a una versión.` }
+  if ((raw.versionAnteriorId !== null) !== regla.versionAnteriorId) return { problema: `Un evento «${raw.tipo}» ${regla.versionAnteriorId ? 'debe' : 'no puede'} indicar versión anterior.` }
+  if ((raw.tipoObservacion !== null) !== regla.tipoObservacion) return { problema: 'El tipo de observación no corresponde al tipo de evento.' }
+  if (raw.referenciaEvidencia !== null && !regla.referenciaEvidencia) return { problema: `Un evento «${raw.tipo}» no lleva referencia de evidencia en texto.` }
   if (raw.schemaVersion === 1) {
     if ('evidencia' in raw || raw.tipo === 'evidencia-referenciada') return { problema: 'Un evento de esquema 1 no puede llevar evidencia.' }
   } else {

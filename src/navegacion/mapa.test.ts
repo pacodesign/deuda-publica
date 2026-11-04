@@ -18,7 +18,7 @@ function rutasDeLaApp(): string[] {
 describe('mapa de navegación', () => {
   it('cada ruta de la app tiene título y destino de menú (ninguna queda fuera de la arquitectura)', () => {
     const rutas = rutasDeLaApp()
-    expect(rutas.length).toBe(19)
+    expect(rutas.length).toBe(20)
     for (const r of rutas) {
       expect(tituloDeRuta(r), r).not.toBe('Deuda Pública')
       expect(grupoDeDestino(destinoActivo(r)), r).toBeDefined()
