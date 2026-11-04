@@ -10,7 +10,8 @@ import { ContadorMoneda } from '@/components/ui/ContadorMoneda'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, CREDITOS, resumenPeriodo, composicionPorCategoria, composicionAcreedorConCreditos, evolucionSaldoTotal, saldoCreditoEnCorte, estatusCreditoEnCorte } from '@/data'
-import { DataTable, type Column, type OrdenTabla } from '@/components/ui/Table'
+import { DataTable, ordenarFilas, type Column, type OrdenTabla } from '@/components/ui/Table'
+import { TarjetaCredito } from '@/components/deuda/TarjetaCredito'
 import { columnasCreditosDeuda, type FilaCredito } from '@/components/deuda/columnasCreditos'
 import { formatCurrency } from '@/utils/format'
 import { addMonths, monthLabel, monthShortLabel } from '@/utils/dates'
@@ -136,6 +137,8 @@ export default function Inicio() {
     return CREDITOS.map((credito) => ({ credito, saldo: saldoCreditoEnCorte(credito, corteSaldo), estatus: estatusCreditoEnCorte(credito, corteSaldo), porcentaje: pct.get(credito.id) ?? 0 })).filter((f) => f.saldo > 0)
   }, [corteSaldo, porCredito])
   const [ordenCreditos, setOrdenCreditos] = useState<OrdenTabla>({ columnId: 'saldo', direction: 'desc' })
+  // Presentación de la vista Créditos: tabla (por omisión) o tarjetas (?presentacion=tarjetas). Mismos datos y orden.
+  const presentacion: 'tabla' | 'tarjetas' = searchParams.get('presentacion') === 'tarjetas' ? 'tarjetas' : 'tabla'
   const columnasInicio = useMemo((): Column<FilaCredito & { porcentaje: number }>[] => {
     const base = columnasCreditosDeuda({ corte: corteSaldo }) as Column<FilaCredito & { porcentaje: number }>[]
     // «Ver detalle» bajo el nombre y el % del total bajo el saldo: mismas columnas que el explorador, sin ensancharlo.
@@ -349,7 +352,7 @@ export default function Inicio() {
                   </Button>
                 }
               >
-                <div className={`px-4 ${styles.selectorDistribucion}`}>
+                <div className={`flex flex-wrap items-center justify-between gap-2 px-4 ${styles.selectorDistribucion}`}>
                   <SegmentedButton
                     size="small"
                     aria-label="Desglose de la distribución del saldo"
@@ -367,6 +370,24 @@ export default function Inicio() {
                       return next
                     }, { replace: true })}
                   />
+                  {vistaDistribucion === 'creditos' && (
+                    <SegmentedButton
+                      size="small"
+                      aria-label="Presentación de los créditos"
+                      options={[
+                        { value: 'tabla', label: 'Tabla', icon: 'table_rows' },
+                        { value: 'tarjetas', label: 'Tarjetas', icon: 'grid_view' },
+                      ]}
+                      value={presentacion}
+                      onChange={(v) => setSearchParams((prev) => {
+                        const next = new URLSearchParams(prev)
+                        if (v === 'tarjetas') next.set('presentacion', v)
+                        else next.delete('presentacion')
+                        next.set('periodo', periodoActual)
+                        return next
+                      }, { replace: true })}
+                    />
+                  )}
                 </div>
                 <div className={`${styles.tabla} ${vistaDistribucion === 'acreedores' ? styles.sinCol2Movil : ''}`}>
                   {vistaDistribucion === 'tipo' ? (
@@ -418,6 +439,15 @@ export default function Inicio() {
                   ) : (
                     // Misma información por crédito que el explorador de la deuda (columnas compartidas) + % del total y «Ver detalle».
                     <div>
+                      {presentacion === 'tarjetas' ? (
+                        <ul className="grid grid-cols-1 gap-3 px-0 pb-2 pt-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Créditos con saldo al corte">
+                          {ordenarFilas(filasCreditos, columnasInicio, ordenCreditos).map((f) => (
+                            <li key={f.credito.id} className="flex">
+                              <TarjetaCredito fila={f} corte={corteSaldo} porcentaje={f.porcentaje} href={conPeriodo(`/deuda/${f.credito.id}`, periodoActual)} />
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
                       <DataTable
                         caption="Créditos con saldo al corte"
                         columns={columnasInicio}
@@ -428,6 +458,7 @@ export default function Inicio() {
                         orden={ordenCreditos}
                         onOrdenChange={setOrdenCreditos}
                       />
+                      )}
                       <p className="flex flex-wrap justify-between gap-2 border-t border-outline-variant px-4 py-3 text-sm font-medium">
                         <span>Total · {filasCreditos.length} créditos con saldo</span>
                         <span className="tabular-nums">{formatCurrency(resumen.saldoAlCierre!)} · 100.0 %</span>

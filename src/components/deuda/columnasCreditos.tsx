@@ -17,6 +17,16 @@ export interface FilaCredito {
   estatus: EstatusCredito
 }
 
+/** Tasa al cierre: referencia + sobretasa vigente en el corte. */
+export const tasaAlCierre = (c: Credito, corte: string | null | undefined) => `${c.tasaReferenciaNombre} + ${formatPercent(corte ? sobretasaVigente(c.historialSobretasa, corte) : 0, 2)}`
+
+/** Disposiciones con importes en el prototipo frente a las registradas en el archivo fuente (no se inventan faltantes). */
+export function disposicionesTexto(c: Credito): string {
+  const registradas = disposicionesConRegistro(c).filas.length
+  const conDatos = c.disposiciones.length
+  return conDatos === registradas ? `${conDatos}` : `${conDatos} de ${registradas}`
+}
+
 export function columnasCreditosDeuda({ corte, mostrarBanco = true }: { corte: string | null | undefined; mostrarBanco?: boolean }): Column<FilaCredito>[] {
 return [
   {
@@ -68,7 +78,7 @@ return [
     header: 'Tasa al cierre',
     hideBelow: 'medium',
     sortValue: (r) => (corte ? sobretasaVigente(r.credito.historialSobretasa, corte) : 0),
-    render: (r) => `${r.credito.tasaReferenciaNombre} + ${formatPercent(corte ? sobretasaVigente(r.credito.historialSobretasa, corte) : 0, 2)}`,
+    render: (r) => tasaAlCierre(r.credito, corte),
   },
   {
     key: 'vencimiento',
