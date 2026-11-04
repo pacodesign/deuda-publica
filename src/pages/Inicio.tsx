@@ -256,9 +256,9 @@ export default function Inicio() {
                 { id: 'capital', titulo: 'Amortizaciones de capital', ficha: 'amortizaciones-periodo', valor: resumen.flujos.capital, ref: flujosRef?.flujos.capital ?? null, consulta: 'Amortizaciones' },
                 { id: 'intereses', titulo: 'Intereses pagados', ficha: 'intereses-periodo', valor: resumen.flujos.intereses, ref: flujosRef?.flujos.intereses ?? null, consulta: 'Intereses' },
               ].map((f) => (
-                <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`}>
+                <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`} className={styles.kpiTonal}>
                   <div className="flex items-center gap-1">
-                    <Text variant="title-small" color="on-surface-variant" as="h3" id={`titulo-${f.id}`}>
+                    <Text variant="title-small" as="h3" id={`titulo-${f.id}`} className={styles.textoTonal}>
                       {f.titulo}
                     </Text>
                     <FichaBoton fichaId={f.ficha} presentacion="dialogo" />
@@ -267,7 +267,7 @@ export default function Inicio() {
                     <ContadorMoneda valor={f.valor} periodoEntrada={periodoEntrada} periodoActual={periodoActual} />
                     <span className={styles.unidad}>MXN</span>
                   </p>
-                  <Text variant="body-small" color="on-surface-variant" as="div">
+                  <Text variant="body-small" as="div" className={styles.textoTonal}>
                     Pagado de {etiquetaFlujos}
                     {compararAnioAnterior && (
                       <>

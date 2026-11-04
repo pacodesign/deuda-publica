@@ -55,6 +55,15 @@
   color: var(--md-sys-color-on-surface);
 }
 
+/* Nivel 2: flujos del periodo en un tono más claro del guinda (primary-container); el saldo total conserva el principal. */
+.kpiTonal.kpiTonal {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.kpiTonal .textoTonal { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 82%, var(--md-sys-color-primary-container)); }
+.kpiTonal .cifraSecundaria,
+.kpiTonal .unidad { color: var(--md-sys-color-on-primary-container); }
+
 .cifraSecundaria {
   display: flex;
   flex-wrap: wrap;
