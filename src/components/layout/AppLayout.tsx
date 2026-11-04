@@ -138,28 +138,35 @@ export function AppLayout() {
       <main id="contenido" ref={mainRef} tabIndex={-1} className={styles.main}>
         {/* La entrada se reinicia por página, no al cambiar filtros o periodo en la URL. */}
         <div key={pathname} className={styles.contenido}>
-          <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
-            {ruta.length > 0 && <Breadcrumbs items={ruta} className={styles.migas} />}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Text variant="headline-small" as="h1">
-                {titulo}
-              </Text>
-              <UniversoTag universo={universoDeRuta(pathname)} />
-            </div>
-            {/* Corte de consulta (periodo compartido) vs corte de sistema (último cargado): nunca se presentan como la misma fecha. */}
-            <Text variant="body-medium" color="on-surface-variant">
-              {usoPeriodo === 'compartido' ? (
-                <>
-                  Periodo consultado: <strong className="font-medium text-on-surface">{etiquetaPeriodo(periodo)}</strong> · último corte cargado:{' '}
-                  {corte?.label.toLowerCase()}
-                </>
-              ) : (
-                <>
-                  {usoPeriodo} · último corte cargado: {corte?.label.toLowerCase()}
-                </>
-              )}
+          {pathname === '/' ? (
+            // Inicio: sin título visible, universo ni periodo (la página ya los muestra en su contenido). El h1 queda para lectores de pantalla.
+            <Text variant="headline-small" as="h1" className="ds-visually-hidden">
+              {titulo}
             </Text>
-          </div>
+          ) : (
+            <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
+              {ruta.length > 0 && <Breadcrumbs items={ruta} className={styles.migas} />}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Text variant="headline-small" as="h1">
+                  {titulo}
+                </Text>
+                <UniversoTag universo={universoDeRuta(pathname)} />
+              </div>
+              {/* Corte de consulta (periodo compartido) vs corte de sistema (último cargado): nunca se presentan como la misma fecha. */}
+              <Text variant="body-medium" color="on-surface-variant">
+                {usoPeriodo === 'compartido' ? (
+                  <>
+                    Periodo consultado: <strong className="font-medium text-on-surface">{etiquetaPeriodo(periodo)}</strong> · último corte cargado:{' '}
+                    {corte?.label.toLowerCase()}
+                  </>
+                ) : (
+                  <>
+                    {usoPeriodo} · último corte cargado: {corte?.label.toLowerCase()}
+                  </>
+                )}
+              </Text>
+            </div>
+          )}
           <div className={styles.pagina}>
             <Outlet />
           </div>
