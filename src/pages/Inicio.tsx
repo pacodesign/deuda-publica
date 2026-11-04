@@ -299,6 +299,11 @@ export default function Inicio() {
                 title={<span id="titulo-acreedor">{vistaDistribucion === 'acreedores' ? 'Por acreedor' : 'Por crédito'}</span>}
                 headingLevel={3}
                 subtitle={vistaDistribucion === 'acreedores' ? 'Selecciona un acreedor para ver sus créditos' : 'Créditos con saldo al corte · selecciona uno para abrir su expediente'}
+                actions={
+                  <Button variant="tonal" size="small" trailingIcon="arrow_forward" href={conPeriodo('/deuda?vista=creditos', periodoActual)} aria-label="Ver detalle en el explorador de la deuda">
+                    Ver detalle
+                  </Button>
+                }
               >
                 <div className="px-4">
                   <SegmentedButton

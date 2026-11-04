@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { BentoGrid, Button, Chip, SegmentedButton, Tag, Text, TextField, Tile } from '@ds/index'
 import { repositorioSimulacion } from '@/data/simulacion/almacen'
+import { LogoBanco } from '@/components/ui/LogoBanco'
 import { estadoConfiguracion } from '@/data/simulacion/operacion'
 import { ETIQUETA_ESTADO_CONFIGURACION } from '@/data/simulacion/tipos'
 import { Select } from '@/components/ui/Select'
@@ -71,8 +72,8 @@ export default function ExploradorDeuda() {
   const estatus = filtro('estatus')
   const anio = filtro('anio')
   const busqueda = params.get('q') ?? ''
-  // Sin vista explícita: con un banco elegido se muestran sus créditos; si no, el resumen por banco.
-  const vista: Vista = (params.get('vista') as Vista) ?? (banco !== TODOS || busqueda ? 'creditos' : 'bancos')
+  // Sin vista explícita se muestran los créditos; el resumen por banco se elige con ?vista=bancos.
+  const vista: Vista = params.get('vista') === 'bancos' ? 'bancos' : 'creditos'
   const ordenCreditos = ordenDesdeTexto(params.get('orden')) ?? { columnId: 'saldo', direction: 'desc' as const }
   const ordenBancos = ordenDesdeTexto(params.get('ordenBancos')) ?? { columnId: 'saldo', direction: 'desc' as const }
 
@@ -117,10 +118,13 @@ export default function ExploradorDeuda() {
       header: 'Crédito',
       sortValue: (r) => r.credito.nombre,
       render: (r) => (
-        <span className="flex max-w-[10.5rem] flex-col whitespace-normal">
-          <span>{r.credito.nombre}</span>
-          <span className="text-xs font-normal text-on-surface-variant">
-            {r.credito.srpu}
+        <span className="flex items-center gap-2">
+          <LogoBanco acreedor={r.credito.acreedor} />
+          <span className="flex max-w-[10.5rem] flex-col whitespace-normal">
+            <span>{r.credito.nombre}</span>
+            <span className="text-xs font-normal text-on-surface-variant">
+              {r.credito.srpu}
+            </span>
           </span>
         </span>
       ),
@@ -193,7 +197,17 @@ export default function ExploradorDeuda() {
 
   type FilaBanco = (typeof resumenBancos)[number]
   const columnasBancos: Column<FilaBanco>[] = [
-    { key: 'banco', header: 'Banco', sortValue: (b) => b.acreedor, render: (b) => b.acreedor },
+    {
+      key: 'banco',
+      header: 'Banco',
+      sortValue: (b) => b.acreedor,
+      render: (b) => (
+        <span className="flex items-center gap-2">
+          <LogoBanco acreedor={b.acreedor} />
+          {b.acreedor}
+        </span>
+      ),
+    },
     { key: 'tipo', header: 'Tipo de banca', sortValue: (b) => b.categoria, render: (b) => b.categoria, hideBelow: 'medium' },
     { key: 'creditos', header: 'Créditos con saldo', align: 'right', sortValue: (b) => b.creditos.filter((c) => !c.liquidado).length, render: (b) => b.creditos.filter((c) => !c.liquidado).length },
     { key: 'saldo', header: corte ? `Saldo al cierre de ${mesMin(corte)}` : 'Saldo', align: 'right', sortValue: (b) => b.saldo, render: (b) => formatCurrency(b.saldo) },
