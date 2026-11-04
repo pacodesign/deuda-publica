@@ -126,7 +126,7 @@ function DetalleCalculo({ r }: { r: Extract<ResultadoCalculo, { estado: 'calcula
         <span>
           <span className="font-medium">Regla:</span> {r.regla.descripcion} (versión {r.regla.version})
         </span>
-        <code className="block overflow-x-auto rounded-nested bg-surface-container-high px-3 py-2 text-xs">{r.regla.formulaExcel}</code>
+        <code className="block overflow-x-auto rounded-nested bg-surface-container-high px-3 py-2 text-xs">{'formulaExcel' in r.regla ? r.regla.formulaExcel : r.regla.formula}</code>
         <span>
           <span className="font-medium">Redondeo:</span> {r.regla.redondeo.funcion}(…, {r.regla.redondeo.decimales}), {r.regla.redondeo.modo}. {r.regla.redondeo.momento}
         </span>

@@ -12,7 +12,7 @@ import { congelar } from './canonico'
 import { ID_BX120_DOCUMENTAL } from './identidades'
 import { REGLA_INTERESES_BX120 } from './reglas'
 import { TIIE_DOCUMENTAL, SOBRETASAS_DOCUMENTALES } from './tasas'
-import type { ContextoFinanciero, InsumoBancario, InsumoFinanciero, ReglaFinanciera, Unidad } from './tipos'
+import type { ContextoFinanciero, InsumoBancario, InsumoFinanciero, ReglaDocumental, Unidad } from './tipos'
 
 export interface CasoDocumental {
   id: string
@@ -23,7 +23,7 @@ export interface CasoDocumental {
   /** Número de disposición como aparece en el registro de hojas del prototipo (expediente.ts). */
   disposicion: string
   periodoOperativo: string
-  regla: ReglaFinanciera
+  regla: ReglaDocumental
   estado: {
     inicio: InsumoFinanciero
     fin: InsumoFinanciero

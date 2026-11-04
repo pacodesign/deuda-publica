@@ -17,6 +17,7 @@
  */
 import { congelar } from '../calculo/canonico'
 import { canonicoSnapshot, verificarSnapshot, type SnapshotComparativo } from '../calculo/snapshot'
+import type { Naturaleza } from '../calculo/tipos'
 import {
   AUTOR_LOCAL,
   ESQUEMAS_EVENTO_LEGIBLES,
@@ -213,7 +214,18 @@ interface Carga extends EstadoHistorial {
   ocupadosEvento: Set<string>
 }
 
-export function crearRepositorioHistorial(almacen: Almacen | null, reloj: () => Date = () => new Date()): RepositorioHistorial {
+/**
+ * Naturalezas que admite cada historial. El historial técnico de IT04 (documental y operación) y el de la
+ * simulación DEMO (IT07) viven en claves distintas y cada uno rechaza las versiones del otro universo: una
+ * versión de simulación nunca aparece en el historial ni en los reportes documentales, y viceversa.
+ */
+export const NATURALEZAS_HISTORIAL_TECNICO: readonly Naturaleza[] = ['documental', 'operacion']
+
+export function crearRepositorioHistorial(
+  almacen: Almacen | null,
+  reloj: () => Date = () => new Date(),
+  naturalezas: readonly Naturaleza[] = NATURALEZAS_HISTORIAL_TECNICO,
+): RepositorioHistorial {
   let enMemoria = ''
   const io: Almacen = almacen ?? { leer: () => enMemoria || null, escribir: (t) => (enMemoria = t) }
   const persistente = almacen !== null
@@ -280,7 +292,8 @@ export function crearRepositorioHistorial(almacen: Almacen | null, reloj: () => 
         continue
       }
       const v = validarVersion(raw)
-      if ('ok' in v) validas.set(v.ok.id, v.ok)
+      if ('ok' in v && !naturalezas.includes(v.ok.naturaleza)) problemaVersion(raw, `Versión de naturaleza «${v.ok.naturaleza}» en un historial que no la admite: no se usa.`, 'registro-invalido')
+      else if ('ok' in v) validas.set(v.ok.id, v.ok)
       else problemaVersion(raw, v.problema, v.tipo ?? 'registro-invalido')
     }
     // Versiones: relaciones (hasta estabilizar: excluir una versión puede invalidar a la siguiente).
@@ -485,6 +498,7 @@ export function crearRepositorioHistorial(almacen: Almacen | null, reloj: () => 
       const evidenciaInvalida = validarLista(referencias)
       if (evidenciaInvalida) return { estado: 'rechazada', motivo: `Evidencia no válida: ${evidenciaInvalida}` }
       const s = verificado.snapshot
+      if (!naturalezas.includes(s.naturaleza)) return { estado: 'rechazada', motivo: `Este historial no admite versiones de naturaleza «${s.naturaleza}».` }
       const casoId = casoIdDe(s.contexto)
       const contenidoCanonico = canonicoSnapshot(s)
       const c = cargar()
@@ -541,6 +555,7 @@ export function crearRepositorioHistorial(almacen: Almacen | null, reloj: () => 
     },
 
     registrarObservacion(o) {
+      if (!naturalezas.some((n) => o.casoId.startsWith(`${n}|`))) return { estado: 'rechazada', motivo: 'El caso no pertenece a este historial.' }
       const descripcion = o.descripcion.trim()
       if (descripcion.length < 3) return { estado: 'rechazada', motivo: 'Escribe una descripción de la observación.' }
       if (descripcion.length > 2000) return { estado: 'rechazada', motivo: 'La observación supera 2000 caracteres.' }

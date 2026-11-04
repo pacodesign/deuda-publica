@@ -3,11 +3,11 @@
  * hoja, fila y celdas. Cada regla tiene un alcance cerrado: no se extrapola a otros créditos, hojas ni
  * filas (la base 360 y la convención de días no son constantes globales).
  */
-import type { ReglaFinanciera } from './tipos'
+import type { ReglaDocumental } from './tipos'
 import { congelar } from './canonico'
 import { ID_BX120_DOCUMENTAL } from './identidades'
 
-export const REGLA_INTERESES_BX120: ReglaFinanciera = congelar({
+export const REGLA_INTERESES_BX120: ReglaDocumental = congelar({
   id: 'intereses-ordinarios-bx120',
   version: 1,
   tipo: 'intereses-ordinarios',
@@ -31,10 +31,10 @@ export const REGLA_INTERESES_BX120: ReglaFinanciera = congelar({
   estadoVerificacion: 'verificada-en-archivo',
 })
 
-export const REGLAS: ReglaFinanciera[] = [REGLA_INTERESES_BX120]
+export const REGLAS: ReglaDocumental[] = [REGLA_INTERESES_BX120]
 
 /** Regla verificada para una ubicación documental exacta, o null (la operación queda bloqueada). */
-export function reglaPara(identidadDocumentalId: string | null, hoja: string, fila: number): ReglaFinanciera | null {
+export function reglaPara(identidadDocumentalId: string | null, hoja: string, fila: number): ReglaDocumental | null {
   if (!identidadDocumentalId) return null
   return (
     REGLAS.find(

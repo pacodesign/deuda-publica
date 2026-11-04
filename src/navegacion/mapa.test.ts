@@ -11,18 +11,26 @@ const NOMBRES: ResolutorNombres = {
 /** Rutas declaradas en App.tsx, con un ejemplo concreto para cada parámetro. */
 function rutasDeLaApp(): string[] {
   return [...app.matchAll(/path="([^"]+)"/g)].map((m) =>
-    m[1].replace(':creditoId', 'bbva-806').replace(':disposicionId', 'd1').replace(':reporteId', 'formato-02').replace(':id', 'composicion-banca'),
+    m[1].replace(':creditoId', 'bbva-806').replace(':disposicionId', 'd1').replace(':reporteId', 'formato-02').replace(':id', 'composicion-banca').replace(':demoId', 'DEMO-CRED-001'),
   )
 }
 
 describe('mapa de navegación', () => {
   it('cada ruta de la app tiene título y destino de menú (ninguna queda fuera de la arquitectura)', () => {
     const rutas = rutasDeLaApp()
-    expect(rutas.length).toBe(20)
+    expect(rutas.length).toBe(24) // 20 + 4 de la simulación DEMO (IT07)
     for (const r of rutas) {
       expect(tituloDeRuta(r), r).not.toBe('Deuda Pública')
       expect(grupoDeDestino(destinoActivo(r)), r).toBeDefined()
     }
+  })
+
+  it('IT07 · rutas DEMO: títulos propios, sin universo de deuda y migas hacia el expediente DEMO', () => {
+    expect(tituloDeRuta('/deuda/demo/DEMO-CRED-001')).toBe('Expediente DEMO')
+    expect(tituloDeRuta('/deuda/demo/DEMO-CRED-001/operacion-mensual')).toBe('Operación mensual · simulación DEMO')
+    const m = migas('/deuda/demo/DEMO-CRED-001/reporte', '', { ...NOMBRES, creditoDemo: (id) => (id === 'DEMO-CRED-001' ? { nombre: 'Crédito DEMO 001' } : undefined) })
+    expect(m.map((x) => x.label).slice(-3)).toEqual(['Créditos DEMO (simulación)', 'Crédito DEMO 001', 'Reporte de simulación'])
+    expect(migas('/deuda/demo/OTRO', '', NOMBRES).at(-1)!.label).toBe('Crédito DEMO no encontrado')
   })
 
   it('cada destino del menú apunta a una ruta existente', () => {

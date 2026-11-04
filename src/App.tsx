@@ -19,6 +19,10 @@ import ReporteEjecutivo from '@/pages/reportes/ReporteEjecutivo'
 import VistaSeccion from '@/pages/reportes/VistaSeccion'
 import ReporteOperacionMensual from '@/pages/reportes/ReporteOperacionMensual'
 import Cargas from '@/pages/Cargas'
+import NuevoCreditoDemo from '@/pages/simulacion/NuevoCreditoDemo'
+import ExpedienteDemo from '@/pages/simulacion/ExpedienteDemo'
+import OperacionDemo from '@/pages/simulacion/OperacionDemo'
+import ReporteDemo from '@/pages/simulacion/ReporteDemo'
 
 export default function App() {
   return (
@@ -28,6 +32,10 @@ export default function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/composicion" element={<Composicion />} />
           <Route path="/deuda" element={<ExploradorDeuda />} />
+          <Route path="/deuda/demo/nuevo" element={<NuevoCreditoDemo />} />
+          <Route path="/deuda/demo/:demoId" element={<ExpedienteDemo />} />
+          <Route path="/deuda/demo/:demoId/operacion-mensual" element={<OperacionDemo />} />
+          <Route path="/deuda/demo/:demoId/reporte" element={<ReporteDemo />} />
           <Route path="/deuda/:creditoId" element={<DetalleCredito />} />
           <Route path="/deuda/:creditoId/operacion-mensual" element={<OperacionMensual />} />
           <Route path="/deuda/:creditoId/:disposicionId" element={<DetalleDisposicion />} />

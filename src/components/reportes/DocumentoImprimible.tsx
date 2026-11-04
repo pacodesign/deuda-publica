@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { MetadatosReporte } from '@/utils/excel'
+import { LEYENDA_SIMULACION } from '@/data/simulacion/tipos'
 import { ENCABEZADO_GOBIERNO, ENCABEZADO_SAFIN, ESPACIOS_LOGOTIPO, FIRMA_PENDIENTE, LEYENDA_BORRADOR } from '@/data/reportes/plantilla'
 
 /**
@@ -9,26 +10,30 @@ import { ENCABEZADO_GOBIERNO, ENCABEZADO_SAFIN, ESPACIOS_LOGOTIPO, FIRMA_PENDIEN
 export function DocumentoImprimible({
   meta,
   orientacion = 'vertical',
+  simulacion = false,
   children,
 }: {
   meta: MetadatosReporte
   orientacion?: 'vertical' | 'horizontal'
+  /** Simulación DEMO (IT07): sin encabezado institucional ni espacios de logotipos; leyenda de simulación. */
+  simulacion?: boolean
   children: ReactNode
 }) {
-  const firmantes = meta.firmantes ?? []
+  const leyenda = simulacion ? LEYENDA_SIMULACION : LEYENDA_BORRADOR
+  const firmantes = simulacion ? [] : (meta.firmantes ?? [])
   const notas = meta.notasMetodologicas ?? []
   return (
     <article className="documento-imprimible ds-papel relative mx-auto w-full max-w-[1100px] rounded-tile bg-tile p-8 shadow-ds-1 max-sm:p-4">
       {/* Márgenes de página con leyenda y numeración (Chrome imprime los recuadros de margen de @page). */}
       <style>{`@page { size: letter ${orientacion === 'horizontal' ? 'landscape' : 'portrait'}; margin: 14mm 12mm 16mm;
-        @bottom-left { content: "${LEYENDA_BORRADOR} · ${meta.titulo.replace(/"/g, '')}"; font-size: 8px; color: var(--md-sys-color-primary, #9F2241); }
+        @bottom-left { content: "${leyenda} · ${meta.titulo.replace(/"/g, '')}"; font-size: 8px; color: var(--md-sys-color-primary, #9F2241); }
         @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 8px; color: var(--md-sys-color-on-surface-variant, #53565A); } }`}</style>
       <div className="marca-agua" aria-hidden>
-        <span>{LEYENDA_BORRADOR}</span>
+        <span>{simulacion ? 'SIMULACIÓN' : LEYENDA_BORRADOR}</span>
       </div>
 
       <header className="relative flex flex-wrap items-start gap-4 border-b-2 border-primary pb-4">
-        <div className="flex shrink-0 gap-2">
+        {!simulacion && <div className="flex shrink-0 gap-2">
           {ESPACIOS_LOGOTIPO.map((l) => (
             <div key={l} className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-outline-variant px-1.5 text-center text-[8.5px] leading-tight text-on-surface-variant">
               {l}
@@ -36,13 +41,19 @@ export function DocumentoImprimible({
               pendiente de autorización
             </div>
           ))}
-        </div>
+        </div>}
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-on-surface">{ENCABEZADO_GOBIERNO}</p>
-          <p className="text-[11px] uppercase tracking-wide text-on-surface-variant">{ENCABEZADO_SAFIN}</p>
+          {simulacion ? (
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-on-surface">Prototipo Deuda Pública · simulación operativa DEMO</p>
+          ) : (
+            <>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-on-surface">{ENCABEZADO_GOBIERNO}</p>
+              <p className="text-[11px] uppercase tracking-wide text-on-surface-variant">{ENCABEZADO_SAFIN}</p>
+            </>
+          )}
           <h1 className="mt-1.5 text-base font-semibold text-on-surface">{meta.titulo}</h1>
         </div>
-        <span className="shrink-0 rounded border border-primary px-2 py-1 text-[11px] font-bold tracking-wide text-primary">{LEYENDA_BORRADOR}</span>
+        <span className="shrink-0 rounded border border-primary px-2 py-1 text-[11px] font-bold tracking-wide text-primary">{leyenda}</span>
       </header>
 
       <dl className="relative mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:grid-cols-3">
@@ -94,8 +105,9 @@ export function DocumentoImprimible({
       )}
 
       <footer className="relative mt-8 border-t border-outline-variant pt-2 text-[10px] text-on-surface-variant">
-        Documento generado por el prototipo Deuda Pública · {LEYENDA_BORRADOR}: no sustituye la información validada por SAFIN. Sin logotipos,
-        firmas ni autorizaciones; el origen de las cifras se indica en las advertencias.
+        {simulacion
+          ? `Documento generado por el prototipo Deuda Pública · ${LEYENDA_SIMULACION}. Crédito, contrato, tasas y solicitudes hipotéticos: no es un reporte institucional ni oficial.`
+          : `Documento generado por el prototipo Deuda Pública · ${LEYENDA_BORRADOR}: no sustituye la información validada por SAFIN. Sin logotipos, firmas ni autorizaciones; el origen de las cifras se indica en las advertencias.`}
       </footer>
     </article>
   )

@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Badge, Breadcrumbs, Button, Drawer, Icon, IconButton, NavigationList, Tag, Text } from '@ds/index'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, REPORTES, creditoPorId, disposicionPorId } from '@/data'
+import { repositorioSimulacion } from '@/data/simulacion/almacen'
 import { hrefExplorador } from '@/navegacion/contexto'
 import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, universoDeRuta, usoPeriodoDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
 import { UniversoTag } from '@/components/ui/Universo'
@@ -16,6 +17,7 @@ const NOMBRES: ResolutorNombres = {
   credito: (id) => creditoPorId(id),
   disposicion: (c, d) => disposicionPorId(c, d).disposicion,
   reporte: (id) => REPORTES.find((r) => r.id === id)?.nombre,
+  creditoDemo: (id) => repositorioSimulacion().estado().creditos.find((c) => c.id === id),
   explorador: hrefExplorador,
 }
 

@@ -129,6 +129,19 @@ function describir(campo: string, anterior: string, nuevo: string): Omit<Cambio,
   if (campo === 'comparacion.diferencia') return { etiqueta: 'Diferencia (Estado − Banco)', tipo: 'diferencia', impacto: `La diferencia cambió de ${anterior} a ${nuevo}.` }
   if (campo === 'comparacion.signo') return { etiqueta: 'Signo de la diferencia', tipo: 'diferencia', impacto: 'Cambia el signo de la diferencia.' }
   if (campo.startsWith('comparacion.')) return { etiqueta: `Comparación · ${campo.slice(12) === 'estado' ? 'estado' : 'motivo'}`, tipo: 'estado-calculo', impacto: 'Cambia si la comparación está disponible o por qué no.' }
+  if (campo.startsWith('simulacion.')) {
+    const et: Record<string, [string, string]> = {
+      'simulacion.capitalPrevisto': ['Capital previsto (calendario DEMO)', 'Cambia el capital previsto por el calendario DEMO.'],
+      'simulacion.saldoProyectado': ['Saldo proyectado', 'Cambia el saldo proyectado del periodo.'],
+      'simulacion.versionContrato': ['Versión contractual DEMO aplicada', 'Cambia la versión contractual de las condiciones aplicadas.'],
+      'simulacion.solicitudId': ['Solicitud bancaria simulada', 'Se usó otra versión de la solicitud bancaria simulada.'],
+      'simulacion.tasaReferenciaId': ['Tasa del catálogo simulado', 'Se usó otra tasa (o versión) del catálogo simulado.'],
+      'simulacion.comparacionCapital.diferencia': ['Diferencia de capital (Estado − Banco)', `La diferencia de capital cambió de ${anterior} a ${nuevo}.`],
+    }
+    const x = et[campo]
+    if (x) return { etiqueta: x[0], tipo: campo.includes('comparacionCapital') ? 'diferencia' : 'resultado-estado', impacto: x[1] }
+    return { etiqueta: `Simulación · ${campo.slice(11)}`, tipo: 'otros', impacto: 'Cambia un dato de la simulación DEMO.' }
+  }
   if (campo === 'limitaciones') return { etiqueta: 'Limitaciones', tipo: 'limitaciones', impacto: 'Cambian las limitaciones declaradas.' }
   return { etiqueta: campo, tipo: 'otros', impacto: 'Cambio en un campo del snapshot.' }
 }
@@ -143,14 +156,15 @@ const GRUPOS: [string, (c: string) => boolean][] = [
   ['Capital solicitado por el banco', (c) => c.startsWith('insumosBanco.capital')],
   ['Diferencia', (c) => c.startsWith('comparacion')],
   ['Limitaciones', (c) => c === 'limitaciones'],
+  ['Simulación DEMO (capital, saldo y procedencia)', (c) => c.startsWith('simulacion.')],
 ]
 
 function incompatibilidad(a: SnapshotComparativo, b: SnapshotComparativo): string | null {
   const x = a.contexto
   const y = b.contexto
-  if (x.naturaleza !== y.naturaleza) return 'Las versiones son de distinta naturaleza (caso documental frente a operación del prototipo): no se comparan.'
+  if (x.naturaleza !== y.naturaleza) return 'Las versiones son de distinta naturaleza (caso documental, operación del prototipo o simulación DEMO): no se comparan.'
   if (x.naturaleza === 'documental' && x.identidadDocumentalId !== y.identidadDocumentalId) return 'Las versiones pertenecen a financiamientos documentales distintos.'
-  if (x.naturaleza === 'operacion' && x.creditoId !== y.creditoId) return 'Las versiones pertenecen a créditos distintos.'
+  if (x.naturaleza !== 'documental' && x.creditoId !== y.creditoId) return 'Las versiones pertenecen a créditos distintos.'
   if (x.disposicion !== y.disposicion) return 'Las versiones pertenecen a disposiciones distintas.'
   if (x.periodoOperativo !== y.periodoOperativo) return 'Las versiones pertenecen a periodos operativos distintos.'
   return null

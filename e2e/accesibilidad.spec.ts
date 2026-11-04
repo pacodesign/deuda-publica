@@ -85,3 +85,51 @@ for (const [ancho, alto] of [
     await expect(page.locator('section[aria-labelledby="rep-detalle"]')).toContainText('$482,095.74')
   })
 }
+
+// ---------- IT07 · pantallas de la simulación DEMO ----------
+
+async function demoOperada(page: Page) {
+  await page.goto('/#/deuda/demo/nuevo')
+  await page.getByRole('button', { name: /Cargar escenario DEMO-CRED-001/ }).click()
+  await page.goto('/#/deuda/demo/DEMO-CRED-001/operacion-mensual?disposicion=D1&mes=2026-02')
+  const s = page.locator('section[aria-label="Solicitud bancaria"]')
+  await s.getByLabel('Intereses solicitados (MXN)').fill('80083.33')
+  await s.getByLabel('Capital solicitado (MXN)').fill('1000000.00')
+  await s.getByRole('button', { name: 'Registrar solicitud bancaria' }).click()
+  await page.getByRole('button', { name: 'Calcular intereses y capital' }).click()
+  await page.locator('section[aria-label="Historial y revisiones"]').getByRole('button', { name: 'Guardar versión técnica' }).click()
+}
+
+test('A11Y-03 · axe sin violaciones graves o críticas en las pantallas DEMO', async ({ page }) => {
+  await page.goto('/#/deuda/demo/nuevo')
+  const graves: string[] = []
+  const revisar = async (nombre: string) => {
+    const v = await auditar(page, nombre)
+    graves.push(...v.filter((x) => x.impact === 'critical' || x.impact === 'serious').map((x) => `${nombre}: ${x.id} (${x.nodes.length})`))
+  }
+  await revisar('demo-nuevo')
+  await demoOperada(page)
+  await revisar('demo-operacion')
+  await page.goto('/#/deuda/demo/DEMO-CRED-001')
+  await revisar('demo-expediente')
+  await page.goto('/#/deuda/demo/DEMO-CRED-001/reporte')
+  await revisar('demo-reporte')
+  expect(graves).toEqual([])
+})
+
+for (const [ancho, alto] of [
+  [360, 780],
+  [768, 1024],
+  [1440, 1000],
+] as const) {
+  test(`RESP-DEMO · ${ancho}px: sin desbordamiento horizontal en expediente, operación y reporte DEMO`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: alto })
+    await demoOperada(page)
+    await sinDesbordamiento(page)
+    await page.goto('/#/deuda/demo/DEMO-CRED-001')
+    await sinDesbordamiento(page)
+    await page.goto('/#/deuda/demo/DEMO-CRED-001/reporte')
+    await sinDesbordamiento(page)
+    await expect(page.locator('article.documento-imprimible')).toContainText('$80,083.33')
+  })
+}

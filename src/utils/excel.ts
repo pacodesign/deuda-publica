@@ -12,6 +12,7 @@ import type { Formato02, FilaCreditoF02, TotalesF02 } from '@/data/reportes/form
 import type { Formato01 } from '@/data/reportes/formato01'
 import { ETIQUETA_ELEGIBILIDAD, type ModeloReporteOperacion } from '@/data/reportes/operacion/modelo'
 import { ETIQUETA_CORRESPONDENCIA, ETIQUETA_NIVEL, type FilaConciliacion } from '@/data/reportes/operacion/conciliacion'
+import { ETIQUETA_EXCEPCION, ETIQUETA_REVISION, type ModeloReporteDemo } from '@/data/simulacion/reporte'
 
 /** Imagen de una gráfica (PNG en data URL) para insertarla bajo su tabla. */
 export interface ImagenGrafica {
@@ -433,6 +434,79 @@ export async function construirLibroOperacionMensual(meta: MetadatosReporte, m: 
   encabezadoHoja(conc, 'MATRIZ DE CONCILIACIÓN DISPONIBLE (no es una conciliación)')
   filaSegura(conc, cc, true)
   for (const x of matriz) filaSegura(conc, [x.concepto, x.fuenteOperativa, x.fuenteDocumental, x.maestro, x.contable, x.formato01, x.formato02, ETIQUETA_CORRESPONDENCIA[x.estado], ETIQUETA_NIVEL[x.nivel], x.limitacion, x.validacionRequerida])
+  return wb
+}
+
+/**
+ * Libro del reporte de simulación DEMO (IT07). Sale solo del modelo del reporte (el mismo de pantalla y PDF):
+ * no recalcula. Sin encabezados institucionales: cada hoja dice «SIMULACIÓN — DATOS HIPOTÉTICOS — NO OFICIAL».
+ */
+export async function construirLibroSimulacion(m: ModeloReporteDemo, generado: string): Promise<Workbook> {
+  const ExcelJS = (await import('exceljs')).default
+  const wb = new ExcelJS.Workbook()
+  wb.creator = 'Prototipo Deuda Pública · simulación DEMO'
+  wb.title = `${m.leyenda} · ${m.credito.id}`
+  const importe = (v: string | null) => ({ importe: v })
+  const cabecera = (ws: Worksheet, titulo: string) => {
+    ws.addRow(['PROTOTIPO DEUDA PÚBLICA · SIMULACIÓN OPERATIVA DEMO']).font = { bold: true }
+    ws.addRow([m.leyenda]).font = { bold: true, color: { argb: 'FF9F2241' } }
+    ws.addRow([titulo]).font = { bold: true, size: 12 }
+    ws.addRow([])
+  }
+  const resumen = wb.addWorksheet('Resumen')
+  resumen.columns = [{ width: 52 }, { width: 24 }, { width: 70 }]
+  cabecera(resumen, 'RESUMEN DE LA SIMULACIÓN')
+  ;[
+    ['Crédito DEMO', `${m.credito.id} · ${m.credito.nombre}`],
+    ['Acreedor (hipotético)', m.credito.acreedor],
+    ['Periodos', `${m.desde} a ${m.hasta}`],
+    ['Versión contractual DEMO vigente', m.versionContrato === null ? 'Sin contrato' : `v${m.versionContrato}`],
+    ['Cobertura', `${m.cobertura.revisadas} de ${m.cobertura.total} periodo(s) con revisión guardada (${m.cobertura.estado})`],
+    ['Generado (hora local del navegador)', generado],
+  ].forEach((r) => filaSegura(resumen, r))
+  resumen.addRow([])
+  filaSegura(resumen, ['Concepto (MXN)', 'Importe', 'Base'], true)
+  const t = m.total
+  filaSegura(resumen, ['Intereses Estado · todos los periodos revisados', importe(t.interesesEstado), 'Suma de flujos del periodo'])
+  filaSegura(resumen, ['Intereses Estado · periodos comparables', importe(t.interesesEstadoComparables), `${t.comparablesIntereses} periodo(s) con solicitud comparable`])
+  filaSegura(resumen, ['Intereses Banco · periodos comparables', importe(t.interesesBanco), 'Solicitud bancaria simulada (no es pago)'])
+  filaSegura(resumen, ['Diferencia Estado − Banco · intereses', importe(t.diferenciaIntereses), 'Misma población que Estado y Banco comparables'])
+  filaSegura(resumen, ['Capital previsto (calendario DEMO)', importe(t.capitalPrevisto), 'Esquema de amortización configurado'])
+  filaSegura(resumen, ['Capital solicitado (comparable)', importe(t.capitalBanco), 'Solicitud bancaria simulada'])
+  filaSegura(resumen, ['Diferencia Estado − Banco · capital', importe(t.diferenciaCapital), ''])
+  filaSegura(resumen, ['Capital aplicado en la simulación', importe(t.capitalAplicado), 'Solo aplicaciones simuladas explícitas'])
+  for (const s of t.saldoFinal) filaSegura(resumen, [`Saldo final · ${s.disposicion}`, importe(s.valor), s.origen === 'escenario' ? 'Escenario (amortizaciones aplicadas)' : s.origen === 'proyectado' ? 'Proyectado (supuesto: aplicar la amortización prevista)' : 'No disponible'])
+  filaSegura(resumen, ['Saldo final del crédito (no es suma entre meses)', importe(t.saldoFinalCredito), ''])
+  resumen.addRow([])
+  m.advertencias.forEach((a) => filaSegura(resumen, ['Advertencia', a]))
+
+  const mensual = wb.addWorksheet('Mensual por disposición')
+  const cab = ['Disposición', 'Mes', 'Periodo', 'Inicio', 'Fin', 'Revisión', 'Versión técnica', 'Contrato DEMO', 'Regla', 'TIIE / tasa fija', 'Sobretasa', 'Tasa integrada', 'Saldo inicial', 'Intereses Estado', 'Intereses banco', 'Diferencia intereses', 'Capital previsto', 'Capital banco', 'Diferencia capital', 'Capital aplicado', 'Saldo posterior', 'Origen del saldo posterior']
+  mensual.columns = cab.map((_, i) => ({ width: i === 6 ? 56 : i === 21 ? 34 : 16 }))
+  cabecera(mensual, 'REPORTE MENSUAL POR DISPOSICIÓN')
+  filaSegura(mensual, cab, true)
+  for (const f of m.filas)
+    filaSegura(mensual, [
+      f.disposicion, f.mes, f.numero, f.inicio, f.fin, ETIQUETA_REVISION[f.revision], f.versionId, f.versionContrato === null ? null : `v${f.versionContrato}`, f.regla, f.tiie, f.sobretasa, f.tasaIntegrada,
+      importe(f.saldoInicial), importe(f.interesesEstado), importe(f.interesesBanco), importe(f.diferenciaIntereses), importe(f.capitalPrevisto), importe(f.capitalBanco), importe(f.diferenciaCapital), importe(f.capitalAplicado), importe(f.saldoPosterior),
+      f.saldoPosteriorOrigen === 'escenario' ? 'Escenario' : f.saldoPosteriorOrigen === 'proyectado' ? 'Proyectado (supuesto)' : null,
+    ])
+
+  const per = wb.addWorksheet('Consolidado de periodos')
+  const cp = ['Mes', 'Disposiciones revisadas', 'Saldo inicial', 'Capital previsto', 'Capital aplicado', 'Intereses Estado', 'Intereses banco', 'Diferencia intereses', 'Capital banco', 'Diferencia capital', 'Saldo posterior', 'Tasas']
+  per.columns = cp.map((_, i) => ({ width: i === 11 ? 30 : 18 }))
+  cabecera(per, 'CONSOLIDADO DE PERIODOS')
+  filaSegura(per, cp, true)
+  for (const p of m.periodos)
+    filaSegura(per, [p.mes, `${p.revisadas} de ${p.filas}`, importe(p.saldoInicial), importe(p.capitalPrevisto), importe(p.capitalAplicado), importe(p.interesesEstado), importe(p.interesesBanco), importe(p.diferenciaIntereses), importe(p.capitalBanco), importe(p.diferenciaCapital), importe(p.saldoPosterior), p.tasas])
+  filaSegura(per, ['Total (flujos)', '', '', importe(t.capitalPrevisto), importe(t.capitalAplicado), importe(t.interesesEstado), importe(t.interesesBanco), importe(t.diferenciaIntereses), importe(t.capitalBanco), importe(t.diferenciaCapital), '', 'Los saldos no se suman entre meses'], true)
+
+  const exc = wb.addWorksheet('Excepciones')
+  exc.columns = [{ width: 30 }, { width: 14 }, { width: 12 }, { width: 100 }]
+  cabecera(exc, 'RESUMEN DE EXCEPCIONES')
+  filaSegura(exc, ['Tipo', 'Disposición', 'Mes', 'Detalle'], true)
+  if (m.excepciones.length === 0) filaSegura(exc, ['Sin excepciones en el rango', '', '', ''])
+  for (const x of m.excepciones) filaSegura(exc, [ETIQUETA_EXCEPCION[x.tipo], x.disposicion, x.mes, x.detalle])
   return wb
 }
 

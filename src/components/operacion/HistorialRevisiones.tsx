@@ -6,7 +6,7 @@ import { InlineNotice } from '@/components/ui/States'
 import { construirSnapshot, type EntradaSnapshot } from '@/data/operacion/calculo/snapshot'
 import type { ContextoFinanciero } from '@/data/operacion/calculo/tipos'
 import { compararVersiones } from '@/data/operacion/historial/comparar'
-import { motivoNoGuardable, repositorioLocal, type EvidenciasVersion, type ResultadoGuardado } from '@/data/operacion/historial/repositorio'
+import { motivoNoGuardable, repositorioLocal, type EvidenciasVersion, type RepositorioHistorial, type ResultadoGuardado } from '@/data/operacion/historial/repositorio'
 import { AUTOR_LOCAL, ETIQUETA_OBSERVACION, casoIdDe, claveEvidencia, type EventoRevision, type ReferenciaEvidencia, type TipoObservacion, type VersionTecnica } from '@/data/operacion/historial/tipos'
 import { etiquetaFecha, formatearDiferencia, formatearImporte } from '@/utils/insumos'
 
@@ -189,7 +189,7 @@ function DetalleVersion({ v, versiones, eventos, evidencias, documento, onCerrar
             Versión v{v.version} · solo lectura
           </Text>
           <Text variant="body-small" color="on-surface-variant">
-            {s.naturaleza === 'documental' ? 'Referencia documental de prueba — no validada institucionalmente' : 'Operación del prototipo'} ·{' '}
+            {s.naturaleza === 'documental' ? 'Referencia documental de prueba — no validada institucionalmente' : s.naturaleza === 'simulacion' ? 'Simulación DEMO — datos hipotéticos, no oficial' : 'Operación del prototipo'} ·{' '}
             {s.contexto.disposicion} · {s.contexto.periodoOperativo} · guardada localmente el {fechaLocal(v.creadoEn)}
           </Text>
         </div>
@@ -202,7 +202,17 @@ function DetalleVersion({ v, versiones, eventos, evidencias, documento, onCerrar
         <Dato k="Intereses Estado" v={monto(s.resultadoEstado.valor)} />
         <Dato k="Intereses banco" v={s.insumosBanco.intereses.disponibilidad === 'disponible' ? monto(s.insumosBanco.intereses.valor) : `No disponible (${s.insumosBanco.intereses.disponibilidad})`} />
         <Dato k="Diferencia (Estado − Banco)" v={s.comparacion.diferencia ? formatearDiferencia(s.comparacion.diferencia) : `Comparación no disponible (${s.comparacion.motivo})`} />
-        <Dato k="Capital banco" v={<>{monto(s.insumosBanco.capital.valor)}<span className="block text-[11px] text-on-surface-variant">Sin validación independiente</span></>} />
+        <Dato k="Capital banco" v={<>{monto(s.insumosBanco.capital.valor)}{!s.simulacion && <span className="block text-[11px] text-on-surface-variant">Sin validación independiente</span>}</>} />
+        {s.simulacion && (
+          <>
+            <Dato k="Capital previsto (calendario DEMO)" v={monto(s.simulacion.capitalPrevisto)} />
+            <Dato k="Diferencia de capital (Estado − Banco)" v={s.simulacion.comparacionCapital.diferencia ? formatearDiferencia(s.simulacion.comparacionCapital.diferencia) : `Comparación no disponible (${s.simulacion.comparacionCapital.motivo})`} />
+            <Dato k="Saldo inicial del periodo" v={<>{monto(s.simulacion.saldoInicial.valor)}<span className="block text-[11px] text-on-surface-variant">{s.simulacion.saldoInicial.origen === 'monto-dispuesto' ? 'Monto dispuesto' : s.simulacion.saldoInicial.origen === 'aplicacion-simulada' ? `Aplicación simulada ${s.simulacion.saldoInicial.aplicacionId}` : 'No disponible'}</span></>} />
+            <Dato k="Saldo proyectado" v={<>{monto(s.simulacion.saldoProyectado)}<span className="block text-[11px] text-on-surface-variant">Supuesto: aplicar la amortización prevista</span></>} />
+            <Dato k="Versión contractual DEMO" v={`v${s.simulacion.versionContrato} (regla v${s.simulacion.procedencia.reglaIntereses}, sobretasa ${s.simulacion.procedencia.sobretasa === null ? 'no aplica' : `v${s.simulacion.procedencia.sobretasa}`}, calendario v${s.simulacion.procedencia.calendario}, amortización v${s.simulacion.procedencia.amortizacion})`} />
+            <Dato k="Periodo contractual" v={`${s.simulacion.periodo.numero} · ${etiquetaFecha(s.simulacion.periodo.inicio)} – ${etiquetaFecha(s.simulacion.periodo.fin)}`} />
+          </>
+        )}
       </dl>
 
       <div className="flex flex-col gap-1">
@@ -231,7 +241,8 @@ function DetalleVersion({ v, versiones, eventos, evidencias, documento, onCerrar
           <span>
             {r.id} · versión {r.version} · base {r.baseDias} · días {r.convencionDias}
           </span>
-          <code className="block overflow-x-auto rounded-nested bg-surface-container-high px-3 py-2 text-xs">{r.formulaExcel}</code>
+          <code className="block overflow-x-auto rounded-nested bg-surface-container-high px-3 py-2 text-xs">{'formulaExcel' in r ? r.formulaExcel : r.formula}</code>
+          {'fuenteConfiguracion' in r && <span>Configuración: {r.fuenteConfiguracion} · estado: simulada para demostración (no verificada en contrato real)</span>}
           <span>Redondeo: {r.redondeo.funcion}(…, {r.redondeo.decimales}), {r.redondeo.modo}. {r.redondeo.momento}</span>
           <span className="text-on-surface-variant">Evidencia: {r.evidencia.join(' · ')}</span>
           {s.contexto.ubicacionDocumental && (
@@ -356,7 +367,7 @@ function ComparadorVersiones({ a, b, onCerrar }: { a: VersionTecnica; b: Version
  * lectura, observaciones, bitácora y comparación. Todo vive en el almacenamiento local del navegador.
  * Ninguna acción aprueba, autoriza ni valida institucionalmente.
  */
-export function HistorialRevisiones({ contexto, entrada, documento, sinResultado }: {
+export function HistorialRevisiones({ contexto, entrada, documento, sinResultado, repositorio, onCambio }: {
   /** Contexto financiero del caso (identifica el historial aunque no haya cálculo). */
   contexto: ContextoFinanciero
   /** Entrada del snapshot actual, o null si todavía no se calculó. */
@@ -364,10 +375,17 @@ export function HistorialRevisiones({ contexto, entrada, documento, sinResultado
   documento: DocumentoSeleccionado | null
   /** Texto cuando no hay entrada (p. ej. "Calcula intereses para poder guardar una versión técnica."). */
   sinResultado?: string
+  /** Repositorio del historial; por omisión, el técnico local (documental y operación). La simulación DEMO usa el suyo. */
+  repositorio?: RepositorioHistorial
+  /** Aviso a la página tras guardar una versión, observación o evidencia (para refrescar lo que dependa del historial). */
+  onCambio?: () => void
 }) {
-  const repo = repositorioLocal()
+  const repo = repositorio ?? repositorioLocal()
   const [, setTick] = useState(0)
-  const refrescar = () => setTick((t) => t + 1)
+  const refrescar = () => {
+    setTick((t) => t + 1)
+    onCambio?.()
+  }
   const [params, setParams] = useSearchParams()
   const [motivo, setMotivo] = useState('')
   const [aviso, setAviso] = useState<{ tono: 'success' | 'error' | 'info'; texto: string } | null>(null)

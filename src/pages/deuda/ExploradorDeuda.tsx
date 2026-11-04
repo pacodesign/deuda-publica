@@ -1,6 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { BentoGrid, Button, Chip, SegmentedButton, Text, TextField, Tile } from '@ds/index'
+import { BentoGrid, Button, Chip, SegmentedButton, Tag, Text, TextField, Tile } from '@ds/index'
+import { repositorioSimulacion } from '@/data/simulacion/almacen'
+import { estadoConfiguracion } from '@/data/simulacion/operacion'
+import { ETIQUETA_ESTADO_CONFIGURACION } from '@/data/simulacion/tipos'
 import { Select } from '@/components/ui/Select'
 import { DataTable, ordenATexto, ordenDesdeTexto, type Column } from '@/components/ui/Table'
 import { EstatusBadge } from '@/components/ui/Badge'
@@ -326,7 +329,61 @@ export default function ExploradorDeuda() {
         </BentoGrid>
       )}
 
+      <CreditosDemo />
+
       <SimulatedDataNotice />
     </div>
+  )
+}
+
+/**
+ * Créditos DEMO de la simulación operativa (IT07): universo aislado. No entran en los totales, filtros ni
+ * saldos del explorador; se listan aparte con su marca DEMO.
+ */
+function CreditosDemo() {
+  const navigate = useNavigate()
+  const estado = repositorioSimulacion().estado()
+  return (
+    <Tile
+      as="section"
+      id="creditos-demo"
+      aria-labelledby="titulo-creditos-demo"
+      title={<span id="titulo-creditos-demo">Créditos DEMO · simulación operativa</span>}
+      icon="science"
+      subtitle="Financiamientos hipotéticos creados en este navegador para practicar la operación mensual completa. No se suman a la deuda ni a los reportes institucionales."
+      actions={
+        <Button variant="filled" size="small" icon="add" href="/deuda/demo/nuevo">
+          Nuevo crédito DEMO
+        </Button>
+      }
+    >
+      {estado.creditos.length === 0 ? (
+        <Text variant="body-small" color="on-surface-variant">
+          Aún no hay créditos DEMO. Crea uno para configurar su contrato, calendario y TIIE simuladas, y operarlo mes a mes sin hojas de cálculo.
+        </Text>
+      ) : (
+        <ul className="flex flex-col divide-y divide-outline-variant">
+          {estado.creditos.map((c) => {
+            const ec = estadoConfiguracion(estado, c.id)
+            return (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div className="flex min-w-0 flex-col">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Tag label="DEMO" icon="science" tone="warning" />
+                    <span className="font-medium">{c.nombre}</span>
+                  </span>
+                  <Text variant="body-small" color="on-surface-variant">
+                    {c.id} · {c.acreedor} · {ETIQUETA_ESTADO_CONFIGURACION[ec]}
+                  </Text>
+                </div>
+                <Button variant="text" size="small" icon="folder_open" onClick={() => navigate(`/deuda/demo/${encodeURIComponent(c.id)}`)} aria-label={`Abrir expediente DEMO de ${c.nombre}`}>
+                  Abrir expediente
+                </Button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Tile>
   )
 }

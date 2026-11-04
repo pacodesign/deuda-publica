@@ -23,11 +23,17 @@ import type {
   Requisito,
   ResultadoCalculo,
 } from './tipos'
+import { esReglaSimulada } from './tipos'
 
 const esTasa = (v: string | null) => v !== null && /^\d+(\.\d+)?$/.test(v)
 const esFecha = (v: string | null) => v !== null && validarFecha(v).estado === 'valido'
 const esImporte = (v: string | null) => importeMXN(v) !== null
-const usable = (i: InsumoFinanciero) => i.estadoFuente === 'documental' || i.estadoFuente === 'captura-local'
+/**
+ * Un insumo alimenta el cálculo solo si su fuente corresponde a la naturaleza del contexto: documental o
+ * captura local fuera de la simulación; configuración DEMO ('simulacion') solo dentro de ella. Nunca se cruzan.
+ */
+const usable = (i: InsumoFinanciero, c: Pick<ContextoCalculo, 'naturaleza'>) =>
+  c.naturaleza === 'simulacion' ? i.estadoFuente === 'simulacion' : i.estadoFuente === 'documental' || i.estadoFuente === 'captura-local'
 
 /** Contexto financiero de un cálculo (lo que debe compartir un importe bancario para compararse). */
 export function contextoFinanciero(c: ContextoCalculo): ContextoFinanciero {
@@ -36,7 +42,11 @@ export function contextoFinanciero(c: ContextoCalculo): ContextoFinanciero {
 
 /** La regla solo se aplica dentro de su alcance documentado (identidad, hoja y fila), aunque el contexto se haya armado mal. */
 export function reglaAplica(regla: ReglaFinanciera | null, c: ContextoCalculo): boolean {
-  if (!regla || regla.estadoVerificacion !== 'verificada-en-archivo') return false
+  if (!regla) return false
+  // Regla DEMO: solo en simulación y solo para el crédito DEMO que la configuró.
+  if (esReglaSimulada(regla)) return c.naturaleza === 'simulacion' && regla.alcance.creditoDemoId === c.creditoId
+  // Regla documental: nunca en simulación.
+  if (regla.estadoVerificacion !== 'verificada-en-archivo' || c.naturaleza === 'simulacion') return false
   const u = c.ubicacionDocumental
   return (
     c.identidadDocumentalId !== null &&
@@ -67,10 +77,31 @@ export function insumosDelCalculo(c: ContextoCalculo) {
 
 export const ubicacionCanonica = (u: ContextoCalculo['ubicacionDocumental']) => (u ? { archivo: String(u.archivo), hoja: String(u.hoja), fila: u.fila } : null)
 
+/** Forma canónica de una regla DEMO (IT07). La documental conserva exactamente su forma anterior (sus huellas no cambian). */
+const reglaSimuladaCanonica = (r: Extract<ReglaFinanciera, { estadoVerificacion: 'simulada-para-demostracion' }>) => ({
+  id: r.id,
+  version: r.version,
+  descripcion: r.descripcion,
+  plantilla: r.plantilla,
+  formula: r.formula,
+  baseDias: r.baseDias,
+  convencionDias: r.convencionDias,
+  tipoTasa: r.tipoTasa,
+  tasaIntegrada: r.tasaIntegrada,
+  redondeo: { funcion: r.redondeo.funcion, decimales: r.redondeo.decimales, modo: r.redondeo.modo, momento: r.redondeo.momento },
+  alcance: { creditoDemoId: r.alcance.creditoDemoId },
+  fuenteConfiguracion: r.fuenteConfiguracion,
+  fechaEfectiva: r.fechaEfectiva,
+  evidencia: [...r.evidencia],
+  estadoVerificacion: r.estadoVerificacion,
+})
+
 export const reglaCanonica = (r: ReglaFinanciera | null) =>
   r === null
     ? null
-    : {
+    : esReglaSimulada(r)
+      ? reglaSimuladaCanonica(r)
+      : {
         id: r.id,
         version: r.version,
         descripcion: r.descripcion,
@@ -115,9 +146,21 @@ export function requisitosIntereses(c: ContextoCalculo): Requisito[] {
     fuenteEsperada: cumplido ? null : fuenteEsperada,
     bloquea: !cumplido,
   })
-  const insumo = (i: InsumoFinanciero, valido: (v: string | null) => boolean) => usable(i) && valido(i.valor)
+  const insumo = (i: InsumoFinanciero, valido: (v: string | null) => boolean) => usable(i, c) && valido(i.valor)
   const fechasOk = insumo(c.inicio, esFecha) && insumo(c.fin, esFecha)
   const verificada = c.regla?.estadoVerificacion === 'verificada-en-archivo'
+  if (c.naturaleza === 'simulacion') {
+    // Simulación: cada insumo pendiente trae en `fuente` el motivo concreto y dónde se corrige.
+    const motivo = (i: InsumoFinanciero, generico: string) => (i.estadoFuente === 'pendiente' ? i.fuente : generico)
+    return [
+      r('regla', 'Regla de intereses DEMO configurada', reglaAplica(c.regla, c), 'No hay una regla de intereses DEMO configurada para este crédito.', 'Expediente DEMO · Condiciones financieras'),
+      r('saldo', 'Saldo inicial del periodo', insumo(c.saldoInicial, esImporte), motivo(c.saldoInicial, 'Sin saldo inicial del escenario para este periodo.'), 'Escenario DEMO · aplicación simulada del periodo anterior'),
+      r('fechas', 'Fechas del periodo contractual', fechasOk, motivo(c.inicio, 'La disposición no tiene calendario DEMO generado.'), 'Expediente DEMO · Calendario'),
+      r('dias', 'Días y convención de conteo', fechasOk && c.regla !== null, 'Los días dependen de las fechas del calendario y de la convención configurada.', 'Expediente DEMO · Condiciones financieras'),
+      r('tiie', 'Tasa de referencia fechada', insumo(c.tiie, esTasa) && esFecha(c.tiie.fechaReferencia ?? null), motivo(c.tiie, 'Sin tasa de referencia simulada para la fecha del periodo.'), 'Catálogo de TIIE simuladas'),
+      r('sobretasa', 'Sobretasa vigente en el periodo', insumo(c.sobretasa, esTasa), motivo(c.sobretasa, 'No hay una sobretasa vigente para el periodo.'), 'Expediente DEMO · Historial de sobretasas'),
+    ]
+  }
   return [
     r(
       'regla',
@@ -147,6 +190,7 @@ export function calcularIntereses(c: ContextoCalculo): ResultadoCalculo {
   if (requisitos.some((x) => x.bloquea) || !c.regla) return { estado: 'bloqueado', requisitos, huella }
   try {
     const regla = c.regla
+    const fija = esReglaSimulada(regla) && regla.tipoTasa === 'fija'
     const dias = contarDias(c.inicio.valor!, c.fin.valor!, regla.convencionDias)
     if (dias <= 0) return { estado: 'error', mensaje: 'El fin del periodo no es posterior a su inicio.', huella }
     if (c.diasFuente && c.diasFuente.valor !== String(dias)) {
@@ -179,11 +223,15 @@ export function calcularIntereses(c: ContextoCalculo): ResultadoCalculo {
       insumos: [c.saldoInicial, c.inicio, c.fin, ...(c.diasFuente ? [c.diasFuente] : []), c.tiie, c.sobretasa],
       pasos: [
         { etiqueta: 'Saldo inicial', valor: c.saldoInicial.valor!, detalle: 'MXN' },
-        { etiqueta: 'TIIE', valor: `${c.tiie.valor} %`, detalle: `${aTextoExplicativo(tiie)} en proporción · fecha de referencia ${c.tiie.fechaReferencia}` },
-        { etiqueta: 'Sobretasa', valor: `${c.sobretasa.valor} puntos porcentuales`, detalle: `${aTextoExplicativo(sobretasa)} en proporción` },
-        { etiqueta: 'Tasa integrada', valor: `${aTextoExplicativo(multiplicar(tasa, entero(100)))} %`, detalle: `${aTextoExplicativo(tasa)} = TIIE/100 + sobretasa/100` },
+        ...(fija
+          ? [{ etiqueta: 'Tasa fija', valor: `${c.tiie.valor} %`, detalle: `${aTextoExplicativo(tiie)} en proporción · vigente desde ${c.tiie.fechaReferencia}; no se consulta TIIE` }]
+          : [
+              { etiqueta: 'TIIE', valor: `${c.tiie.valor} %`, detalle: `${aTextoExplicativo(tiie)} en proporción · fecha de referencia ${c.tiie.fechaReferencia}` },
+              { etiqueta: 'Sobretasa', valor: `${c.sobretasa.valor} puntos porcentuales`, detalle: `${aTextoExplicativo(sobretasa)} en proporción` },
+            ]),
+        { etiqueta: 'Tasa integrada', valor: `${aTextoExplicativo(multiplicar(tasa, entero(100)))} %`, detalle: fija ? `${aTextoExplicativo(tasa)} = tasa fija/100` : `${aTextoExplicativo(tasa)} = TIIE/100 + sobretasa/100` },
         { etiqueta: 'Días', valor: String(dias), detalle: regla.convencionDias === 'fin-menos-inicio-mas-uno' ? `${c.fin.valor} − (${c.inicio.valor} − 1)` : `${c.fin.valor} − ${c.inicio.valor}` },
-        { etiqueta: 'Base', valor: String(regla.baseDias), detalle: 'días por año, según la fórmula de la regla' },
+        { etiqueta: 'Base', valor: String(regla.baseDias), detalle: esReglaSimulada(regla) ? `días por año, según la plantilla DEMO ${regla.plantilla}` : 'días por año, según la fórmula de la regla' },
         { etiqueta: 'Producto exacto', valor: aTextoExplicativo(exacto, 8), detalle: 'saldo × (tasa ÷ base × días), sin redondeo intermedio' },
         { etiqueta: 'Resultado', valor: aTexto(valor, 2), detalle: `${regla.redondeo.funcion}(…, ${regla.redondeo.decimales}), ${regla.redondeo.modo}` },
       ],
@@ -234,14 +282,17 @@ export function motivoIncompatibilidad(
   // Documental: el importe del archivo o uno capturado para esa misma revisión documental (contexto
   // documental, misma identidad, disposición y periodo; queda marcado como captura local, no como Excel).
   // Operación: solo la captura de esa operación. Nunca demostración ni pendiente. (IT04, decisión D-01.)
+  // Simulación (IT07): solo la solicitud bancaria simulada del mismo crédito DEMO.
   const fuenteCompatible =
     ctx.naturaleza === resultado.naturaleza &&
     (resultado.naturaleza === 'documental'
       ? banco.estadoFuente === 'documental' || banco.estadoFuente === 'captura-local'
-      : banco.estadoFuente === 'captura-local')
+      : resultado.naturaleza === 'simulacion'
+        ? banco.estadoFuente === 'simulacion'
+        : banco.estadoFuente === 'captura-local')
   if (!fuenteCompatible) return 'naturaleza'
   if (resultado.naturaleza === 'documental' && ctx.identidadDocumentalId !== resultado.identidadDocumentalId) return 'identidad-documental'
-  if (resultado.naturaleza === 'operacion' && ctx.creditoId !== resultado.creditoId) return 'credito'
+  if (resultado.naturaleza !== 'documental' && ctx.creditoId !== resultado.creditoId) return 'credito'
   if (ctx.disposicion !== resultado.disposicion) return 'disposicion'
   if (ctx.periodoOperativo !== resultado.periodoOperativo) return 'periodo'
   return null
@@ -296,11 +347,62 @@ export function compararIntereses(resultado: ResultadoCalculo | null, banco: Ins
   }
 }
 
+const LECTURA_CAPITAL_NO_COMPARABLE: Partial<Record<MotivoNoComparable, string>> = {
+  'sin-resultado-propio': 'Comparación de capital no disponible: no hay capital previsto calculable (esquema de amortización DEMO no configurado o bloqueado).',
+  'pendiente-banco': 'Comparación pendiente: la solicitud no incluye capital.',
+  'banco-invalido': 'Comparación no disponible: el capital solicitado no tiene un formato monetario válido. No se redondea.',
+}
+
+/**
+ * Capital previsto por el calendario DEMO contra capital solicitado por el banco (IT07). Mismo criterio que
+ * los intereses: diferencia exacta Estado − Banco, sin tolerancias, solo dentro del mismo contexto. Una
+ * diferencia cero no implica pago ni autorización.
+ */
+export function compararCapital(previsto: string | null, banco: InsumoBancario | null, contexto: ContextoFinanciero): Comparacion {
+  const base = { concepto: 'amortizacion' as const, limitaciones: ['Compara el capital previsto por el calendario DEMO con el capital solicitado; no implica pago ni aplicación.'] }
+  const origenBanco = banco ? `${banco.fuente}${banco.referencia ? ` · ${banco.referencia}` : ''}` : null
+  const noComparable = (motivo: MotivoNoComparable): Comparacion => ({
+    ...base,
+    estado: motivo === 'sin-resultado-propio' || motivo === 'pendiente-banco' || motivo === 'banco-invalido' ? motivo : 'incompatible',
+    estadoValor: previsto,
+    bancoValor: banco && motivo !== 'banco-invalido' ? importeMXN(banco.valor) : null,
+    diferencia: null,
+    signo: null,
+    motivo,
+    origenBanco,
+    lectura: LECTURA_CAPITAL_NO_COMPARABLE[motivo] ?? LECTURA_NO_COMPARABLE[motivo].replace('el importe bancario', 'el capital solicitado'),
+  })
+  if (previsto === null || !/^\d+\.\d{2}$/.test(previsto)) return noComparable('sin-resultado-propio')
+  if (!banco || banco.valor === null || banco.valor.trim() === '') return noComparable('pendiente-banco')
+  const incompatible = motivoIncompatibilidad(contexto, banco, 'amortizacion')
+  if (incompatible) return noComparable(incompatible)
+  const bancoValor = importeMXN(banco.valor)
+  if (bancoValor === null) return noComparable('banco-invalido')
+  const d = restar(decimal(previsto), decimal(bancoValor))
+  const s = signo(d)
+  return {
+    ...base,
+    estado: 'disponible',
+    estadoValor: previsto,
+    bancoValor,
+    diferencia: aTexto(d, 2),
+    signo: s,
+    motivo: null,
+    origenBanco,
+    lectura:
+      s === 'cero'
+        ? 'Sin diferencia aritmética en capital. No implica pago ni autorización.'
+        : s === 'positiva'
+          ? 'Diferencia encontrada: el capital previsto es mayor que el solicitado por el banco. Pendiente de revisión.'
+          : 'Diferencia encontrada: el capital previsto es menor que el solicitado por el banco. Pendiente de revisión.',
+  }
+}
+
 export interface FilaConsolidado {
   disposicion: string
   periodoOperativo: string
   identidad: string
-  naturaleza: 'documental' | 'operacion'
+  naturaleza: ContextoFinanciero['naturaleza']
   resultado: ResultadoCalculo | null
   comparacion: Comparacion | null
   /** Texto del banco tal como llegó (no confiable): se valida aquí antes de sumar. */

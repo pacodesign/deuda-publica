@@ -148,6 +148,11 @@ export const RUTAS: RutaDef[] = [
   { patron: /^\/composicion\/?$/, titulo: 'Composición de la deuda', nav: 'composicion', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/pagos\/?$/, titulo: 'Saldos, pagos e intereses', nav: 'pagos', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/deuda\/?$/, titulo: 'Explorador de deuda', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
+  // Simulación operativa DEMO (IT07): universo aislado, sin periodo compartido.
+  { patron: /^\/deuda\/demo\/nuevo\/?$/, titulo: 'Nuevo crédito DEMO', nav: 'deuda', periodo: 'Simulación DEMO: el crédito usa su propio calendario hipotético, no el periodo consultado', universo: 'ninguno' },
+  { patron: /^\/deuda\/demo\/[^/]+\/operacion-mensual\/?$/, titulo: 'Operación mensual · simulación DEMO', nav: 'deuda', periodo: 'Simulación DEMO: usa los periodos de su calendario hipotético, no el periodo consultado', universo: 'ninguno' },
+  { patron: /^\/deuda\/demo\/[^/]+\/reporte\/?$/, titulo: 'Reporte de simulación DEMO', nav: 'deuda', periodo: 'Simulación DEMO: usa los periodos de su calendario hipotético, no el periodo consultado', universo: 'ninguno' },
+  { patron: /^\/deuda\/demo\/[^/]+\/?$/, titulo: 'Expediente DEMO', nav: 'deuda', periodo: 'Simulación DEMO: el crédito usa su propio calendario hipotético, no el periodo consultado', universo: 'ninguno' },
   { patron: /^\/deuda\/[^/]+\/operacion-mensual\/?$/, titulo: 'Operación mensual', nav: 'deuda', periodo: 'Operación mensual: usa su propio periodo operativo (mes y año), no el periodo consultado', universo: 'estatal' },
   { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
@@ -217,6 +222,8 @@ export interface ResolutorNombres {
   credito: (id: string) => { nombre: string; acreedor: string } | undefined
   disposicion: (creditoId: string, disposicionId: string) => { numero: string } | undefined
   reporte: (id: string) => string | undefined
+  /** Crédito DEMO de la simulación (IT07), si existe en este navegador. */
+  creditoDemo?: (id: string) => { nombre: string } | undefined
   /** Enlace al explorador (con la última búsqueda) y al explorador filtrado por banco. */
   explorador?: (banco?: string) => string
 }
@@ -233,6 +240,17 @@ export function migas(pathname: string, search: string, nombres: ResolutorNombre
   const grupo = grupoDeDestino(nav)
   const base: Miga[] = [{ label: 'Inicio', href: '/' }, ...(grupo?.label ? [{ label: grupo.label }] : [])]
   const partes = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+
+  if (partes[0] === 'deuda' && partes[1] === 'demo' && partes.length >= 3) {
+    const explorador = { label: destino('deuda').label, href: (nombres.explorador ?? (() => '/deuda'))() }
+    const demos = { label: 'Créditos DEMO (simulación)', href: '/deuda?vista=creditos#creditos-demo' }
+    if (partes[2] === 'nuevo') return [...base, explorador, demos, { label: 'Nuevo crédito DEMO' }]
+    const demo = nombres.creditoDemo?.(partes[2])
+    if (!demo) return [...base, explorador, demos, { label: 'Crédito DEMO no encontrado' }]
+    if (partes.length === 3) return [...base, explorador, demos, { label: demo.nombre }]
+    const expediente = { label: demo.nombre, href: `/deuda/demo/${partes[2]}` }
+    return [...base, explorador, demos, expediente, { label: partes[3] === 'reporte' ? 'Reporte de simulación' : 'Operación mensual' }]
+  }
 
   if (partes[0] === 'deuda' && partes.length >= 2) {
     const credito = nombres.credito(partes[1])

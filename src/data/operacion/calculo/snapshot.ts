@@ -14,13 +14,40 @@
  * redondeo; la ubicación documental incluye el archivo; se agrega resultadoArchivo (resultado del Excel
  * cuando existe); importes a dos decimales y tasas sin ceros sobrantes. Los snapshots de esquema 1 nunca
  * se persistieron; un esquema distinto de 2 se rechaza al cargar (no se completa con supuestos).
+ *
+ * Esquema 3 (IT07) = esquema 2 + bloque `simulacion`, y SOLO para la naturaleza 'simulacion' (créditos DEMO):
+ * versión contractual y procedencia de cada condición, periodo, regla de amortización, saldo inicial y su
+ * origen, capital previsto, saldo proyectado y comparación de capital. Los snapshots documentales y de
+ * operación siguen siendo de esquema 2, idénticos a los de IT04 (mismas huellas).
  */
 import { canonico, congelar, huella } from './canonico'
 import { compararIntereses, huellaContexto, huellaDeCalculo, insumoCanonico, insumosDelCalculo, motivoIncompatibilidad, reglaCanonica, resultadoVigente, ubicacionCanonica } from './motor'
 import { importeCanonico } from './normalizacion'
-import type { ContextoCalculo, ContextoFinanciero, EstadoComparacion, EstadoFuente, InsumoBancario, InsumoFinanciero, MotivoNoComparable, ResultadoCalculo } from './tipos'
+import type { Comparacion, ContextoCalculo, ContextoFinanciero, EstadoComparacion, EstadoFuente, InsumoBancario, InsumoFinanciero, MotivoNoComparable, ResultadoCalculo } from './tipos'
 
 export const SCHEMA_SNAPSHOT = 2
+export const SCHEMA_SNAPSHOT_SIMULACION = 3
+
+/** Datos de la simulación operativa DEMO que acompañan al cálculo de intereses (IT07). */
+export interface BloqueSimulacion {
+  creditoDemoId: string
+  /** Versión contractual DEMO más reciente entre las condiciones que se aplicaron a este periodo. */
+  versionContrato: number
+  /** Versión contractual en la que se registró cada condición aplicada (procedencia). */
+  procedencia: { reglaIntereses: number; sobretasa: number | null; calendario: number; amortizacion: number }
+  periodo: { numero: number; inicio: string; fin: string; fechaPago: string; fechaReferenciaTasa: string | null }
+  reglaAmortizacion: { esquema: 'lineal' | 'bullet'; numeroAmortizaciones: number; montoDispuesto: string }
+  /** Origen del saldo inicial: el monto dispuesto (primer periodo) o una aplicación simulada explícita. */
+  saldoInicial: { valor: string | null; origen: 'monto-dispuesto' | 'aplicacion-simulada' | 'no-disponible'; aplicacionId: string | null }
+  /** Capital previsto por el calendario DEMO (texto a centavos) o null si no es calculable. */
+  capitalPrevisto: string | null
+  /** Saldo inicial − capital previsto: proyección bajo el supuesto de aplicar la amortización prevista. */
+  saldoProyectado: string | null
+  comparacionCapital: { estado: EstadoComparacion; estadoValor: string | null; bancoValor: string | null; diferencia: string | null; signo: 'positiva' | 'negativa' | 'cero' | null; motivo: MotivoNoComparable | null }
+  /** Solicitud bancaria simulada usada (id con versión) y tasa del catálogo simulado (id con versión). */
+  solicitudId: string | null
+  tasaReferenciaId: string | null
+}
 
 export type InsumoSnapshot = ReturnType<typeof insumoCanonico>
 
@@ -70,6 +97,8 @@ export interface SnapshotComparativo {
   estadoIntegridad: { elegible: boolean; motivos: string[] }
   huellaCalculo: string
   huellaComparativo: string
+  /** Solo en esquema 3 (naturaleza 'simulacion'). */
+  simulacion?: BloqueSimulacion
 }
 
 export interface EntradaSnapshot {
@@ -79,7 +108,18 @@ export interface EntradaSnapshot {
   bancoCapital: InsumoBancario | null
   /** Resultado del archivo para el caso documental (p. ej. O158). */
   resultadoArchivo?: InsumoFinanciero | null
+  /** Solo para naturaleza 'simulacion' (IT07): datos de capital, saldo y procedencia contractual. */
+  simulacion?: Omit<BloqueSimulacion, 'comparacionCapital'> & { comparacionCapital: Comparacion }
 }
+
+/** Limitaciones de un snapshot de simulación: sustituyen a las del caso documental (el capital sí tiene cálculo DEMO). */
+export const LIMITACIONES_SIMULACION = [
+  'SIMULACIÓN — DATOS HIPOTÉTICOS — NO OFICIAL.',
+  'Contrato DEMO hipotético: las fórmulas son plantillas configuradas para demostración, no condiciones contractuales reales.',
+  'TIIE del catálogo simulado: no son valores publicados por Banxico.',
+  'La solicitud bancaria es simulada: no implica pago, autorización ni registro contable.',
+  'Previsualización técnica local: no es un registro institucional ni está validada por SAFIN.',
+]
 
 const copiaContexto = (c: ContextoFinanciero): ContextoFinanciero => ({
   naturaleza: c.naturaleza,
@@ -117,15 +157,18 @@ export function construirSnapshot(e: EntradaSnapshot): SnapshotComparativo {
   const insumosBanco = { intereses: banco(e.bancoIntereses, 'intereses-ordinarios', financiero), capital: banco(e.bancoCapital, 'amortizacion', financiero) }
   const resultadoArchivo = e.resultadoArchivo ? insumoCanonico(e.resultadoArchivo) : null
 
+  if ((ctx.naturaleza === 'simulacion') !== !!e.simulacion) throw new Error('El bloque de simulación solo corresponde (y es obligatorio) en la naturaleza simulación.')
+  const sim = e.simulacion
   const motivos: string[] = []
   if (r.estado !== 'calculado') motivos.push(`Cálculo propio ${r.estado}.`)
   else if (!vigente) motivos.push('El resultado propio está desactualizado respecto de sus insumos.')
   if (comparacion.estado !== 'disponible') motivos.push(`Comparación de intereses no disponible (${comparacion.motivo}).`)
   if (insumosBanco.capital.disponibilidad === 'invalido' || insumosBanco.capital.disponibilidad === 'incompatible')
     motivos.push(`Capital del banco ${insumosBanco.capital.disponibilidad} (${insumosBanco.capital.motivo}).`)
+  if (sim && sim.comparacionCapital.estado !== 'disponible') motivos.push(`Comparación de capital no disponible (${sim.comparacionCapital.motivo}).`)
 
   const contenido = {
-    schemaVersion: SCHEMA_SNAPSHOT,
+    schemaVersion: sim ? SCHEMA_SNAPSHOT_SIMULACION : SCHEMA_SNAPSHOT,
     tipo: 'previsualizacion-tecnica' as const,
     naturaleza: ctx.naturaleza,
     contexto: { ...financiero, concepto: 'intereses-ordinarios' as const, ubicacionDocumental: ubicacionCanonica(ctx.ubicacionDocumental) },
@@ -149,11 +192,9 @@ export function construirSnapshot(e: EntradaSnapshot): SnapshotComparativo {
       signo: comparacion.signo,
       motivo: comparacion.motivo,
     },
-    limitaciones: [
-      ...comparacion.limitaciones,
-      'Capital: solo dato del banco; sin validación independiente.',
-      'Previsualización técnica: no es un registro institucional ni está validada por SAFIN.',
-    ],
+    limitaciones: sim
+      ? [...LIMITACIONES_SIMULACION]
+      : [...comparacion.limitaciones, 'Capital: solo dato del banco; sin validación independiente.', 'Previsualización técnica: no es un registro institucional ni está validada por SAFIN.'],
     fuentes: [
       ...new Set(
         [...insumosEstado.map((i) => i.referencia), resultadoArchivo?.referencia ?? null, insumosBanco.intereses.referencia, insumosBanco.capital.referencia].filter(
@@ -163,8 +204,27 @@ export function construirSnapshot(e: EntradaSnapshot): SnapshotComparativo {
     ].sort(),
     estadoIntegridad: { elegible: motivos.length === 0, motivos },
     huellaCalculo: huellaContexto(ctx),
+    ...(sim ? { simulacion: bloqueSimulacion(sim) } : {}),
   }
   return congelar({ ...contenido, huellaComparativo: huella('comparativo', contenido) })
+}
+
+/** Copia de primitivos del bloque de simulación (sin referencias a las entradas). */
+function bloqueSimulacion(b: NonNullable<EntradaSnapshot['simulacion']>): BloqueSimulacion {
+  const c = b.comparacionCapital
+  return {
+    creditoDemoId: String(b.creditoDemoId),
+    versionContrato: b.versionContrato,
+    procedencia: { reglaIntereses: b.procedencia.reglaIntereses, sobretasa: b.procedencia.sobretasa, calendario: b.procedencia.calendario, amortizacion: b.procedencia.amortizacion },
+    periodo: { numero: b.periodo.numero, inicio: b.periodo.inicio, fin: b.periodo.fin, fechaPago: b.periodo.fechaPago, fechaReferenciaTasa: b.periodo.fechaReferenciaTasa },
+    reglaAmortizacion: { esquema: b.reglaAmortizacion.esquema, numeroAmortizaciones: b.reglaAmortizacion.numeroAmortizaciones, montoDispuesto: importeCanonico(b.reglaAmortizacion.montoDispuesto) ?? String(b.reglaAmortizacion.montoDispuesto) },
+    saldoInicial: { valor: importeCanonico(b.saldoInicial.valor), origen: b.saldoInicial.origen, aplicacionId: b.saldoInicial.aplicacionId },
+    capitalPrevisto: importeCanonico(b.capitalPrevisto),
+    saldoProyectado: importeCanonico(b.saldoProyectado),
+    comparacionCapital: { estado: c.estado, estadoValor: importeCanonico(c.estadoValor), bancoValor: importeCanonico(c.bancoValor), diferencia: c.diferencia, signo: c.signo, motivo: c.motivo },
+    solicitudId: b.solicitudId,
+    tasaReferenciaId: b.tasaReferenciaId,
+  }
 }
 
 /** Representación canónica del snapshot (sin la huella integral, que se deriva de ella). */
@@ -187,7 +247,12 @@ const esObjeto = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
  */
 export function verificarSnapshot(dato: unknown): VerificacionSnapshot {
   if (!esObjeto(dato)) return { estado: 'invalido', detalle: 'No es un objeto.' }
-  if (dato.schemaVersion !== SCHEMA_SNAPSHOT) return { estado: 'esquema-desconocido', detalle: `Esquema de snapshot ${String(dato.schemaVersion)}; se esperaba ${SCHEMA_SNAPSHOT}.` }
+  if (dato.schemaVersion !== SCHEMA_SNAPSHOT && dato.schemaVersion !== SCHEMA_SNAPSHOT_SIMULACION)
+    return { estado: 'esquema-desconocido', detalle: `Esquema de snapshot ${String(dato.schemaVersion)}; se esperaba ${SCHEMA_SNAPSHOT} (o ${SCHEMA_SNAPSHOT_SIMULACION} en simulación).` }
+  // El esquema 3 existe solo para la simulación y siempre trae su bloque; el 2 nunca lo trae.
+  const esSimulacion = dato.naturaleza === 'simulacion'
+  if ((dato.schemaVersion === SCHEMA_SNAPSHOT_SIMULACION) !== esSimulacion || ('simulacion' in dato) !== esSimulacion || (esSimulacion && !esObjeto(dato.simulacion)))
+    return { estado: 'invalido', detalle: 'El esquema del snapshot no corresponde a su naturaleza (la simulación usa el esquema 3 con su bloque; los demás, el 2).' }
   for (const campo of ['tipo', 'naturaleza', 'contexto', 'regla', 'insumosEstado', 'resultadoEstado', 'resultadoArchivo', 'insumosBanco', 'comparacion', 'limitaciones', 'fuentes', 'estadoIntegridad', 'huellaCalculo', 'huellaComparativo'])
     if (!(campo in dato)) return { estado: 'invalido', detalle: `Falta el campo ${campo}.` }
   if (dato.tipo !== 'previsualizacion-tecnica' || !esObjeto(dato.contexto) || !Array.isArray(dato.insumosEstado))
