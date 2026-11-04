@@ -65,9 +65,31 @@ describe('IT05 · página del reporte técnico', () => {
     for (const t of ['$489,811.71', '$489,809.93', '+ $1.78', '$434,750.78', '$482,095.74', '$482,093.96', '$7,715.97', '2 de 2 (100 %)', 'Exportación técnica completa', 'BORRADOR / NO OFICIAL', 'No validado por SAFIN.', 'Sin integración contable institucional.', 'Conciliación contable institucional pendiente de integración y validación.'])
       expect(html).toContain(t)
     expect(m.consolidado!.interesesEstado.suma).toBe('489811.71')
-    expect(html).toContain('Ver detalle de la versión')
-    expect(html).toContain('/deuda/bx-120/operacion-mensual?mes=2026-06&amp;disposicion=bx-120-hoja-primera&amp;version=')
+    // IT06 · AUD-04: la versión documental se consulta en línea; sin enlace al crédito de demostración.
+    expect(html).toContain('Ver versión documental')
+    expect(html).not.toContain('/deuda/bx-120')
+    expect(html).toContain('Intereses Estado · disposiciones comparables')
     expect(html).not.toMatch(/Aprobad|Autorizad|Reporte oficial|Periodo cerrado|Firma de/)
     expect(html).not.toContain('Firmantes')
   })
+  it('IT06 · AUD-02 · mes sin versiones: consultable, sin importes ni consolidado, exportación restringida', () => {
+    const html = render('/reportes/operacion-mensual?naturaleza=documental&sujeto=banamex-120-p04-0814128&mes=2026-07')
+    expect(html).toContain('Mes operativo 2026-07')
+    expect(html).toContain('Sin versión técnica')
+    expect(html).toContain('Consolidado no disponible')
+    expect(html).toContain('Exportación restringida')
+    expect(html).not.toMatch(/\$\d/)
+  })
+
+  it('IT06 · mes inválido en la URL: no se construye el reporte', () => {
+    expect(render('/reportes/operacion-mensual?naturaleza=documental&sujeto=banamex-120-p04-0814128&mes=2026-13')).toContain('Selecciona el periodo operativo')
+  })
+
+  it('IT06 · AUD-04 · operación del prototipo: acción explícita «Abrir crédito del prototipo»', () => {
+    const html = render('/reportes/operacion-mensual?naturaleza=operacion&sujeto=bx-120&mes=2026-06')
+    expect(html).toContain('Abrir crédito del prototipo')
+    expect(html).toContain('href="/deuda/bx-120/operacion-mensual?mes=2026-06&amp;disposicion=')
+    expect(html).not.toContain('Ver versión documental')
+  })
 })
+

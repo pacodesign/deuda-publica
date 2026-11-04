@@ -1,0 +1,112 @@
+/** E2E-05 a E2E-07, E2E-09 a E2E-15 y E2E-23: cálculo documental, versiones, observaciones, evidencias e integridad. */
+import { expect, test } from '@playwright/test'
+import { PRIMERA, SEGUNDA, guardarVersionDocumental, historialCrudo, historialDocumental, reescribirHistorial, rutaOperacion } from './ayudas'
+
+test('E2E-05 · Primera: el motor reproduce O158 al centavo y compara con Z158', async ({ page }) => {
+  await page.goto(rutaOperacion(PRIMERA))
+  await page.getByRole('button', { name: 'Calcular intereses' }).click()
+  const r = page.getByRole('status').filter({ hasText: 'Intereses ordinarios calculados' })
+  await expect(r).toContainText('$482,095.74')
+  await expect(r).toContainText('Resultado del archivo (O158): $482,095.74 · el motor coincide al centavo.')
+  const fila = page.locator('table:has(caption:text("Comparativo Estado contra banco")) tbody tr').filter({ hasText: '$482,095.74' })
+  await expect(fila).toContainText('$482,093.96')
+  await expect(fila).toContainText('+ $1.78')
+  await page.getByRole('button', { name: 'Ver detalle del cálculo' }).click()
+  await expect(page.getByText('7.2461 %')).toBeVisible()
+})
+
+test('E2E-06 · Segunda: 7,715.97 contra 7,715.97, diferencia $0.00 sin afirmar conciliación', async ({ page }) => {
+  await page.goto(rutaOperacion(SEGUNDA))
+  await page.getByRole('button', { name: 'Calcular intereses' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Intereses ordinarios calculados' })).toContainText('$7,715.97')
+  await expect(page.getByText('Sin diferencia aritmética en intereses. No implica que el periodo, la tasa, el capital o el pago estén validados.')).toBeVisible()
+})
+
+test('E2E-07 · consolidado documental: Estado 489,811.71 · Banco 489,809.93 · +1.78 · capital 434,750.78', async ({ page }) => {
+  await page.goto(rutaOperacion())
+  const t = page.locator('table:has(caption:text("Consolidado documental"))')
+  await expect(t.locator('tr', { hasText: 'Total · referencia documental del Excel' })).toContainText('$489,811.71')
+  const motor = t.locator('tr', { hasText: 'Total · reproducido por el motor (2 de 2)' })
+  await expect(motor).toContainText('$489,811.71')
+  await expect(motor).toContainText('$489,809.93')
+  await expect(motor).toContainText('+ $1.78')
+  await expect(t).toContainText('$434,750.78')
+})
+
+test('E2E-09/10/23 · guardar v1, consultarla en solo lectura y recuperarla tras recargar', async ({ page }) => {
+  await guardarVersionDocumental(page, PRIMERA)
+  const h = historialDocumental(page)
+  await expect(h.getByText(/ya está guardada como v1/)).toBeVisible()
+  await page.reload()
+  await expect(historialDocumental(page).getByText(/1 versión\(es\) · última v1/)).toBeVisible()
+  await historialDocumental(page).getByRole('button', { name: 'Ver detalle de v1' }).click()
+  await expect(page).toHaveURL(/version=/)
+  await expect(historialDocumental(page).getByText('Versión v1 · solo lectura')).toBeVisible()
+  await expect(historialDocumental(page).getByText('Fecha de referencia: 25 de mayo de 2026')).toBeVisible()
+})
+
+test('E2E-11/12 · corrección: v2 exige motivo, conserva v1 y la comparación muestra solo lo cambiado', async ({ page }) => {
+  await guardarVersionDocumental(page, PRIMERA)
+  await page.getByLabel('Intereses del banco para esta revisión (opcional)').fill('482094.00')
+  const h = historialDocumental(page)
+  await h.getByRole('button', { name: 'Guardar versión técnica' }).click()
+  await expect(h.getByRole('status').first()).toContainText('Indica el motivo del cambio respecto de v1.')
+  await h.getByLabel('Motivo del cambio respecto de v1').fill('Aclaración del banco: 482,094.00 (escenario controlado).')
+  await h.getByRole('button', { name: 'Guardar versión técnica' }).click()
+  await expect(h.locator('table tbody tr')).toHaveCount(2)
+  await expect(h.locator('table tbody tr').first()).toContainText('+ $1.74')
+  await expect(h.locator('table tbody tr').last()).toContainText('+ $1.78')
+  await h.getByRole('button', { name: 'Ver detalle de v1' }).click()
+  await h.getByRole('button', { name: 'Comparar versiones' }).click()
+  const cambios = h.locator('table:has(caption:text("Campos que cambiaron")) tbody tr')
+  await expect(h.getByText('v1 contra v2')).toBeVisible()
+  const importe = cambios.filter({ has: page.getByRole('rowheader', { name: 'Intereses del banco', exact: true }) })
+  await expect(importe).toContainText('482093.96')
+  await expect(importe).toContainText('482094.00')
+  // El cambio de origen (Excel → captura local) también se muestra; no implica confirmación del banco.
+  await expect(cambios.filter({ hasText: 'Intereses del banco · fuente' })).toContainText('no implica confirmación del banco')
+  await expect(h.getByText('La diferencia cambió de 1.78 a 1.74.')).toBeVisible()
+  const d = await historialCrudo(page)
+  expect(d.versiones.map((v: { id: string }) => v.id.split('#')[1])).toEqual(['v1', 'v2'])
+})
+
+test('E2E-13/14 · observación y evidencia posterior sin nueva versión ni cambio de huellas', async ({ page }) => {
+  await guardarVersionDocumental(page, PRIMERA)
+  const antes = (await historialCrudo(page)).versiones[0]
+  const h = historialDocumental(page)
+  await h.getByRole('button', { name: 'Ver detalle de v1' }).click()
+  await h.getByRole('textbox', { name: /^Descripción\s*\*?$/ }).fill('Diferencia de +1.78 por revisar con el aviso del banco.')
+  await h.getByRole('button', { name: 'Registrar observación' }).click()
+  await expect(h.getByText('Observación registrada en el historial local.')).toBeVisible()
+  await h.getByLabel('Descripción de la evidencia').fill('Oficio de solicitud de pago de junio')
+  await h.getByRole('button', { name: 'Agregar referencia de evidencia' }).click()
+  await expect(h.getByText('Se agregó una referencia documental a esta versión. El cálculo y su huella financiera no se modificaron.')).toBeVisible()
+  await expect(h.getByText(/Oficio de solicitud de pago de junio \(agregada localmente/)).toBeVisible()
+  const d = await historialCrudo(page)
+  expect(d.versiones).toHaveLength(1)
+  expect([d.versiones[0].huellaCalculo, d.versiones[0].huellaComparativo]).toEqual([antes.huellaCalculo, antes.huellaComparativo])
+  expect(d.eventos.map((e: { tipo: string }) => e.tipo)).toEqual(['version-guardada', 'observacion', 'evidencia-referenciada'])
+})
+
+test('E2E-15 · historial dañado: aviso, guardado deshabilitado, registro conservado y sin IDs reutilizados', async ({ page }) => {
+  await guardarVersionDocumental(page, PRIMERA)
+  await guardarVersionDocumental(page, PRIMERA, { banco: '482094.00', motivo: 'Corrección controlada.' })
+  await reescribirHistorial(page, (d) => {
+    ;(d.versiones[1].snapshot as { comparacion: { diferencia: string } }).comparacion.diferencia = '9.99'
+  })
+  const danado = JSON.stringify((await historialCrudo(page)).versiones[1])
+  await page.goto(rutaOperacion(PRIMERA))
+  await page.getByRole('button', { name: 'Calcular intereses' }).click()
+  await page.getByLabel('Intereses del banco para esta revisión (opcional)').fill('482095.00')
+  const h = historialDocumental(page)
+  await expect(h.getByText('Historial incompleto en este caso')).toBeVisible()
+  await expect(h.getByRole('button', { name: 'Guardar versión técnica' })).toBeDisabled()
+  await expect(h.getByText('(última)')).toHaveCount(0)
+  await h.getByRole('button', { name: 'Ver detalle de v1' }).click()
+  await h.getByRole('textbox', { name: /^Descripción\s*\*?$/ }).fill('Observación con historial dañado.')
+  await h.getByRole('button', { name: 'Registrar observación' }).click()
+  const d = await historialCrudo(page)
+  expect(JSON.stringify(d.versiones[1])).toBe(danado)
+  const ids = d.eventos.map((e: { id: string }) => e.id)
+  expect(new Set(ids).size).toBe(ids.length)
+})

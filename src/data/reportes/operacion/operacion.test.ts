@@ -263,9 +263,9 @@ describe('T23/T25–T27 · Excel desde el mismo modelo', () => {
     const m = reporte(r)
     const wb = await libro(m)
     const res = wb.getWorksheet('Resumen')!
-    expect(filaCon(res, 'Intereses del Estado').getCell(2).value).toBe(Number(m.consolidado!.interesesEstado.suma))
-    expect(filaCon(res, 'Diferencia Estado − Banco (comparables)').getCell(2).value).toBe(-0.26)
-    expect(filaCon(res, 'Intereses del Estado').getCell(2).numFmt).toBe('#,##0.00')
+    expect(filaCon(res, 'Intereses Estado · todas las calculadas').getCell(2).value).toBe(Number(m.consolidado!.interesesEstado.suma))
+    expect(filaCon(res, 'Diferencia Estado − Banco · disposiciones comparables').getCell(2).value).toBe(-0.26)
+    expect(filaCon(res, 'Intereses Estado · todas las calculadas').getCell(2).numFmt).toBe('#,##0.00')
     const det = wb.getWorksheet('Detalle por disposición')!
     const p = filaCon(det, '120_Primera')
     expect([p.getCell(8).value, p.getCell(9).value, p.getCell(10).value]).toEqual([482095.74, 482096, -0.26])
@@ -306,3 +306,100 @@ describe('T23/T25–T27 · Excel desde el mismo modelo', () => {
     await expect(construirLibroOperacionMensual(metadatosReporte(m), { ...m, filas: null as never }, MATRIZ_CONCILIACION)).rejects.toThrow()
   })
 })
+
+describe('IT06 · IT05-AUD-01 · base comparable homogénea', () => {
+  const invariante = (m: ReturnType<typeof reporte>) => {
+    const c = m.consolidado!
+    // Estado comparable, Banco y Diferencia usan exactamente las mismas filas.
+    expect(c.interesesEstadoComparables.filas).toBe(c.interesesBanco.filas)
+    expect(c.diferencia.filas).toBe(c.interesesBanco.filas)
+    const comparables = m.filas.filter((f) => f.estadoElegibilidad === 'elegible-tecnico')
+    expect(comparables.length).toBe(c.interesesBanco.filas)
+    if (c.interesesBanco.suma !== null) {
+      const cent = (x: string) => BigInt(x.replace('.', ''))
+      expect(cent(c.interesesEstadoComparables.suma!) - cent(c.interesesBanco.suma)).toBe(cent(c.diferencia.suma!))
+    }
+  }
+
+  it('todas comparables (Banamex 120 completo): Estado total = Estado comparable = 489,811.71', () => {
+    const m = reporte(historialCompleto().r)
+    expect(m.consolidado).toMatchObject({ interesesEstado: { suma: '489811.71' }, interesesEstadoComparables: { suma: '489811.71', filas: 2 }, interesesBanco: { suma: '489809.93' }, diferencia: { suma: '1.78' } })
+    invariante(m)
+  })
+
+  it('una calculada sin banco: Estado total 489,811.71 (2 de 2); comparables 482,095.74 / 482,093.96 / +1.78 (1 de 2)', () => {
+    const r = crearRepositorioHistorial(null, reloj)
+    guardar(r, snap(primera))
+    guardar(r, snap(segunda, null))
+    const m = reporte(r)
+    expect(m.consolidado).toMatchObject({
+      interesesEstado: { suma: '489811.71', filas: 2, de: 2 },
+      interesesEstadoComparables: { suma: '482095.74', filas: 1, de: 2 },
+      interesesBanco: { suma: '482093.96', filas: 1, de: 2 },
+      diferencia: { suma: '1.78', filas: 1, de: 2 },
+      alcance: 'parcial',
+    })
+    invariante(m)
+  })
+
+  it.each([
+    ['negativa', '482096.00', '-0.26'],
+    ['cero', '482095.74', '0.00'],
+  ])('diferencia %s con base homogénea', (_, banco, diferencia) => {
+    const r = crearRepositorioHistorial(null, reloj)
+    guardar(r, snap(primera, banco))
+    guardar(r, snap(segunda, null))
+    const m = reporte(r)
+    expect(m.consolidado!.diferencia.suma).toBe(diferencia)
+    invariante(m)
+  })
+
+  it('ninguna comparable: Estado total sí, base comparable vacía (null, no cero)', () => {
+    const r = crearRepositorioHistorial(null, reloj)
+    guardar(r, snap(primera, null))
+    guardar(r, snap(segunda, null))
+    const c = reporte(r).consolidado!
+    expect(c.interesesEstado.suma).toBe('489811.71')
+    expect([c.interesesEstadoComparables.suma, c.interesesBanco.suma, c.diferencia.suma]).toEqual([null, null, null])
+  })
+
+  it('banco inválido y cálculo bloqueado no entran a ninguna base (no se guardan)', () => {
+    const r = crearRepositorioHistorial(null, reloj)
+    expect(r.guardarVersion(snap(primera, '100.005')).estado).toBe('rechazada')
+    guardar(r, snap(segunda))
+    const m = reporte(r)
+    expect(m.consolidado).toMatchObject({ interesesEstado: { filas: 1 }, interesesEstadoComparables: { suma: '7715.97', filas: 1 } })
+    invariante(m)
+  })
+
+  it('selección parcial e historial inconsistente conservan la invariante', () => {
+    const a = almacen()
+    const { r } = historialCompleto(a)
+    invariante(reporte(r, { disposiciones: ['120_Segunda'] }))
+    const d = a.datos()
+    d.versiones[0].snapshot.comparacion.diferencia = '9.99'
+    a.poner(d)
+    const m = reporte(crearRepositorioHistorial(a, reloj))
+    expect(m.consolidado!.interesesEstadoComparables).toMatchObject({ suma: '7715.97', filas: 1 })
+    invariante(m)
+  })
+
+  it('Excel: la base comparable aparece con su cobertura', async () => {
+    const r = crearRepositorioHistorial(null, reloj)
+    guardar(r, snap(primera))
+    guardar(r, snap(segunda, null))
+    const m = reporte(r)
+    const wb = await construirLibroOperacionMensual(metadatosReporte(m), m, MATRIZ_CONCILIACION)
+    const otro = new ExcelJS.Workbook()
+    await otro.xlsx.load(await wb.xlsx.writeBuffer())
+    const filas: unknown[][] = []
+    otro.getWorksheet('Resumen')!.eachRow((row) => filas.push([row.getCell(1).value, row.getCell(2).value, row.getCell(3).value]))
+    expect(filas).toEqual(expect.arrayContaining([
+      ['Intereses Estado · todas las calculadas', 489811.71, '2 de 2 disposiciones'],
+      ['Intereses Estado · disposiciones comparables', 482095.74, '1 de 2 disposiciones'],
+      ['Intereses Banco · disposiciones comparables', 482093.96, '1 de 2 disposiciones'],
+      ['Diferencia Estado − Banco · disposiciones comparables', 1.78, '1 de 2 disposiciones'],
+    ]))
+  })
+})
+

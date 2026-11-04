@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, Checkbox, Tag, Text } from '@ds/index'
 import { Select } from '@/components/ui/Select'
@@ -8,7 +8,6 @@ import { DocumentoImprimible } from '@/components/reportes/DocumentoImprimible'
 import { AccionesReporte } from '@/components/reportes/AccionesReporte'
 import { creditoPorId } from '@/data'
 import { casosDocumentalesDe } from '@/data/operacion/calculo/documental'
-import { identidadDocumental } from '@/data/operacion/calculo/identidades'
 import { repositorioLocal } from '@/data/operacion/historial/repositorio'
 import { ETIQUETA_CORRESPONDENCIA, ETIQUETA_NIVEL, MATRIZ_CONCILIACION } from '@/data/reportes/operacion/conciliacion'
 import {
@@ -21,7 +20,7 @@ import {
   type Naturaleza,
   type Subtotal,
 } from '@/data/reportes/operacion/modelo'
-import { disposicionesOperativas, etiquetaMesOperativo, hrefOperacionMensual } from '@/navegacion/operacionMensual'
+import { MESES, etiquetaMesOperativo, hrefOperacionMensual, parseMesOperativo } from '@/navegacion/operacionMensual'
 import { construirLibroOperacionMensual } from '@/utils/excel'
 import { formatearDiferencia, formatearImporte } from '@/utils/insumos'
 
@@ -31,21 +30,33 @@ const monto = (v: string | null) => (v === null ? 'No disponible' : formatearImp
 const dif = (v: string | null) => (v === null ? 'No disponible' : formatearDiferencia(v))
 const lista = (v: string | null) => (v ? v.split(',').filter(Boolean) : [])
 
-/** Enlace al caso en Operación mensual (la edición y las versiones nuevas viven allá). */
-function hrefCaso(m: ModeloReporteOperacion, f: FilaReporteOperacion): string | null {
-  const creditoId = m.naturaleza === 'operacion' ? m.sujeto.id : (identidadDocumental(m.sujeto.id)?.creditoPrototipo?.id ?? null)
-  const credito = creditoId ? creditoPorId(creditoId) : undefined
-  if (!credito) return null
-  const clave =
-    m.naturaleza === 'operacion'
-      ? f.disposicionId
-      : (() => {
-          const numero = casosDocumentalesDe(m.sujeto.id, m.periodo.operativo).find((c) => c.hoja === f.disposicionId)?.disposicion
-          return disposicionesOperativas(credito).filas.find((x) => x.numero === numero && x.enArchivo)?.clave ?? null
-        })()
-  if (!clave) return null
-  const href = hrefOperacionMensual(credito.id, { mes: m.periodo.operativo, disposicion: clave })
+/**
+ * Enlace al crédito del prototipo (solo naturaleza operación). Las versiones documentales NO enlazan al
+ * crédito de demostración: su correspondencia no está confirmada (IT06, IT05-AUD-04); se consultan en línea.
+ */
+function hrefCredito(m: ModeloReporteOperacion, f: FilaReporteOperacion): string | null {
+  if (m.naturaleza !== 'operacion' || !creditoPorId(m.sujeto.id)) return null
+  const href = hrefOperacionMensual(m.sujeto.id, { mes: m.periodo.operativo, disposicion: f.disposicionId })
   return f.versionId ? `${href}&version=${encodeURIComponent(f.versionId)}` : href
+}
+
+/** Detalle de solo lectura de la versión documental usada, dentro del reporte. */
+function VersionDocumental({ f }: { f: FilaReporteOperacion }) {
+  if (!f.versionId) return <span className="text-[11px] text-on-surface-variant">Sin versión documental guardada.</span>
+  return (
+    <details className="text-[11px]">
+      <summary className="cursor-pointer font-medium text-primary">Ver versión documental</summary>
+      <dl className="mt-1 flex max-w-[22rem] flex-col gap-1 text-on-surface-variant">
+        <div><dt className="inline font-medium">Versión: </dt><dd className="inline break-all">v{f.numeroVersion} · {f.versionId}</dd></div>
+        <div><dt className="inline font-medium">Regla: </dt><dd className="inline">{f.regla ? `${f.regla.id} v${f.regla.version}` : '—'}</dd></div>
+        <div><dt className="inline font-medium">Huella del cálculo: </dt><dd className="inline break-all font-mono">{f.huellaCalculo}</dd></div>
+        <div><dt className="inline font-medium">Huella del comparativo: </dt><dd className="inline break-all font-mono">{f.huellaComparativo}</dd></div>
+        <div><dt className="inline font-medium">Observaciones: </dt><dd className="inline">{f.observaciones}</dd></div>
+        <div><dt className="font-medium">Evidencia:</dt><dd><ul className="list-disc pl-4">{f.evidencia.map((e) => <li key={e}>{e}</li>)}</ul></dd></div>
+      </dl>
+      <p className="mt-1">Referencia documental de prueba. No se enlaza al crédito de demostración: la correspondencia no está confirmada.</p>
+    </details>
+  )
 }
 
 function Cifra({ etiqueta, s, formato = monto }: { etiqueta: string; s: Subtotal; formato?: (v: string | null) => string }) {
@@ -95,10 +106,13 @@ function ContenidoReporte({ m, onElegir }: { m: ModeloReporteOperacion; onElegir
         </h2>
         {c ? (
           <>
-            <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <Cifra etiqueta="Intereses del Estado" s={c.interesesEstado} />
-              <Cifra etiqueta="Intereses del banco (comparables)" s={c.interesesBanco} />
-              <Cifra etiqueta="Diferencia Estado − Banco" s={c.diferencia} formato={dif} />
+            <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Intereses">
+              <Cifra etiqueta="Intereses Estado · todas las calculadas" s={c.interesesEstado} />
+              <Cifra etiqueta="Intereses Estado · disposiciones comparables" s={c.interesesEstadoComparables} />
+              <Cifra etiqueta="Intereses Banco · disposiciones comparables" s={c.interesesBanco} />
+              <Cifra etiqueta="Diferencia Estado − Banco · disposiciones comparables" s={c.diferencia} formato={dif} />
+            </dl>
+            <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Capital">
               <Cifra etiqueta="Capital solicitado por el banco (sin validación independiente)" s={c.capitalBanco} />
             </dl>
             <ul className="list-disc pl-5 text-[11px] text-on-surface-variant">
@@ -135,7 +149,7 @@ function ContenidoReporte({ m, onElegir }: { m: ModeloReporteOperacion; onElegir
             </thead>
             <tbody>
               {m.filas.map((f) => {
-                const href = hrefCaso(m, f)
+                const href = hrefCredito(m, f)
                 return (
                   <tr key={f.id} className="border-b border-divider-tabla">
                     <th scope="row" className={`${td} text-left font-medium`}>{f.etiquetaDisposicion}</th>
@@ -160,10 +174,14 @@ function ContenidoReporte({ m, onElegir }: { m: ModeloReporteOperacion; onElegir
                     </td>
                     <td className={`${td} ds-no-print`} data-no-imprimir>
                       <div className="flex flex-col items-start gap-1">
-                        {href && (
-                          <Button variant="text" size="small" href={href} aria-label={`Ver origen del dato de ${f.etiquetaDisposicion}`}>
-                            {f.versionId ? 'Ver detalle de la versión' : 'Abrir en Operación mensual'}
-                          </Button>
+                        {m.naturaleza === 'documental' ? (
+                          <VersionDocumental f={f} />
+                        ) : (
+                          href && (
+                            <Button variant="text" size="small" href={href} aria-label={`Abrir crédito del prototipo para ${f.etiquetaDisposicion}`}>
+                              Abrir crédito del prototipo
+                            </Button>
+                          )
                         )}
                         {f.versionesVerificables.length > 1 && f.estadoElegibilidad !== 'bloqueado-integridad' && (
                           <Select
@@ -267,7 +285,8 @@ export default function ReporteOperacionMensual() {
     const documentales = naturaleza === 'documental' ? casosDocumentalesDe(sujetoId, '2026-06').map((c) => c.periodoOperativo) : []
     return [...new Set([...deVersiones, ...documentales])].sort().reverse()
   }, [estado.versiones, naturaleza, sujetoId])
-  const mes = meses.includes(params.get('mes') ?? '') ? params.get('mes')! : null
+  // Cualquier mes válido se puede consultar, tenga o no versiones (IT06, IT05-AUD-02).
+  const mes = parseMesOperativo(params.get('mes'))
   const disposiciones = lista(params.get('disp'))
   const usar = lista(params.get('usar'))
 
@@ -296,7 +315,7 @@ export default function ReporteOperacionMensual() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
+      <div className="ds-no-print flex flex-col gap-1" data-no-imprimir>
         <div className="flex flex-wrap gap-2">
           <Tag label="Borrador técnico · No oficial" icon="edit_note" tone="warning" />
           <Tag label="Reporte del prototipo · sin formato oficial" icon="dashboard_customize" tone="neutral" />
@@ -321,17 +340,18 @@ export default function ReporteOperacionMensual() {
             </option>
           ))}
         </Select>
-        <Select label="Periodo operativo" value={mes ?? ''} onChange={(e) => cambiar({ mes: e.target.value, disp: null, usar: null })} disabled={!sujetoId}>
-          <option value="" disabled>
-            {sujetoId && meses.length === 0 ? 'Sin periodos con registros' : 'Selecciona'}
-          </option>
-          {meses.map((x) => (
-            <option key={x} value={x}>
-              {etiquetaMesOperativo(x)}
-            </option>
-          ))}
-        </Select>
+        <PeriodoReporte key={mes ?? 'sin-mes'} mes={mes} deshabilitado={!sujetoId} onCambiar={(m) => cambiar({ mes: m, disp: null, usar: null })} />
       </section>
+      {sujetoId && (
+        <div className="ds-no-print flex flex-wrap items-center gap-2 text-[13px]" data-no-imprimir>
+          <span className="text-on-surface-variant">{meses.length ? 'Meses con versiones técnicas:' : 'Sin versiones técnicas guardadas para este sujeto.'}</span>
+          {meses.map((x) => (
+            <Button key={x} variant="text" size="small" onClick={() => cambiar({ mes: x, disp: null, usar: null })} aria-pressed={x === mes}>
+              {etiquetaMesOperativo(x)}
+            </Button>
+          ))}
+        </div>
+      )}
 
       {modelo && universoDisp.length > 1 && (
         <fieldset className="ds-no-print flex flex-wrap items-center gap-4" data-no-imprimir>
@@ -356,18 +376,23 @@ export default function ReporteOperacionMensual() {
 
       {!sujetoId ? (
         <EmptyState title="Selecciona un financiamiento o crédito" description="Elige la naturaleza y el sujeto del reporte." icon="fact_check" />
-      ) : meses.length === 0 ? (
-        <EmptyState
-          title="Sin registros disponibles"
-          description={naturaleza === 'operacion' ? 'Este crédito no tiene versiones técnicas: su cálculo está bloqueado en Operación mensual.' : 'No hay versiones técnicas guardadas para este financiamiento.'}
-          icon="inbox"
-        />
       ) : !mes ? (
-        <EmptyState title="Selecciona el periodo operativo" description="El reporte se construye para un mes operativo." icon="calendar_month" />
+        <EmptyState
+          title="Selecciona el periodo operativo"
+          description={
+            meses.length
+              ? 'Elige mes y año, o uno de los meses con versiones técnicas.'
+              : naturaleza === 'operacion'
+                ? 'Sin registros disponibles: este crédito no tiene versiones técnicas porque su cálculo está bloqueado en Operación mensual. Puedes consultar un mes para ver sus pendientes.'
+                : 'Sin registros disponibles: no hay versiones técnicas guardadas. Puedes consultar un mes para ver su cobertura y pendientes.'
+          }
+          icon="calendar_month"
+        />
       ) : !modelo || !meta ? (
         <EmptyState title="No se pudo construir el reporte" description="Revisa la selección." />
       ) : (
         <>
+          <div className="ds-no-print flex flex-col gap-3" data-no-imprimir>
           {modelo.historial.problemas > 0 && (
             <InlineNotice tone="warning" title="Historial con registros no verificables">
               {modelo.historial.problemas} registro(s) del historial local no se pudieron verificar y no se usan. La cobertura puede ser incompleta; no se repara ni se infiere nada.
@@ -379,6 +404,7 @@ export default function ReporteOperacionMensual() {
           >
             {modelo.exportabilidad.motivos.join(' ')} Siempre sale como BORRADOR / NO OFICIAL.
           </InlineNotice>
+          </div>
           <AccionesReporte
             nombreArchivo={`reporte-operacion-mensual-${modelo.sujeto.id}-${modelo.periodo.operativo}`}
             construirExcel={() => construirLibroOperacionMensual(meta, modelo, MATRIZ_CONCILIACION)}
@@ -392,3 +418,38 @@ export default function ReporteOperacionMensual() {
     </div>
   )
 }
+
+/** Mes y año del reporte. Cualquier mes válido; solo se aplica con ambos elegidos. No crea versiones ni infiere datos. */
+function PeriodoReporte({ mes, deshabilitado, onCambiar }: { mes: string | null; deshabilitado: boolean; onCambiar: (mes: string) => void }) {
+  const [anio, setAnio] = useState(mes?.slice(0, 4) ?? '')
+  const [m, setM] = useState(mes ? String(Number(mes.slice(5, 7))) : '')
+  const aplicar = (a: string, x: string) => a && x && onCambiar(`${a}-${x.padStart(2, '0')}`)
+  return (
+    <>
+      <Select label="Mes" value={m} disabled={deshabilitado} onChange={(e) => (setM(e.target.value), aplicar(anio, e.target.value))}>
+        <option value="" disabled>
+          Mes
+        </option>
+        {MESES.map((x, i) => (
+          <option key={x} value={i + 1}>
+            {x}
+          </option>
+        ))}
+      </Select>
+      <Select label="Año" value={anio} disabled={deshabilitado} onChange={(e) => (setAnio(e.target.value), aplicar(e.target.value, m))}>
+        <option value="" disabled>
+          Año
+        </option>
+        {ANIOS.map((a) => (
+          <option key={a} value={a}>
+            {a}
+          </option>
+        ))}
+      </Select>
+    </>
+  )
+}
+
+/** Ventana de consulta (no implica que existan obligaciones en esos años). */
+const ANIOS = Array.from({ length: 2035 - 2014 + 1 }, (_, i) => String(2035 - i))
+

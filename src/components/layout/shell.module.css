@@ -135,6 +135,11 @@
   .menuBtn { display: inline-flex !important; }
   .main { padding-inline: var(--ds-layout-margin-medium); }
 }
+/* Tabletas (600–899px): la etiqueta del corte no cabe junto a reportes y usuario (desbordaba 9px a 768px).
+ * El último corte cargado sigue visible en el aviso de periodo del contenido. */
+@media (max-width: 899px) {
+  .corte { display: none; }
+}
 @media (max-width: 599px) {
   .header { padding-inline: var(--ds-space-1); gap: var(--ds-space-1); }
   .brandText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

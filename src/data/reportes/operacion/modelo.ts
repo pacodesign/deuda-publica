@@ -101,7 +101,13 @@ export interface Subtotal {
 export type Alcance = 'completo' | 'parcial' | 'indeterminado' | 'no-disponible'
 
 export interface Consolidado {
+  /** Intereses del Estado de todas las disposiciones calculadas (con o sin comparación). */
   interesesEstado: Subtotal
+  /**
+   * Intereses del Estado SOLO de las disposiciones comparables: misma población que interesesBanco y
+   * diferencia, así Estado comparable − Banco comparable = diferencia (IT06, IT05-AUD-01).
+   */
+  interesesEstadoComparables: Subtotal
   interesesBanco: Subtotal
   diferencia: Subtotal
   capitalBanco: Subtotal
@@ -324,13 +330,14 @@ export function construirReporteOperacion(fuente: FuenteHistorial, sel: Seleccio
     ? null
     : {
         interesesEstado: { ...suma(calculadas.map((f) => f.importeEstado)), de: filas.length },
+        interesesEstadoComparables: { ...suma(comparables.map((f) => f.importeEstado)), de: filas.length },
         interesesBanco: { ...suma(comparables.map((f) => f.importeBanco)), de: filas.length },
         diferencia: { ...suma(comparables.map((f) => f.diferencia)), de: filas.length },
         capitalBanco: suma(filas.map((f) => f.capitalBanco)),
         alcance,
         criterio: [
           `Intereses del Estado: ${calculadas.length} de ${filas.length} disposición(es) con cálculo (incluye las que no tienen comparación).`,
-          `Intereses del banco y diferencia: solo ${comparables.length} disposición(es) comparable(s); Diferencia = Estado − Banco.`,
+          `Base comparable: ${comparables.length} de ${filas.length} disposición(es) con cálculo e importe del banco válido; Estado comparable, Banco comparable y Diferencia usan exactamente esas disposiciones (Diferencia = Estado comparable − Banco comparable).`,
           'Capital solicitado por el banco: dato del banco, sin validación independiente; no se suma a intereses.',
           'Una versión por caso (la última verificable salvo elección expresa); nunca se suman versiones de una misma obligación.',
         ],

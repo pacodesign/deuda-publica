@@ -368,9 +368,10 @@ export async function construirLibroOperacionMensual(meta: MetadatosReporte, m: 
   if (m.consolidado) {
     filaSegura(resumen, ['Concepto (MXN)', 'Importe', 'Incluye'], true)
     const c = m.consolidado
-    filaSegura(resumen, ['Intereses del Estado', importe(c.interesesEstado.suma), `${c.interesesEstado.filas} de ${c.interesesEstado.de} disposiciones`])
-    filaSegura(resumen, ['Intereses del banco (comparables)', importe(c.interesesBanco.suma), `${c.interesesBanco.filas} de ${c.interesesBanco.de} disposiciones`])
-    filaSegura(resumen, ['Diferencia Estado − Banco (comparables)', importe(c.diferencia.suma), `${c.diferencia.filas} de ${c.diferencia.de} disposiciones`])
+    filaSegura(resumen, ['Intereses Estado · todas las calculadas', importe(c.interesesEstado.suma), `${c.interesesEstado.filas} de ${c.interesesEstado.de} disposiciones`])
+    filaSegura(resumen, ['Intereses Estado · disposiciones comparables', importe(c.interesesEstadoComparables.suma), `${c.interesesEstadoComparables.filas} de ${c.interesesEstadoComparables.de} disposiciones`])
+    filaSegura(resumen, ['Intereses Banco · disposiciones comparables', importe(c.interesesBanco.suma), `${c.interesesBanco.filas} de ${c.interesesBanco.de} disposiciones`])
+    filaSegura(resumen, ['Diferencia Estado − Banco · disposiciones comparables', importe(c.diferencia.suma), `${c.diferencia.filas} de ${c.diferencia.de} disposiciones`])
     filaSegura(resumen, ['Capital solicitado por el banco (sin validación independiente)', importe(c.capitalBanco.suma), `${c.capitalBanco.filas} de ${c.capitalBanco.de} disposiciones`])
     filaSegura(resumen, ['Alcance del consolidado', c.alcance])
     c.criterio.forEach((t) => filaSegura(resumen, ['', '', t]))

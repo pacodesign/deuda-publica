@@ -119,6 +119,16 @@ body {
   .no-cortar {
     break-inside: avoid;
   }
+  /* Documento: títulos de sección junto a su contenido, filas sin partir y encabezados repetidos (IT06). */
+  .documento-imprimible h2 {
+    break-after: avoid;
+  }
+  .documento-imprimible tr {
+    break-inside: avoid;
+  }
+  .documento-imprimible thead {
+    display: table-header-group;
+  }
   /* El Formato 02 tiene 12 columnas: se compacta para caber en carta horizontal. */
   /* Tablas de bloques anchas: compactas y con encabezados que pueden partirse. */
   .tabla-bloque {

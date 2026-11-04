@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "datos:sda": "node scripts/extraer-sda.mjs"
+    "datos:sda": "node scripts/extraer-sda.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@material/material-color-utilities": "^0.4.0",
@@ -20,6 +21,8 @@
     "recharts": "^2.12.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.63.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.2",
