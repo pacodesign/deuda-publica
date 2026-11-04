@@ -9,7 +9,9 @@ import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSel
 import { ContadorMoneda } from '@/components/ui/ContadorMoneda'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { useAppState } from '@/context/AppStateContext'
-import { CORTES, resumenPeriodo, composicionPorCategoria, composicionAcreedorConCreditos, evolucionSaldoTotal } from '@/data'
+import { CORTES, CREDITOS, resumenPeriodo, composicionPorCategoria, composicionAcreedorConCreditos, evolucionSaldoTotal, saldoCreditoEnCorte, estatusCreditoEnCorte } from '@/data'
+import { DataTable, type Column, type OrdenTabla } from '@/components/ui/Table'
+import { columnasCreditosDeuda, type FilaCredito } from '@/components/deuda/columnasCreditos'
 import { formatCurrency } from '@/utils/format'
 import { addMonths, monthLabel, monthShortLabel } from '@/utils/dates'
 import { PanelTrazabilidad } from '@/components/trazabilidad/PanelTrazabilidad'
@@ -127,6 +129,43 @@ export default function Inicio() {
       .sort((a, b) => b.saldo - a.saldo),
     [porAcreedor],
   )
+  // Filas de créditos con el mismo modelo que el explorador (saldo y estatus al corte).
+  const filasCreditos: (FilaCredito & { porcentaje: number })[] = useMemo(() => {
+    if (!corteSaldo) return []
+    const pct = new Map(porCredito.map((c) => [c.id, c.porcentaje]))
+    return CREDITOS.map((credito) => ({ credito, saldo: saldoCreditoEnCorte(credito, corteSaldo), estatus: estatusCreditoEnCorte(credito, corteSaldo), porcentaje: pct.get(credito.id) ?? 0 })).filter((f) => f.saldo > 0)
+  }, [corteSaldo, porCredito])
+  const [ordenCreditos, setOrdenCreditos] = useState<OrdenTabla>({ columnId: 'saldo', direction: 'desc' })
+  const columnasInicio = useMemo((): Column<FilaCredito & { porcentaje: number }>[] => {
+    const base = columnasCreditosDeuda({ corte: corteSaldo }) as Column<FilaCredito & { porcentaje: number }>[]
+    // «Ver detalle» bajo el nombre y el % del total bajo el saldo: mismas columnas que el explorador, sin ensancharlo.
+    return base.map((c): Column<FilaCredito & { porcentaje: number }> => {
+      if (c.key === 'credito')
+        return {
+          ...c,
+          render: (r) => (
+            <span className="flex flex-col items-start gap-0.5">
+              {c.render(r)}
+              <VerDetalle href={conPeriodo(`/deuda/${r.credito.id}`, periodoActual)} de={r.credito.nombre} />
+            </span>
+          ),
+        }
+      if (c.key === 'saldo')
+        return {
+          ...c,
+          render: (r) => (
+            <span className="flex flex-col items-end gap-1">
+              {c.render(r)}
+              <span className="inline-flex items-center gap-2 text-xs text-on-surface-variant">
+                <Proporcion valor={r.porcentaje} />
+                {pct(r.porcentaje)} del total
+              </span>
+            </span>
+          ),
+        }
+      return c
+    })
+  }, [corteSaldo, periodoActual])
   const evolucion = useMemo(() => {
     if (!corteSaldo) return []
     const desde = addMonths(corteSaldo, -23)
@@ -377,30 +416,23 @@ export default function Inicio() {
                     total={['Total', porAcreedor.reduce((s, a) => s + a.creditos.filter((c) => !c.liquidado).length, 0), formatCurrency(resumen.saldoAlCierre!)]}
                   />
                   ) : (
-                    <TablaDatos
-                      columnas={[
-                        {
-                          header: 'Crédito',
-                          render: (c) => (
-                            <div className="flex items-center gap-2">
-                              <LogoBanco acreedor={c.acreedor} />
-                              <div className="flex flex-col items-start gap-0.5">
-                                <Link className={styles.enlaceFila} to={conPeriodo(`/deuda/${c.id}`, periodoActual)}>
-                                  {c.nombre}
-                                  <span className="ds-visually-hidden"> · abrir expediente</span>
-                                </Link>
-                                <span className="text-xs text-on-surface-variant">{c.acreedor}</span>
-                                <VerDetalle href={conPeriodo(`/deuda/${c.id}`, periodoActual)} de={c.nombre} />
-                              </div>
-                            </div>
-                          ),
-                        },
-                        { header: 'Saldo · %', align: 'right', render: (c) => <SaldoConProporcion saldo={c.saldo} porcentaje={c.porcentaje} /> },
-                      ]}
-                      filas={porCredito}
-                      filaKey={(c) => c.id}
-                      total={['Total', formatCurrency(resumen.saldoAlCierre!)]}
-                    />
+                    // Misma información por crédito que el explorador de la deuda (columnas compartidas) + % del total y «Ver detalle».
+                    <div>
+                      <DataTable
+                        caption="Créditos con saldo al corte"
+                        columns={columnasInicio}
+                        rows={filasCreditos}
+                        rowKey={(r) => r.credito.id}
+                        rowLabel="abrir expediente del crédito"
+                        onRowClick={(r) => navigate(conPeriodo(`/deuda/${r.credito.id}`, periodoActual))}
+                        orden={ordenCreditos}
+                        onOrdenChange={setOrdenCreditos}
+                      />
+                      <p className="flex flex-wrap justify-between gap-2 border-t border-outline-variant px-4 py-3 text-sm font-medium">
+                        <span>Total · {filasCreditos.length} créditos con saldo</span>
+                        <span className="tabular-nums">{formatCurrency(resumen.saldoAlCierre!)} · 100.0 %</span>
+                      </p>
+                    </div>
                   )}
                 </div>
                 {vistaDistribucion === 'tipo' && (

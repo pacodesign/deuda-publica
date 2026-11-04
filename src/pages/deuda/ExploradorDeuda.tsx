@@ -3,26 +3,19 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { BentoGrid, Button, Chip, SegmentedButton, Tag, Text, TextField, Tile } from '@ds/index'
 import { repositorioSimulacion } from '@/data/simulacion/almacen'
 import { LogoBanco } from '@/components/ui/LogoBanco'
+import { columnasCreditosDeuda, type FilaCredito } from '@/components/deuda/columnasCreditos'
 import { estadoConfiguracion } from '@/data/simulacion/operacion'
 import { ETIQUETA_ESTADO_CONFIGURACION } from '@/data/simulacion/tipos'
 import { Select } from '@/components/ui/Select'
 import { DataTable, ordenATexto, ordenDesdeTexto, type Column } from '@/components/ui/Table'
-import { EstatusBadge } from '@/components/ui/Badge'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { useAppState } from '@/context/AppStateContext'
-import { CREDITOS, DISPONIBILIDAD, composicionAcreedorConCreditos, disposicionesConRegistro, saldoCreditoEnCorte, estatusCreditoEnCorte, sobretasaVigente, totalSaldoEnCorte } from '@/data'
+import { CREDITOS, DISPONIBILIDAD, composicionAcreedorConCreditos, saldoCreditoEnCorte, estatusCreditoEnCorte, totalSaldoEnCorte } from '@/data'
 import { recordarConsultaDeuda } from '@/navegacion/contexto'
-import { formatCurrency, formatDate, formatMillones, formatPercent } from '@/utils/format'
+import { formatCurrency } from '@/utils/format'
 import { monthLabel } from '@/utils/dates'
 import { resolverPeriodo } from '@/utils/periodos'
-import type { Credito, EstatusCredito } from '@/types'
-
-interface FilaCredito {
-  credito: Credito
-  saldo: number
-  estatus: EstatusCredito
-}
 
 const TODOS = 'Todos'
 type Vista = 'bancos' | 'creditos'
@@ -112,88 +105,7 @@ export default function ExploradorDeuda() {
 
   const abrirBanco = (b: string) => actualizar({ banco: b, vista: 'creditos' }, true)
 
-  const columnasCreditos: Column<FilaCredito>[] = [
-    {
-      key: 'credito',
-      header: 'Crédito',
-      sortValue: (r) => r.credito.nombre,
-      render: (r) => (
-        <span className="flex items-center gap-2">
-          <LogoBanco acreedor={r.credito.acreedor} />
-          <span className="flex max-w-[10.5rem] flex-col whitespace-normal">
-            <span>{r.credito.nombre}</span>
-            <span className="text-xs font-normal text-on-surface-variant">
-              {r.credito.srpu}
-            </span>
-          </span>
-        </span>
-      ),
-    },
-    // Con un banco elegido, la columna Banco es redundante (ya está en el título y en los filtros).
-    ...(banco === TODOS
-      ? [
-          {
-            key: 'banco',
-            header: 'Banco',
-            sortValue: (r: FilaCredito) => r.credito.acreedor,
-            render: (r: FilaCredito) => (
-              <span className="flex flex-col">
-                <span>{r.credito.acreedor}</span>
-                <span className="text-xs text-on-surface-variant">{r.credito.categoria}</span>
-              </span>
-            ),
-          },
-        ]
-      : []),
-    {
-      key: 'saldo',
-      header: 'Saldo al cierre',
-      align: 'right',
-      sortValue: (r) => r.saldo,
-      render: (r) => (
-        <span className="flex flex-col items-end">
-          <span>{formatCurrency(r.saldo)}</span>
-          <span className="text-xs text-on-surface-variant">de {formatMillones(r.credito.montoContratado)} contratados</span>
-        </span>
-      ),
-    },
-    {
-      key: 'tasa',
-      header: 'Tasa al cierre',
-      hideBelow: 'medium',
-      sortValue: (r) => (corte ? sobretasaVigente(r.credito.historialSobretasa, corte) : 0),
-      render: (r) => `${r.credito.tasaReferenciaNombre} + ${formatPercent(corte ? sobretasaVigente(r.credito.historialSobretasa, corte) : 0, 2)}`,
-    },
-    {
-      key: 'vencimiento',
-      header: 'Vencimiento',
-      hideBelow: 'medium',
-      sortValue: (r) => r.credito.fechaVencimiento,
-      render: (r) => (
-        <span className="flex flex-col">
-          <span>{formatDate(r.credito.fechaVencimiento)}</span>
-          <span className="text-xs text-on-surface-variant">contratado {r.credito.fechaContratacion.slice(0, 4)}</span>
-        </span>
-      ),
-    },
-    { key: 'estatus', header: 'Estatus', sortValue: (r) => r.estatus, render: (r) => <EstatusBadge estatus={r.estatus} /> },
-    {
-      key: 'disposiciones',
-      header: 'Disposiciones',
-      align: 'right',
-      render: (r) => {
-        // Registradas en el archivo fuente vs con importes en el prototipo (no se inventan las faltantes).
-        const registradas = disposicionesConRegistro(r.credito).filas.length
-        const conDatos = r.credito.disposiciones.length
-        return (
-          <Button variant="text" size="small" href={`/deuda/${r.credito.id}?seccion=disposiciones`}>
-            {conDatos === registradas ? `${conDatos}` : `${conDatos} de ${registradas}`}
-            <span className="ds-visually-hidden"> disposiciones de {r.credito.nombre}</span>
-          </Button>
-        )
-      },
-    },
-  ]
+  const columnasCreditos = columnasCreditosDeuda({ corte, mostrarBanco: banco === TODOS })
 
   type FilaBanco = (typeof resumenBancos)[number]
   const columnasBancos: Column<FilaBanco>[] = [
