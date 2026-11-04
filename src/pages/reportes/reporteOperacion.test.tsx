@@ -27,9 +27,11 @@ const URL_DOC = '/reportes/operacion-mensual?naturaleza=documental&sujeto=baname
 describe('IT05 · página del reporte técnico', () => {
   it('catálogo: sección técnica separada y entrada sin formato oficial', () => {
     const html = render('/reportes')
-    expect(html).toContain('Reportes técnicos del circuito mensual')
-    expect(html).toContain('Abrir reporte técnico')
+    // Catálogo visual (iteración de reportes): el técnico es una tarjeta propia, filtrable como «Técnicos».
+    expect(html).toContain('Reporte de operación mensual')
+    expect(html).toContain('Técnicos (1)')
     expect(html).toContain('href="/reportes/operacion-mensual')
+    expect(render('/reportes?tipo=tecnico')).not.toContain('LDF Formato 2')
   })
 
   it('estados vacíos: sin sujeto y sin registros (operación bloqueada)', () => {

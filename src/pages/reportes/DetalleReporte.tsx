@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { BentoGrid, Divider, MessageBanner, Tag, Text, Tile } from '@ds/index'
 import { ETIQUETA_ESTRUCTURA, entradaCatalogo } from '@/data/reportes/catalogo'
+import { reporteVisual } from '@/data/reportes/visual'
+import VistaPreviaReporteMock from './VistaPreviaReporteMock'
 import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { DocumentoImprimible, fechaGeneracionHoy } from '@/components/reportes/DocumentoImprimible'
@@ -47,6 +49,10 @@ export default function DetalleReporte() {
     return generarFormato02Institucional(periodo, (anio, q) => consolidadoTrimestral(municipal, anio, q))
   }, [reporteId, periodo])
   const f01 = useMemo(() => (reporteId === 'formato-01' ? generarFormato01Institucional(periodo) : null), [reporteId, periodo])
+
+  // Iteración visual: reportes institucionales sin generador → vista previa DEMO (no es una generación institucional).
+  const visual = reporteVisual(reporteId)
+  if (!reporte && visual && !visual.rutaFuncional) return <VistaPreviaReporteMock reporte={visual} />
 
   if (!reporte) {
     return <EmptyState title="Reporte no encontrado" description="El reporte solicitado no existe en el catálogo." />

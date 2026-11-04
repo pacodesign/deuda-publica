@@ -34,7 +34,7 @@ test('E2E-16 · reporte completo Banamex 120: cifras, cobertura 2 de 2 y exporta
   await guardarVersionDocumental(page, PRIMERA)
   await guardarVersionDocumental(page, SEGUNDA)
   await page.goto('/#/reportes')
-  await page.getByRole('link', { name: 'Abrir reporte técnico' }).click()
+  await page.locator('article[aria-labelledby="tarjeta-operacion-mensual"]').getByRole('link', { name: 'Previsualizar Técnico' }).click()
   await page.getByLabel('Financiamiento documental').selectOption({ label: 'Banamex 120 (archivo del área) · P04-0814128' })
   await page.getByRole('button', { name: 'Junio 2026' }).click()
   await expect(cifra(page, 'Intereses Estado · todas las calculadas')).toContainText('$489,811.71')
@@ -140,7 +140,8 @@ test('E2E-16b · periodo sin versiones: consultable por mes/año, sin importes y
 
 test('E2E-24 · regresión de reportes existentes (Formato 01 preliminar, Formato 02, Ejecutivo)', async ({ page }) => {
   await page.goto('/#/reportes')
-  await expect(page.getByText('Estructura preliminar · no corresponde al formato de SAFIN').first()).toBeVisible()
+  // Catálogo visual: el Formato 01 conserva su estado «Preliminar» y enlaza a su vista real.
+  await expect(page.locator('article[aria-labelledby="tarjeta-formato-01"]')).toContainText('Preliminar')
   await page.goto('/#/reportes/formato-02')
   await expect(page.getByText('BORRADOR / NO OFICIAL').first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Descargar Excel' })).toBeEnabled()

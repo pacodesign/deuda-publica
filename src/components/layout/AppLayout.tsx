@@ -4,6 +4,7 @@ import { Badge, Breadcrumbs, Button, Drawer, Icon, IconButton, NavigationList, T
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, REPORTES, creditoPorId, disposicionPorId } from '@/data'
 import { repositorioSimulacion } from '@/data/simulacion/almacen'
+import { reporteVisual } from '@/data/reportes/visual'
 import { hrefExplorador } from '@/navegacion/contexto'
 import { GRUPOS_NAV, destinoActivo, migas, tituloDeRuta, universoDeRuta, usoPeriodoDeRuta, type ResolutorNombres } from '@/navegacion/mapa'
 import { UniversoTag } from '@/components/ui/Universo'
@@ -16,7 +17,7 @@ import styles from './shell.module.css'
 const NOMBRES: ResolutorNombres = {
   credito: (id) => creditoPorId(id),
   disposicion: (c, d) => disposicionPorId(c, d).disposicion,
-  reporte: (id) => REPORTES.find((r) => r.id === id)?.nombre,
+  reporte: (id) => REPORTES.find((r) => r.id === id)?.nombre ?? (reporteVisual(id) ? `${reporteVisual(id)!.codigo} · vista previa demo` : undefined),
   creditoDemo: (id) => repositorioSimulacion().estado().creditos.find((c) => c.id === id),
   explorador: hrefExplorador,
 }

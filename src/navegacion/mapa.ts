@@ -156,7 +156,7 @@ export const RUTAS: RutaDef[] = [
   { patron: /^\/deuda\/[^/]+\/operacion-mensual\/?$/, titulo: 'Operación mensual', nav: 'deuda', periodo: 'Operación mensual: usa su propio periodo operativo (mes y año), no el periodo consultado', universo: 'estatal' },
   { patron: /^\/deuda\/[^/]+\/[^/]+\/?$/, titulo: 'Detalle de disposición', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/deuda\/[^/]+\/?$/, titulo: 'Detalle de crédito', nav: 'deuda', periodo: 'compartido', universo: 'estatal' },
-  { patron: /^\/reportes\/?$/, titulo: 'Reportes', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/reportes\/?$/, titulo: 'Catálogo de reportes', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/ejecutivo\/?$/, titulo: 'Reporte ejecutivo', nav: 'ejecutivo', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/operacion-mensual\/?$/, titulo: 'Reporte de operación mensual · técnico', nav: 'reportes', periodo: 'Reporte técnico: usa el mes operativo elegido en el reporte, no el periodo consultado', universo: 'estatal' },
   { patron: /^\/reportes\/seccion\/[^/]+\/?$/, titulo: 'Vista previa de sección', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
