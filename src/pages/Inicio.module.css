@@ -142,3 +142,8 @@
     --inicio-heroe-texto: var(--md-sys-color-on-surface) !important;
   }
 }
+
+/* Selector Acreedores · Créditos · Tipo de banca: en pantallas muy angostas, sin íconos para que quepa. */
+@media (max-width: 399px) {
+  .selectorDistribucion [class*='icon'] { display: none; }
+}

@@ -112,7 +112,8 @@ export default function Inicio() {
   const [periodoEntrada] = useState(periodoActual)
   const [vistaEvolucion, setVistaEvolucion] = useState<'grafica' | 'tabla'>('grafica')
   // Por omisión se muestran los créditos; ?distribucion=acreedores muestra el resumen por acreedor.
-  const vistaDistribucion = searchParams.get('distribucion') === 'acreedores' ? 'acreedores' : 'creditos'
+  const parametroDistribucion = searchParams.get('distribucion')
+  const vistaDistribucion: 'creditos' | 'acreedores' | 'tipo' = parametroDistribucion === 'acreedores' || parametroDistribucion === 'tipo' ? parametroDistribucion : 'creditos'
   const resumen = useMemo(() => resumenPeriodo(periodo), [periodo])
   const { resuelto, comparativo } = resumen
   const corteSaldo = resuelto.corteSaldo
@@ -294,29 +295,34 @@ export default function Inicio() {
                 padding="none"
                 as="section"
                 aria-labelledby="titulo-acreedor"
-                title={<span id="titulo-acreedor">{vistaDistribucion === 'acreedores' ? 'Por acreedor' : 'Por crédito'}</span>}
+                title={<span id="titulo-acreedor">{vistaDistribucion === 'acreedores' ? 'Por acreedor' : vistaDistribucion === 'tipo' ? 'Por tipo de banca' : 'Por crédito'}</span>}
                 headingLevel={3}
-                subtitle={vistaDistribucion === 'acreedores' ? 'Selecciona un acreedor para ver sus créditos' : 'Créditos con saldo al corte · selecciona uno para abrir su expediente'}
+                subtitle={
+                  vistaDistribucion === 'acreedores'
+                    ? 'Selecciona un acreedor para ver sus créditos'
+                    : vistaDistribucion === 'tipo'
+                      ? 'Banca comercial y de desarrollo · selecciona un tipo para ver sus bancos'
+                      : 'Créditos con saldo al corte · selecciona uno para abrir su expediente'
+                }
                 actions={
                   <Button variant="tonal" size="small" trailingIcon="arrow_forward" href={conPeriodo('/deuda?vista=creditos', periodoActual)} aria-label="Ver detalle en el explorador de la deuda">
                     Ver detalle
                   </Button>
                 }
               >
-                <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-                <div className="flex min-w-0 flex-col gap-2">
-                <div className="px-4">
+                <div className={`px-4 ${styles.selectorDistribucion}`}>
                   <SegmentedButton
                     size="small"
                     aria-label="Desglose de la distribución del saldo"
                     options={[
                       { value: 'acreedores', label: 'Acreedores', icon: 'account_balance' },
                       { value: 'creditos', label: 'Créditos', icon: 'request_quote' },
+                      { value: 'tipo', label: 'Tipo de banca', icon: 'category' },
                     ]}
                     value={vistaDistribucion}
                     onChange={(vista) => setSearchParams((prev) => {
                       const next = new URLSearchParams(prev)
-                      if (vista === 'acreedores') next.set('distribucion', vista)
+                      if (vista !== 'creditos') next.set('distribucion', vista)
                       else next.delete('distribucion')
                       next.set('periodo', periodoActual)
                       return next
@@ -324,7 +330,28 @@ export default function Inicio() {
                   />
                 </div>
                 <div className={`${styles.tabla} ${vistaDistribucion === 'acreedores' ? styles.sinCol2Movil : ''}`}>
-                  {vistaDistribucion === 'acreedores' ? (
+                  {vistaDistribucion === 'tipo' ? (
+                    <TablaDatos
+                      columnas={[
+                        {
+                          header: 'Tipo de banca',
+                          render: (c) => (
+                            <div className="flex flex-col items-start gap-0.5">
+                              <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?tipo=${encodeURIComponent(c.clave)}&vista=bancos`)}>
+                                {c.clave}
+                                <span className="ds-visually-hidden"> · ver bancos</span>
+                              </button>
+                              <VerDetalle href={`/deuda?tipo=${encodeURIComponent(c.clave)}&vista=bancos`} de={c.clave} />
+                            </div>
+                          ),
+                        },
+                        { header: 'Saldo · %', align: 'right', render: (c) => <SaldoConProporcion saldo={c.saldo} porcentaje={c.porcentaje} /> },
+                      ]}
+                      filas={porCategoria}
+                      filaKey={(c) => c.clave}
+                      total={['Total', formatCurrency(resumen.saldoAlCierre!)]}
+                    />
+                  ) : vistaDistribucion === 'acreedores' ? (
                   <TablaDatos
                     columnas={[
                       {
@@ -376,43 +403,13 @@ export default function Inicio() {
                     />
                   )}
                 </div>
-                </div>
-                <section aria-labelledby="titulo-banca" className="flex min-w-0 flex-col gap-2 border-t border-outline-variant pt-4 xl:border-l xl:border-t-0 xl:pt-0">
-                  <div className="px-4">
-                    <Text variant="title-small" as="h4" id="titulo-banca">
-                      Por tipo de banca
-                    </Text>
-                    <Text variant="body-small" color="on-surface-variant">
-                      Comercial y de desarrollo
-                    </Text>
-                  </div>
-                  <div className={styles.tabla}>
-                    <TablaDatos
-                      columnas={[
-                        {
-                          header: 'Tipo de banca',
-                          render: (c) => (
-                            <button type="button" className={styles.enlaceFila} onClick={() => navigate(`/deuda?tipo=${encodeURIComponent(c.clave)}&vista=bancos`)}>
-                              {c.clave}
-                              <span className="ds-visually-hidden"> · ver créditos</span>
-                            </button>
-                          ),
-                        },
-                        { header: 'Saldo', align: 'right', render: (c) => formatCurrency(c.saldo) },
-                        { header: '% del total', align: 'right', render: (c) => pct(c.porcentaje) },
-                      ]}
-                      filas={porCategoria}
-                      filaKey={(c) => c.clave}
-                      total={['Total', formatCurrency(resumen.saldoAlCierre!), '100.0 %']}
-                    />
-                  </div>
+                {vistaDistribucion === 'tipo' && (
                   <div className="px-3 pb-4">
-                    <Button variant="text" size="small" trailingIcon="arrow_forward" href="/composicion">
+                    <Button variant="text" size="small" trailingIcon="arrow_forward" href="/composicion" className="!h-auto min-h-8 whitespace-normal text-left">
                       Gráficas, desglose por crédito y exportación
                     </Button>
                   </div>
-                </section>
-                </div>
+                )}
               </Tile>
 
               <Tile
