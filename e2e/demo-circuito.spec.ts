@@ -69,7 +69,7 @@ test('E2E-31 · journey completo de tres meses sin Excel (E2E-01 a E2E-20)', asy
   await seccion(page, 'Continuidad').getByRole('link', { name: 'Ver consolidado' }).click()
   await expect(page).toHaveURL(/reporte/)
   const doc = page.locator('article.documento-imprimible')
-  for (const t of ['SIMULACIÓN — DATOS HIPOTÉTICOS — NO OFICIAL', '$207,969.44', '$207,969.33', '+ $0.11', '$3,000,000.00', '$9,000,000.00', 'Reporte completo en universo DEMO conocido'])
+  for (const t of ['SIMULACIÓN — DATOS HIPOTÉTICOS — NO OFICIAL', '$207,969.44', '$207,969.33', '+ $0.11', '$3,000,000.00', '$9,000,000.00', 'Reporte DEMO vigente completo · universo DEMO conocido', 'Revisiones vigentes'])
     await expect(doc).toContainText(t)
   await expect(doc).not.toContainText('SECRETARÍA DE ADMINISTRACIÓN Y FINANZAS')
 

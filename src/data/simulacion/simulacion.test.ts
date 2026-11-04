@@ -225,7 +225,8 @@ describe('IT07 · tres mensualidades consecutivas (DEMO-CRED-001)', () => {
       capitalAplicado: '3000000.00',
       saldoFinalCredito: '9000000.00',
     })
-    expect(m.cobertura).toEqual({ revisadas: 3, total: 3, estado: 'completa' })
+    expect(m.cobertura).toEqual({ total: 3, historicas: 3, vigentes: 3, comparablesIntereses: 3, comparablesCapital: 3, excluidas: 0, estado: 'completa' })
+    expect([m.estado, m.exportabilidad.nivel]).toEqual(['vigente-completo', 'completa'])
     expect(m.periodos.map((p) => [p.mes, p.saldoInicial, p.saldoPosterior])).toEqual([
       ['2026-02', '12000000.00', '11000000.00'],
       ['2026-03', '11000000.00', '10000000.00'],

@@ -182,7 +182,9 @@ export function problemasDisposicion(credito: CreditoDemo, d: DisposicionDemo): 
   return p
 }
 
-const reglaClave = (c: CondicionesDemo) => canonico({ t: c.tipoTasa, f: c.tasaFija, p: c.plantilla, d: c.convencionDias, r: c.tasaReferencia, v: c.politicaVigencia })
+// IT07-C: la política de vigencia no forma parte de la regla de intereses: solo cambia la sobretasa de los
+// periodos que cruzan un cambio, y ese efecto se detecta en el valor de la sobretasa del periodo.
+const reglaClave = (c: CondicionesDemo) => canonico({ t: c.tipoTasa, f: c.tasaFija, p: c.plantilla, d: c.convencionDias, r: c.tasaReferencia })
 const dispClave = (d: DisposicionDemo) => canonico(d as unknown as Record<string, unknown>)
 
 /**

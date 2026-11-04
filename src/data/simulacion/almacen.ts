@@ -22,6 +22,7 @@ import { importeCanonico } from '../operacion/calculo/normalizacion'
 import { congelar } from '../operacion/calculo/canonico'
 import { crearRepositorioHistorial, almacenLocal, type Almacen, type RepositorioHistorial } from '../operacion/historial/repositorio'
 import { PATRON_ID_DEMO, prepararVersion, tasaValida, validarConfiguracion } from './contrato'
+import { aplicacionesActivas } from './operacion'
 import {
   AUTOR_SIMULACION,
   FUENTE_TIIE_SIMULADA,
@@ -470,6 +471,12 @@ export function crearRepositorioSimulacion(almacen: Almacen | null, reloj: () =>
 
     registrarEvento(ev) {
       return escribir(ev.creditoId, (crudo, e) => {
+        // Integridad de la cadena (IT07-C): una aplicación vigente por periodo, en orden; solo se revierte la más reciente.
+        const activas = aplicacionesActivas(e, ev.creditoId, ev.disposicion)
+        if (ev.tipo === 'aplicacion') {
+          if (activas.some((a) => a.numeroPeriodo === ev.numeroPeriodo)) return { ok: false, motivo: 'El periodo ya tiene una aplicación vigente: no se aplica dos veces.' }
+          if (ev.numeroPeriodo > 1 && !activas.some((a) => a.numeroPeriodo === ev.numeroPeriodo - 1)) return { ok: false, motivo: 'Falta la aplicación vigente del periodo anterior: las aplicaciones se registran en orden.' }
+        } else if (activas.at(-1)?.id !== ev.aplicacionRevertidaId) return { ok: false, motivo: 'Solo se revierte la aplicación vigente más reciente de la disposición.' }
         const prefijo = `${ev.creditoId}|${ev.disposicion}#a`
         let n = 1
         while (e.idsOcupados.has(`${prefijo}${n}`)) n++

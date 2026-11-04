@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Button, Tag, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, InlineNotice } from '@/components/ui/States'
 import { DocumentoImprimible } from '@/components/reportes/DocumentoImprimible'
 import { mesDePeriodo } from '@/data/operacion/calculo/amortizacion'
-import { construirReporteDemo, ETIQUETA_EXCEPCION, ETIQUETA_REVISION, rangoPorOmision } from '@/data/simulacion/reporte'
+import { construirReporteDemo, ETIQUETA_ELEGIBILIDAD, ETIQUETA_ESTADO_REPORTE, ETIQUETA_EXCEPCION, rangoPorOmision } from '@/data/simulacion/reporte'
 import { nombreMes, ultimaVersion } from '@/data/simulacion/operacion'
 import { LEYENDA_SIMULACION } from '@/data/simulacion/tipos'
 import { construirLibroSimulacion, descargarLibro, type MetadatosReporte } from '@/utils/excel'
@@ -46,12 +46,12 @@ export default function ReporteDemo() {
     return n
   })
   const meta: MetadatosReporte = {
-    titulo: `${LEYENDA_SIMULACION} · Consolidado de periodos ${credito.id}`,
+    titulo: `${LEYENDA_SIMULACION} · ${m ? `${ETIQUETA_ESTADO_REPORTE[m.estado]} · ` : ''}Consolidado de periodos ${credito.id}`,
     periodo: `${nombreMes(desde)} a ${nombreMes(hasta)}`,
     corte: `No aplica (simulación) · contrato DEMO v${version.version}`,
     generado: generadoHoy(),
     fuente: 'Historial técnico local de la simulación DEMO · aplicaciones simuladas · contrato DEMO',
-    estado: 'Simulación: sin validación institucional',
+    estado: `Simulación: sin validación institucional${m ? ` · ${ETIQUETA_ESTADO_REPORTE[m.estado]}` : ''}`,
     advertencias: m?.advertencias ?? [LEYENDA_SIMULACION],
   }
 
@@ -82,22 +82,29 @@ export default function ReporteDemo() {
             <Button
               variant="filled"
               icon="download"
-              disabled={!m}
+              disabled={!m || m.exportabilidad.nivel === 'diagnostico'}
               onClick={async () => {
                 try {
-                  await descargarLibro(await construirLibroSimulacion(m!, meta.generado), `simulacion-${credito.id}-${desde}-a-${hasta}`)
-                  setAviso('Excel descargado. Contiene la leyenda de simulación en cada hoja.')
-                } catch {
-                  setAviso('No se pudo generar el Excel.')
+                  const parcial = m!.exportabilidad.nivel === 'parcial'
+                  await descargarLibro(await construirLibroSimulacion(m!, meta.generado), `simulacion-${credito.id}-${desde}-a-${hasta}${parcial ? '-PARCIAL' : ''}`)
+                  setAviso(parcial ? 'Reporte parcial exportado: solo consolida revisiones vigentes e identifica las exclusiones.' : 'Excel descargado. Contiene la leyenda de simulación en cada hoja.')
+                } catch (e) {
+                  setAviso(`No se generó el Excel. ${e instanceof Error ? e.message : ''}`)
                 }
               }}
             >
-              Descargar Excel
+              {m?.exportabilidad.nivel === 'parcial' ? 'Exportar reporte parcial (Excel)' : 'Descargar Excel'}
             </Button>
-            <Button variant="outlined" icon="print" disabled={!m} onClick={() => window.print()}>
-              Imprimir / guardar PDF
+            <Button variant="outlined" icon="print" disabled={!m || m.exportabilidad.nivel === 'diagnostico'} onClick={() => window.print()}>
+              {m?.exportabilidad.nivel === 'parcial' ? 'Imprimir reporte parcial / PDF' : 'Imprimir / guardar PDF'}
             </Button>
           </div>
+          {m && m.exportabilidad.nivel !== 'completa' && (
+            <InlineNotice tone="warning" title={ETIQUETA_ESTADO_REPORTE[m.estado]}>
+              {m.exportabilidad.motivo}
+              {m.exportabilidad.nivel === 'diagnostico' ? ' La exportación financiera está deshabilitada.' : ' La exportación se identifica como parcial.'}
+            </InlineNotice>
+          )}
           {desde > hasta && <InlineNotice tone="warning">El mes inicial es posterior al final.</InlineNotice>}
           {aviso && <Text variant="body-small" role="status">{aviso}</Text>}
         </Tile>
@@ -108,12 +115,25 @@ export default function ReporteDemo() {
           <section aria-labelledby="demo-resumen" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="demo-resumen" className="text-sm font-semibold">Resumen · {m.credito.nombre}</h2>
-              <Tag label={m.cobertura.estado === 'completa' ? 'Reporte completo en universo DEMO conocido' : m.cobertura.estado === 'parcial' ? 'Reporte parcial' : 'Sin datos'} tone={m.cobertura.estado === 'completa' ? 'info' : 'warning'} />
-              <Text variant="body-small" color="on-surface-variant">Cobertura: {m.cobertura.revisadas} de {m.cobertura.total} periodo(s) con revisión guardada.</Text>
+              <Tag label={m.estado === 'vigente-completo' ? 'Reporte DEMO vigente completo · universo DEMO conocido' : ETIQUETA_ESTADO_REPORTE[m.estado]} icon={m.estado === 'vigente-completo' ? 'task_alt' : 'warning'} tone={m.estado === 'vigente-completo' ? 'info' : 'warning'} />
             </div>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-[12px] md:grid-cols-4" aria-label="Cobertura del reporte">
+              {[
+                ['Revisiones históricas', `${m.cobertura.historicas} de ${m.cobertura.total}`],
+                ['Revisiones vigentes', `${m.cobertura.vigentes} de ${m.cobertura.total}`],
+                ['Comparaciones disponibles', `${m.cobertura.comparablesIntereses} de ${m.cobertura.total} (intereses) · ${m.cobertura.comparablesCapital} de ${m.cobertura.total} (capital)`],
+                ['Excluidas de los totales vigentes', String(m.cobertura.excluidas)],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-[11px] text-on-surface-variant">{k}</dt>
+                  <dd className="font-medium">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-[11px] text-on-surface-variant">Los totales siguientes incluyen solo revisiones vigentes (elegibles). «No disponible» significa que no hay datos elegibles, no cero.</p>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] md:grid-cols-4">
               {[
-                ['Intereses Estado · todos los periodos revisados', monto(m.total.interesesEstado)],
+                ['Intereses Estado · revisiones vigentes', monto(m.total.interesesEstado)],
                 ['Intereses Estado · periodos comparables', monto(m.total.interesesEstadoComparables)],
                 ['Intereses Banco · periodos comparables', monto(m.total.interesesBanco)],
                 ['Diferencia Estado − Banco (intereses)', diferencia(m.total.diferenciaIntereses)],
@@ -128,10 +148,13 @@ export default function ReporteDemo() {
                 </div>
               ))}
               <div>
-                <dt className="text-[11px] text-on-surface-variant">Saldo proyectado al final</dt>
+                <dt className="text-[11px] text-on-surface-variant">Saldo vigente al final</dt>
                 <dd className="font-medium tabular-nums">{monto(m.total.saldoFinalCredito)}</dd>
                 <dd className="text-[11px] text-on-surface-variant">
-                  {m.total.saldoFinal.map((s) => `${s.disposicion}: ${s.origen === 'escenario' ? 'escenario (amortizaciones aplicadas)' : s.origen === 'proyectado' ? 'proyectado (supuesto)' : 'no disponible'}`).join(' · ')}. No es una suma entre meses.
+                  {m.total.saldoFinal
+                    .map((s) => `${s.disposicion}: ${s.origen === 'escenario' ? 'escenario (amortizaciones aplicadas)' : s.origen === 'proyectado' ? 'proyectado (supuesto)' : 'no disponible'}${s.ultimoHistorico && s.valor === null ? ` · último saldo histórico registrado: ${monto(s.ultimoHistorico)} — escenario desactualizado` : ''}`)
+                    .join(' · ')}
+                  . No es una suma entre meses.
                 </dd>
               </div>
             </dl>
@@ -144,7 +167,7 @@ export default function ReporteDemo() {
                 <caption className="ds-visually-hidden">Reporte mensual por disposición</caption>
                 <thead>
                   <tr className="border-b border-divider-tabla">
-                    {['Disposición', 'Mes', 'Periodo', 'Regla · contrato', 'Tasa integrada', 'Saldo inicial', 'Intereses Estado', 'Intereses banco', 'Dif. intereses', 'Capital previsto', 'Capital banco', 'Dif. capital', 'Revisión'].map((h, i) => (
+                    {['Disposición', 'Mes', 'Periodo', 'Regla · contrato', 'Tasa integrada', 'Saldo inicial', 'Intereses Estado', 'Intereses banco', 'Dif. intereses', 'Capital previsto', 'Capital banco', 'Dif. capital', 'Elegibilidad'].map((h, i) => (
                       <th key={h} scope="col" className={`${th} ${i >= 5 && i <= 11 ? 'text-right' : ''}`}>{h}</th>
                     ))}
                   </tr>
@@ -164,7 +187,21 @@ export default function ReporteDemo() {
                       <td className={`${td} text-right`}>{monto(f.capitalPrevisto)}</td>
                       <td className={`${td} text-right`}>{monto(f.capitalBanco)}</td>
                       <td className={`${td} text-right`}>{diferencia(f.diferenciaCapital)}</td>
-                      <td className={td}>{ETIQUETA_REVISION[f.revision]}{f.observaciones ? ` · ${f.observaciones} observación(es)` : ''}</td>
+                      <td className={td}>
+                        <strong className="font-medium">{ETIQUETA_ELEGIBILIDAD[f.elegibilidad.estado]}</strong>
+                        {f.versionId ? ` · ${f.versionId.split('#')[1]}` : ''}
+                        {f.observaciones ? ` · ${f.observaciones} observación(es)` : ''}
+                        {!f.elegibilidad.elegible && f.historico && (
+                          <span className="block text-[11px] text-on-surface-variant">
+                            Histórico (no suma): intereses {monto(f.historico.interesesEstado)}, diferencia {diferencia(f.historico.diferenciaIntereses)}, capital {monto(f.historico.capitalPrevisto)}. No participa en los totales vigentes.
+                          </span>
+                        )}
+                        {!f.elegibilidad.elegible && f.elegibilidad.estado !== 'sin-revision' && (
+                          <Link className="ds-no-print block text-[11px] font-medium text-primary underline" to={hrefOperacionDemo(credito.id, { disposicion: f.disposicion, mes: f.mes })}>
+                            Revisar periodo
+                          </Link>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -179,8 +216,8 @@ export default function ReporteDemo() {
                 <caption className="ds-visually-hidden">Consolidado de periodos</caption>
                 <thead>
                   <tr className="border-b border-divider-tabla">
-                    {['Mes', 'Revisadas', 'Saldo inicial', 'Capital previsto', 'Capital aplicado', 'Intereses Estado', 'Intereses banco', 'Diferencia', 'Saldo posterior', 'Tasas'].map((h) => (
-                      <th key={h} scope="col" className={`${th} ${h === 'Mes' || h === 'Tasas' || h === 'Revisadas' ? '' : 'text-right'}`}>{h}</th>
+                    {['Mes', 'Vigentes', 'Saldo inicial', 'Capital previsto', 'Capital aplicado', 'Intereses Estado', 'Intereses banco', 'Diferencia', 'Saldo posterior', 'Tasas'].map((h) => (
+                      <th key={h} scope="col" className={`${th} ${h === 'Mes' || h === 'Tasas' || h === 'Vigentes' ? '' : 'text-right'}`}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -188,7 +225,7 @@ export default function ReporteDemo() {
                   {m.periodos.map((p) => (
                     <tr key={p.mes} className="border-b border-divider-tabla">
                       <th scope="row" className={`${td} text-left font-medium`}>{nombreMes(p.mes)}</th>
-                      <td className={td}>{p.revisadas} de {p.filas}</td>
+                      <td className={td}>{p.vigentes} de {p.filas}{p.historicas !== p.vigentes ? ` (históricas: ${p.historicas})` : ''}</td>
                       <td className={`${td} text-right`}>{monto(p.saldoInicial)}</td>
                       <td className={`${td} text-right`}>{monto(p.capitalPrevisto)}</td>
                       <td className={`${td} text-right`}>{monto(p.capitalAplicado)}</td>
@@ -201,7 +238,7 @@ export default function ReporteDemo() {
                   ))}
                   <tr className="font-medium">
                     <th scope="row" className={`${td} text-left`}>Consolidado (flujos)</th>
-                    <td className={td}>{m.cobertura.revisadas} de {m.cobertura.total}</td>
+                    <td className={td}>{m.cobertura.vigentes} de {m.cobertura.total}</td>
                     <td className={`${td} text-right text-on-surface-variant`}>No se suma</td>
                     <td className={`${td} text-right`}>{monto(m.total.capitalPrevisto)}</td>
                     <td className={`${td} text-right`}>{monto(m.total.capitalAplicado)}</td>
@@ -215,6 +252,20 @@ export default function ReporteDemo() {
               </table>
             </div>
           </section>
+
+          {m.excluidas.length > 0 && (
+            <section aria-labelledby="demo-excluidas" className="flex flex-col gap-2">
+              <h2 id="demo-excluidas" className="text-sm font-semibold">Mensualidades excluidas de los totales vigentes</h2>
+              <ul className="list-disc pl-5 text-[12px]">
+                {m.excluidas.map((x) => (
+                  <li key={`${x.disposicion}-${x.mes}`}>
+                    <strong className="font-medium">{x.disposicion} · {nombreMes(x.mes)}</strong> — {ETIQUETA_ELEGIBILIDAD[x.estado]}
+                    {x.versionId ? ` (revisión histórica ${x.versionId.split('#')[1]} conservada)` : ''}: {x.motivos.join(' ')}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby="demo-excepciones" className="flex flex-col gap-2">
             <h2 id="demo-excepciones" className="text-sm font-semibold">C. Resumen de excepciones</h2>

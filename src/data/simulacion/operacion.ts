@@ -130,6 +130,33 @@ export interface PeriodoEvaluado {
   bancoCapital: InsumoBancario | null
   aplicacion: EventoAplicacion | null
   cadena: CadenaSaldos | null
+  /**
+   * Versión contractual en la que se registraron, tal como están hoy, los datos de ESTE periodo (fechas,
+   * referencia de tasa) y de su disposición que lo afectan (fecha, monto, número de periodos). IT07-C: así
+   * un cambio en otro periodo no invalida a este.
+   */
+  procedenciaPeriodo: number | null
+}
+
+/**
+ * Procedencia efectiva de un periodo: la versión contractual más antigua desde la cual sus datos (y los de
+ * su disposición que lo afectan) no han cambiado.
+ */
+export function procedenciaPeriodo(e: EstadoSimulacion, creditoId: string, clave: string, numero: number): number | null {
+  const versiones = e.contratos.filter((v) => v.creditoId === creditoId).sort((a, b) => b.version - a.version)
+  const clavePeriodo = (v: VersionContratoDemo) => {
+    const d = v.configuracion.disposiciones.find((x) => x.clave === clave)
+    const p = d?.periodos?.find((x) => x.numero === numero)
+    return d && p ? JSON.stringify([d.fecha, d.monto, d.numeroPeriodos, p.inicio, p.fin, p.fechaPago, p.fechaReferenciaTasa]) : null
+  }
+  const actual = versiones[0] ? clavePeriodo(versiones[0]) : null
+  if (actual === null) return null
+  let prov = versiones[0].version
+  for (const v of versiones.slice(1)) {
+    if (clavePeriodo(v) !== actual) break
+    prov = v.version
+  }
+  return prov
 }
 
 const pendiente = (id: string, etiqueta: string, unidad: InsumoFinanciero['unidad'], motivo: string): InsumoFinanciero => ({ id, etiqueta, valor: null, unidad, fuente: motivo, referencia: null, estadoFuente: 'pendiente' })
@@ -181,6 +208,7 @@ export function evaluarPeriodo(e: EstadoSimulacion, creditoId: string, clave: st
     bancoCapital: null,
     aplicacion: null,
     cadena: null,
+    procedenciaPeriodo: null,
   }
   if (!version)
     return {
@@ -223,6 +251,7 @@ export function evaluarPeriodo(e: EstadoSimulacion, creditoId: string, clave: st
     bloqueos.push({ id: 'sobretasa', mensaje: sobretasa.motivo, porQue: 'La sobretasa aplicable depende de su vigencia; no se elige arbitrariamente.', donde: { etiqueta: 'Revisar sobretasas y política de vigencia', destino: 'expediente-condiciones' } })
 
   const regla = reglaDeVersion(credito, version)
+  const provPeriodo = procedenciaPeriodo(e, credito.id, disposicion.clave, periodo.numero) ?? version.procedencia.disposiciones[disposicion.clave]
   const refContrato = (n: number) => `${credito.id} · contrato DEMO v${n}`
   const contexto: ContextoCalculo = {
     naturaleza: 'simulacion',
@@ -230,11 +259,11 @@ export function evaluarPeriodo(e: EstadoSimulacion, creditoId: string, clave: st
     identidadDocumentalId: null,
     disposicion: disposicion.clave,
     periodoOperativo: mesDePeriodo(periodo),
-    inicio: sim('inicio', 'Inicio del periodo', periodo.inicio, 'fecha', 'Calendario DEMO', `${refContrato(version.procedencia.disposiciones[disposicion.clave])} · periodo ${periodo.numero}`),
-    fin: sim('fin', 'Fin del periodo', periodo.fin, 'fecha', 'Calendario DEMO', `${refContrato(version.procedencia.disposiciones[disposicion.clave])} · periodo ${periodo.numero}`),
+    inicio: sim('inicio', 'Inicio del periodo', periodo.inicio, 'fecha', 'Calendario DEMO', `${refContrato(provPeriodo)} · periodo ${periodo.numero}`),
+    fin: sim('fin', 'Fin del periodo', periodo.fin, 'fecha', 'Calendario DEMO', `${refContrato(provPeriodo)} · periodo ${periodo.numero}`),
     saldoInicial:
       saldo.estado === 'disponible' && saldo.valor !== null
-        ? sim('saldoInicial', 'Saldo inicial del periodo', saldo.valor, 'MXN', saldo.origen === 'monto-dispuesto' ? 'Monto dispuesto (contrato DEMO)' : 'Escenario DEMO · aplicación simulada', saldo.aplicacionId ?? `${refContrato(version.procedencia.disposiciones[disposicion.clave])} · monto dispuesto`)
+        ? sim('saldoInicial', 'Saldo inicial del periodo', saldo.valor, 'MXN', saldo.origen === 'monto-dispuesto' ? 'Monto dispuesto (contrato DEMO)' : 'Escenario DEMO · aplicación simulada', saldo.aplicacionId ?? `${refContrato(provPeriodo)} · monto dispuesto`)
         : pendiente('saldoInicial', 'Saldo inicial del periodo', 'MXN', saldo.motivo ?? 'Saldo no disponible.'),
     tiie:
       c.tipoTasa === 'fija'
@@ -272,6 +301,7 @@ export function evaluarPeriodo(e: EstadoSimulacion, creditoId: string, clave: st
     bancoCapital: banco(solicitud, 'capital', contexto),
     aplicacion: cadena.activas.find((a) => a.numeroPeriodo === periodo.numero) ?? null,
     cadena,
+    procedenciaPeriodo: provPeriodo,
   }
 }
 
@@ -293,11 +323,11 @@ export function entradaSnapshot(p: PeriodoEvaluado, resultado: ResultadoCalculo)
     bancoCapital: p.bancoCapital,
     simulacion: {
       creditoDemoId: p.credito.id,
-      versionContrato: Math.max(v.procedencia.reglaIntereses, v.procedencia.amortizacion, v.procedencia.disposiciones[p.disposicion.clave], p.sobretasa.estado === 'encontrada' ? p.sobretasa.tramo.registradoEnVersion : 0),
+      versionContrato: Math.max(v.procedencia.reglaIntereses, v.procedencia.amortizacion, p.procedenciaPeriodo ?? v.procedencia.disposiciones[p.disposicion.clave], p.sobretasa.estado === 'encontrada' ? p.sobretasa.tramo.registradoEnVersion : 0),
       procedencia: {
         reglaIntereses: v.procedencia.reglaIntereses,
         sobretasa: p.sobretasa.estado === 'encontrada' ? p.sobretasa.tramo.registradoEnVersion : null,
-        calendario: v.procedencia.disposiciones[p.disposicion.clave],
+        calendario: p.procedenciaPeriodo ?? v.procedencia.disposiciones[p.disposicion.clave],
         amortizacion: v.procedencia.amortizacion,
       },
       periodo: { numero: p.periodo.numero, inicio: p.periodo.inicio, fin: p.periodo.fin, fechaPago: p.periodo.fechaPago, fechaReferenciaTasa: p.version.configuracion.condiciones.tipoTasa === 'fija' ? null : p.periodo.fechaReferenciaTasa },

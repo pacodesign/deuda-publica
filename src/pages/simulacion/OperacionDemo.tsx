@@ -32,7 +32,7 @@ const DESTINO: Record<BloqueoSimulacion['donde']['destino'], string> = {
 export default function OperacionDemo() {
   const { demoId = '' } = useParams()
   const [params, setParams] = useSearchParams()
-  const { estado, repo, historial, refrescar, tick } = useSimulacion()
+  const { estado, repo, historial, refrescar } = useSimulacion()
   const credito = estado.creditos.find((c) => c.id === demoId)
   const mes = params.get('mes')
   const clave = params.get('disposicion')
@@ -177,7 +177,7 @@ export default function OperacionDemo() {
 
               {/* 8. Continuidad */}
               <Continuidad
-                key={`cont-${claveCaso}-${tick}`}
+                key={`cont-${claveCaso}`}
                 p={p}
                 resultadoVigente={!!resultado}
                 versionGuardadaId={guardada?.id ?? null}
