@@ -88,7 +88,8 @@ export default function Inicio() {
   const periodoActual = serializarPeriodo(periodo)
   const [periodoEntrada] = useState(periodoActual)
   const [vistaEvolucion, setVistaEvolucion] = useState<'grafica' | 'tabla'>('grafica')
-  const vistaDistribucion = searchParams.get('distribucion') === 'creditos' ? 'creditos' : 'acreedores'
+  // Por omisión se muestran los créditos; ?distribucion=acreedores muestra el resumen por acreedor.
+  const vistaDistribucion = searchParams.get('distribucion') === 'acreedores' ? 'acreedores' : 'creditos'
   const resumen = useMemo(() => resumenPeriodo(periodo), [periodo])
   const { resuelto, comparativo } = resumen
   const corteSaldo = resuelto.corteSaldo
@@ -158,7 +159,7 @@ export default function Inicio() {
             <Tile
               as="section"
               aria-labelledby="titulo-saldo"
-              className={`${styles.heroe} ${styles.kpiFlujo}`}
+              className={styles.heroe}
               style={{
                 '--inicio-heroe-fondo': theme.light.primary,
                 '--inicio-heroe-texto': theme.light['on-primary'],
@@ -232,7 +233,7 @@ export default function Inicio() {
                 { id: 'capital', titulo: 'Amortizaciones de capital', ficha: 'amortizaciones-periodo', valor: resumen.flujos.capital, ref: flujosRef?.flujos.capital ?? null, consulta: 'Amortizaciones' },
                 { id: 'intereses', titulo: 'Intereses pagados', ficha: 'intereses-periodo', valor: resumen.flujos.intereses, ref: flujosRef?.flujos.intereses ?? null, consulta: 'Intereses' },
               ].map((f) => (
-                <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`} className={styles.kpiFlujo}>
+                <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`}>
                   <div className="flex items-center gap-1">
                     <Text variant="title-small" color="on-surface-variant" as="h3" id={`titulo-${f.id}`}>
                       {f.titulo}
@@ -287,7 +288,7 @@ export default function Inicio() {
                     value={vistaDistribucion}
                     onChange={(vista) => setSearchParams((prev) => {
                       const next = new URLSearchParams(prev)
-                      if (vista === 'creditos') next.set('distribucion', vista)
+                      if (vista === 'acreedores') next.set('distribucion', vista)
                       else next.delete('distribucion')
                       next.set('periodo', periodoActual)
                       return next
