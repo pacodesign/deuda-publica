@@ -77,6 +77,9 @@
 .tabla { padding: 0 var(--ds-space-4) var(--ds-space-4); overflow-x: auto; }
 .tabla table { font: var(--md-sys-typescale-body-medium); }
 .tabla th, .tabla td { white-space: nowrap; }
+/* El nombre (con logo) puede partirse en dos líneas para que quepa la acción «Ver detalle». */
+.tabla td:first-child { white-space: normal; min-width: 9rem; }
+.tabla th { white-space: normal; }
 
 .enlaceFila {
   border: 0;
@@ -102,10 +105,16 @@
 }
 .proporcion > span { display: block; height: 100%; border-radius: inherit; background: var(--chart-1); }
 
+/* Entre 1024 y 1199 px la tarjeta es angosta (menú lateral visible): se omite el conteo de créditos por acreedor. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .sinCol2Movil th:nth-child(2), .sinCol2Movil td:nth-child(2) { display: none; }
+}
+
 @media (max-width: 599px) {
   .proporcion { display: none; }
   /* La columna de número de créditos es secundaria: en compact se oculta para que saldo y % quepan. */
   .sinCol2Movil th:nth-child(2), .sinCol2Movil td:nth-child(2) { display: none; }
+  .tabla td:first-child { min-width: 7.5rem; }
   .tabla { padding-inline: var(--ds-space-2); }
   .tabla table { font: var(--md-sys-typescale-body-small); font-size: 13px; }
   .tabla th, .tabla td { padding-inline: 6px !important; }

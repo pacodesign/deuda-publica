@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { LogoBanco } from '@/components/ui/LogoBanco'
 import { BentoGrid, Button, Card, Icon, SegmentedButton, Tag, Text, Tile, useTheme } from '@ds/index'
 import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
 import { TablaDatos } from '@/components/charts/ChartFrame'
@@ -51,6 +52,28 @@ function Proporcion({ valor }: { valor: number }) {
   return (
     <span className={styles.proporcion} aria-hidden>
       <span style={{ width: `${Math.max(valor, valor > 0 ? 1 : 0)}%` }} />
+    </span>
+  )
+}
+
+/** Acción «Ver detalle» de una fila del listado (bajo el nombre, para que quepa en cualquier ancho). */
+function VerDetalle({ href, de }: { href: string; de: string }) {
+  return (
+    <Button variant="text" size="small" icon="visibility" href={href} aria-label={`Ver detalle de ${de}`} className="-ml-3">
+      Ver detalle
+    </Button>
+  )
+}
+
+/** Saldo con su proporción del total debajo (barra + porcentaje), en una sola columna. */
+function SaldoConProporcion({ saldo, porcentaje }: { saldo: number; porcentaje: number }) {
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      <span>{formatCurrency(saldo)}</span>
+      <span className="inline-flex items-center gap-2 text-xs text-on-surface-variant">
+        <Proporcion valor={porcentaje} />
+        {pct(porcentaje)}
+      </span>
     </span>
   )
 }
@@ -302,28 +325,24 @@ export default function Inicio() {
                       {
                         header: 'Acreedor',
                         render: (a) => (
-                          <Link className={styles.enlaceFila} to={conPeriodo(`/deuda?banco=${encodeURIComponent(a.acreedor)}&vista=creditos`, periodoActual)}>
-                            {a.acreedor}
-                            <span className="ds-visually-hidden"> · ver créditos</span>
-                          </Link>
+                          <div className="flex items-center gap-2">
+                            <LogoBanco acreedor={a.acreedor} />
+                            <div className="flex flex-col items-start gap-0.5">
+                              <Link className={styles.enlaceFila} to={conPeriodo(`/deuda?banco=${encodeURIComponent(a.acreedor)}&vista=creditos`, periodoActual)}>
+                                {a.acreedor}
+                                <span className="ds-visually-hidden"> · ver créditos</span>
+                              </Link>
+                              <VerDetalle href={conPeriodo(`/deuda?banco=${encodeURIComponent(a.acreedor)}&vista=creditos`, periodoActual)} de={a.acreedor} />
+                            </div>
+                          </div>
                         ),
                       },
-                      { header: 'Créditos con saldo', align: 'right', render: (a) => a.creditos.filter((c) => !c.liquidado).length },
-                      { header: 'Saldo', align: 'right', render: (a) => formatCurrency(a.saldo) },
-                      {
-                        header: '% del total',
-                        align: 'right',
-                        render: (a) => (
-                          <span className="inline-flex items-center justify-end gap-2">
-                            <Proporcion valor={a.porcentaje} />
-                            {pct(a.porcentaje)}
-                          </span>
-                        ),
-                      },
+                      { header: 'Créditos', align: 'right', render: (a) => a.creditos.filter((c) => !c.liquidado).length },
+                      { header: 'Saldo · %', align: 'right', render: (a) => <SaldoConProporcion saldo={a.saldo} porcentaje={a.porcentaje} /> },
                     ]}
                     filas={porAcreedor.filter((a) => a.saldo > 0)}
                     filaKey={(a) => a.acreedor}
-                    total={['Total', porAcreedor.reduce((s, a) => s + a.creditos.filter((c) => !c.liquidado).length, 0), formatCurrency(resumen.saldoAlCierre!), '100.0 %']}
+                    total={['Total', porAcreedor.reduce((s, a) => s + a.creditos.filter((c) => !c.liquidado).length, 0), formatCurrency(resumen.saldoAlCierre!)]}
                   />
                   ) : (
                     <TablaDatos
@@ -331,30 +350,24 @@ export default function Inicio() {
                         {
                           header: 'Crédito',
                           render: (c) => (
-                            <div className="flex flex-col gap-0.5">
-                              <Link className={styles.enlaceFila} to={conPeriodo(`/deuda/${c.id}`, periodoActual)}>
-                                {c.nombre}
-                                <span className="ds-visually-hidden"> · abrir expediente</span>
-                              </Link>
-                              <span className="text-xs text-on-surface-variant">{c.acreedor}</span>
+                            <div className="flex items-center gap-2">
+                              <LogoBanco acreedor={c.acreedor} />
+                              <div className="flex flex-col items-start gap-0.5">
+                                <Link className={styles.enlaceFila} to={conPeriodo(`/deuda/${c.id}`, periodoActual)}>
+                                  {c.nombre}
+                                  <span className="ds-visually-hidden"> · abrir expediente</span>
+                                </Link>
+                                <span className="text-xs text-on-surface-variant">{c.acreedor}</span>
+                                <VerDetalle href={conPeriodo(`/deuda/${c.id}`, periodoActual)} de={c.nombre} />
+                              </div>
                             </div>
                           ),
                         },
-                        { header: 'Saldo', align: 'right', render: (c) => formatCurrency(c.saldo) },
-                        {
-                          header: '% del total',
-                          align: 'right',
-                          render: (c) => (
-                            <span className="inline-flex items-center justify-end gap-2">
-                              <Proporcion valor={c.porcentaje} />
-                              {pct(c.porcentaje)}
-                            </span>
-                          ),
-                        },
+                        { header: 'Saldo · %', align: 'right', render: (c) => <SaldoConProporcion saldo={c.saldo} porcentaje={c.porcentaje} /> },
                       ]}
                       filas={porCredito}
                       filaKey={(c) => c.id}
-                      total={['Total', formatCurrency(resumen.saldoAlCierre!), '100.0 %']}
+                      total={['Total', formatCurrency(resumen.saldoAlCierre!)]}
                     />
                   )}
                 </div>
