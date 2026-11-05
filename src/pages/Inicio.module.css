@@ -8,15 +8,18 @@
 .heroe {
   --inicio-heroe-fondo: #f4f0e7;
   --inicio-heroe-texto: #514c3e;
+  --inicio-heroe-cifra: #413e32;
 }
 :global([data-theme='dark']) .heroe {
   --inicio-heroe-fondo: #514c3e;
   --inicio-heroe-texto: #ece6d7;
+  --inicio-heroe-cifra: #ece6d7;
 }
 @media (prefers-color-scheme: dark) {
   :global(:root:not([data-theme='light'])) .heroe {
     --inicio-heroe-fondo: #514c3e;
     --inicio-heroe-texto: #ece6d7;
+    --inicio-heroe-cifra: #ece6d7;
   }
 }
 .heroe {
@@ -37,7 +40,7 @@
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }
 }
-.heroe .cifraPrincipal { color: var(--inicio-heroe-texto); }
+.heroe .cifraPrincipal { color: var(--inicio-heroe-cifra); }
 .heroe .contextoHeroe,
 .heroe .unidad {
   color: color-mix(in srgb, var(--inicio-heroe-texto) 90%, var(--inicio-heroe-fondo));
@@ -102,8 +105,9 @@
   gap: var(--ds-space-2);
   margin: 0;
   font: var(--md-sys-typescale-headline-medium);
-  font-size: clamp(24px, 4vw, 32px);
-  font-weight: var(--md-ref-weight-semibold);
+  /* Cifras de flujos: peso light y 15 % más grandes que antes (24–32px → 27.6–36.8px). */
+  font-size: clamp(27.6px, 4.6vw, 36.8px);
+  font-weight: 300;
   color: var(--md-sys-color-on-surface);
 }
 
@@ -230,5 +234,5 @@
   .filaKpis .cifraPrincipal,
   .filaKpis .cifraSecundaria { margin-top: auto; }
   .filaKpis .cifraPrincipal { font-size: clamp(24px, 9cqi, 44px); }
-  .filaKpis .cifraSecundaria { font-size: clamp(24px, 9cqi, 44px); }
+  .filaKpis .cifraSecundaria { font-size: clamp(27.6px, 10.35cqi, 50.6px); }
 }
