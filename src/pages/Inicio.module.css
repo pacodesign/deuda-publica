@@ -56,13 +56,39 @@
 }
 
 /* Nivel 2: flujos del periodo en un tono más claro del guinda (primary-container); el saldo total conserva el principal. */
-.kpiTonal.kpiTonal {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+/*
+ * Tarjetas de flujos (capital e intereses): dorado institucional del escudo (Guía de identidad gráfica,
+ * Gobierno de México: #a57f2c · Pantone 7502 C y su tono claro #e6d194), llevado a valores tonales
+ * neutros para que convivan con la interfaz. La tarjeta principal conserva el guinda.
+ */
+.kpiTonal {
+  --kpi-dorado-fondo: color-mix(in srgb, #e6d194 38%, var(--md-sys-color-surface-container-lowest));
+  --kpi-dorado-borde: color-mix(in srgb, #a57f2c 28%, var(--md-sys-color-surface-container-lowest));
+  --kpi-dorado-texto: #2f2610;
+  --kpi-dorado-secundario: #6b5320;
 }
-.kpiTonal .textoTonal { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 82%, var(--md-sys-color-primary-container)); }
+:global([data-theme='dark']) .kpiTonal {
+  --kpi-dorado-fondo: color-mix(in srgb, #a57f2c 22%, var(--md-sys-color-surface-container-low));
+  --kpi-dorado-borde: color-mix(in srgb, #a57f2c 40%, var(--md-sys-color-surface-container-low));
+  --kpi-dorado-texto: #f3e9cc;
+  --kpi-dorado-secundario: #e6d194;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .kpiTonal {
+    --kpi-dorado-fondo: color-mix(in srgb, #a57f2c 22%, var(--md-sys-color-surface-container-low));
+    --kpi-dorado-borde: color-mix(in srgb, #a57f2c 40%, var(--md-sys-color-surface-container-low));
+    --kpi-dorado-texto: #f3e9cc;
+    --kpi-dorado-secundario: #e6d194;
+  }
+}
+.kpiTonal.kpiTonal {
+  background: var(--kpi-dorado-fondo);
+  border-color: var(--kpi-dorado-borde);
+  color: var(--kpi-dorado-texto);
+}
+.kpiTonal .textoTonal { color: var(--kpi-dorado-secundario); }
 .kpiTonal .cifraSecundaria,
-.kpiTonal .unidad { color: var(--md-sys-color-on-primary-container); }
+.kpiTonal .unidad { color: var(--kpi-dorado-texto); }
 
 .cifraSecundaria {
   display: flex;
