@@ -30,7 +30,7 @@ test('Créditos: tarjetas por omisión, agrupadas por tipo de banca, y tabla com
   await expect(card.locator('table')).toBeVisible()
   await card.getByText('Tarjetas', { exact: true }).click()
   await expect(page).not.toHaveURL(/presentacion=/)
-  await banobras.getByRole('link', { name: /Ver detalle de Banobras/ }).click()
+  await banobras.getByRole('link', { name: 'Banobras — Bono cupón cero' }).click()
   await expect(page).toHaveURL(/#\/deuda\/[^/?]+/)
 })
 

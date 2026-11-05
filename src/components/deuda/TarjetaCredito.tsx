@@ -3,7 +3,6 @@
  * (explorador e Inicio), organizada para lectura rápida. No calcula nada nuevo.
  */
 import { Link } from 'react-router-dom'
-import { Button } from '@ds/index'
 import { EstatusBadge } from '@/components/ui/Badge'
 import { LogoBanco } from '@/components/ui/LogoBanco'
 import { formatCurrency, formatDate, formatMillones } from '@/utils/format'
@@ -13,12 +12,21 @@ export function TarjetaCredito({ fila, corte, porcentaje, href }: { fila: FilaCr
   const c = fila.credito
   const pagado = corte ? porcentajePagado(fila.saldo, dispuestoAlCorte(c, corte)) : null
   return (
-    <article className="flex h-full w-full flex-col gap-4 rounded-tile border border-outline-variant bg-surface-container-lowest p-4" aria-labelledby={`tarjeta-credito-${c.id}`}>
+    // Toda la tarjeta es clicable: el enlace del nombre se extiende a toda la superficie (::after) y el enlace
+    // de disposiciones queda por encima. Así no hay controles anidados.
+    <article
+      className="relative flex h-full w-full flex-col gap-4 rounded-tile bg-surface-container-lowest p-4 transition-shadow hover:shadow-md focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary"
+      aria-labelledby={`tarjeta-credito-${c.id}`}
+    >
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <LogoBanco acreedor={c.acreedor} />
           <div className="min-w-0">
-            <Link id={`tarjeta-credito-${c.id}`} to={href} className="font-medium text-primary underline-offset-2 hover:underline">
+            <Link
+              id={`tarjeta-credito-${c.id}`}
+              to={href}
+              className="font-medium text-primary underline-offset-2 outline-none after:absolute after:inset-0 after:rounded-tile after:content-[''] hover:underline"
+            >
               {c.nombre}
             </Link>
             <p className="text-xs text-on-surface-variant">
@@ -67,7 +75,7 @@ export function TarjetaCredito({ fila, corte, porcentaje, href }: { fila: FilaCr
         <div className="min-w-0">
           <dt className="text-xs text-on-surface-variant">Disposiciones</dt>
           <dd>
-            <Link to={`/deuda/${c.id}?seccion=disposiciones`} className="inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline">
+            <Link to={`/deuda/${c.id}?seccion=disposiciones`} className="relative z-10 inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline">
               {disposicionesTexto(c)}
               <span className="ds-visually-hidden"> disposiciones de {c.nombre}</span>
             </Link>
@@ -75,11 +83,6 @@ export function TarjetaCredito({ fila, corte, porcentaje, href }: { fila: FilaCr
         </div>
       </dl>
 
-      <div className="mt-auto flex justify-end border-t border-outline-variant pt-2">
-        <Button variant="text" size="small" icon="visibility" href={href} aria-label={`Ver detalle de ${c.nombre}`}>
-          Ver detalle
-        </Button>
-      </div>
     </article>
   )
 }
