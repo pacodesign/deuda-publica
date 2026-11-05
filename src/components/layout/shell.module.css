@@ -37,19 +37,28 @@
   border-radius: var(--md-sys-shape-corner-small);
   min-width: 0;
 }
-/* Monograma neutro (no es un logotipo institucional). */
-.monograma {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+/* Logo SAFIN · Deuda Pública (Assets/logoSafinDeudaPublica.svg). */
+.logo { display: block; height: 40px; width: auto; }
+@media (min-width: 1024px) { .logo { height: 46px; } }
+.logoOscuro { display: none; }
+:global([data-theme='dark']) .logoClaro { display: none; }
+:global([data-theme='dark']) .logoOscuro { display: block; }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .logoClaro { display: none; }
+  :global(:root:not([data-theme='light'])) .logoOscuro { display: block; }
 }
-.brandText { display: flex; flex-direction: column; white-space: nowrap; }
+/* Tamaño: logo completo desde 600px; en móvil solo el isotipo. */
+@media (min-width: 600px) { .logoIsotipo { display: none !important; } }
+@media (max-width: 599px) { .logoCompleto { display: none !important; } }
+.prototipo {
+  align-self: center;
+  padding: 2px var(--ds-space-2);
+  border-radius: var(--md-sys-shape-corner-full);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small);
+  white-space: nowrap;
+}
 .headerEnd { margin-inline-start: auto; display: flex; align-items: center; gap: var(--ds-space-2); min-width: 0; }
 .usuario {
   display: flex;
@@ -151,7 +160,7 @@
 }
 @media (max-width: 599px) {
   .header { padding-inline: var(--ds-space-1); gap: var(--ds-space-1); }
-  .brandText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .prototipo { display: none; }
   .corte, .usuario, .reportesTexto { display: none; }
   .reportesIcono { display: inline-flex; }
   .main { padding: var(--ds-space-4) var(--ds-layout-margin-compact) var(--ds-space-12); }

@@ -13,7 +13,12 @@ import { usePageTitle } from '@/shared/usePageTitle'
 import { useRouteFocus } from '@/shared/useRouteFocus'
 import { SelectorTema } from './SelectorTema'
 import styles from './shell.module.css'
+import logoSafin from '@/assets/marca/safin-deuda-publica.svg'
+import logoSafinOscuro from '@/assets/marca/safin-deuda-publica-oscuro.svg'
+import isotipoSafin from '@/assets/marca/safin-isotipo.svg'
+import isotipoSafinOscuro from '@/assets/marca/safin-isotipo-oscuro.svg'
 
+const ALT_LOGO = 'SAFIN · Gobierno del Estado de Campeche · Deuda Pública'
 const CLAVE_MENU_OCULTO = 'deuda-proto:menu-oculto:v1'
 
 const NOMBRES: ResolutorNombres = {
@@ -87,17 +92,12 @@ export function AppLayout() {
           aria-controls="menu-lateral"
         />
         <Link to="/" className={styles.brand}>
-          <span className={styles.monograma} aria-hidden>
-            <Icon name="account_balance" />
-          </span>
-          <span className={styles.brandText}>
-            <Text variant="title-small" as="span">
-              Deuda Pública
-            </Text>
-            <Text variant="body-small" color="on-surface-variant" as="span">
-              Plataforma de consulta · prototipo
-            </Text>
-          </span>
+          {/* Logo SAFIN: versión completa (≥ 600px) e isotipo (móvil), cada una en claro y oscuro. */}
+          <img src={logoSafin} alt={ALT_LOGO} className={`${styles.logo} ${styles.logoCompleto} ${styles.logoClaro}`} />
+          <img src={logoSafinOscuro} alt={ALT_LOGO} className={`${styles.logo} ${styles.logoCompleto} ${styles.logoOscuro}`} />
+          <img src={isotipoSafin} alt={ALT_LOGO} className={`${styles.logo} ${styles.logoIsotipo} ${styles.logoClaro}`} />
+          <img src={isotipoSafinOscuro} alt={ALT_LOGO} className={`${styles.logo} ${styles.logoIsotipo} ${styles.logoOscuro}`} />
+          <span className={styles.prototipo}>Prototipo</span>
         </Link>
         <div className={styles.headerEnd}>
           {/* Acceso persistente a Reportes (todas las pantallas y tamaños). */}
