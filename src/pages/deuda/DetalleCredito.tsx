@@ -207,8 +207,8 @@ export default function DetalleCredito() {
             </Text>
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
-            <Button variant="filled" size="small" icon="event_repeat" href={hrefOperacionMensual(credito.id, operacionRecordada(credito.id))}>
-              Operación mensual
+            <Button variant="filled" size="small" icon="calculate" href={hrefOperacionMensual(credito.id, operacionRecordada(credito.id))}>
+              Cálculo mensual
             </Button>
             <Button
               variant="outlined"

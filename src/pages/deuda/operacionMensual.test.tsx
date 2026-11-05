@@ -25,10 +25,10 @@ function render(url: string) {
 }
 
 describe('operación mensual (iteración 1: navegación)', () => {
-  it('el detalle del crédito ofrece el acceso a Operación mensual', () => {
+  it('el detalle del crédito ofrece el acceso a la operación mensual («Cálculo mensual»)', () => {
     const html = render('/deuda/bx-120')
     expect(html).toContain('href="/deuda/bx-120/operacion-mensual')
-    expect(html).toContain('Operación mensual')
+    expect(html).toContain('Cálculo mensual')
   })
 
   it('sin periodo: identifica banco y crédito, no elige un mes por defecto y lista las disposiciones', () => {

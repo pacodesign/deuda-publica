@@ -6,7 +6,7 @@ test('E2E-01 · Créditos → Detalle → Operación mensual, con recarga y atr�
   await page.goto('/#/deuda?banco=Banamex&vista=creditos')
   await page.getByRole('button', { name: 'Banamex BX 120' }).first().click()
   await expect(page).toHaveURL(/#\/deuda\/bx-120/)
-  await page.getByRole('link', { name: 'Operación mensual' }).click()
+  await page.getByRole('link', { name: 'Cálculo mensual' }).click()
   await expect(page).toHaveURL(/operacion-mensual/)
   await expect(page.getByText('Sin periodo seleccionado')).toBeVisible()
   await page.reload()
@@ -31,7 +31,7 @@ test('E2E-02 · periodo y disposición conservan contexto (URL, recarga, histori
   await page.goBack()
   await expect(page).toHaveURL(new RegExp(`disposicion=${PRIMERA}`))
   await page.getByRole('link', { name: 'Volver al detalle del crédito' }).click()
-  await page.getByRole('link', { name: 'Operación mensual' }).click()
+  await page.getByRole('link', { name: 'Cálculo mensual' }).click()
   await expect(page).toHaveURL(new RegExp(`mes=2026-06.*disposicion=${PRIMERA}|disposicion=${PRIMERA}.*mes=2026-06`))
 })
 
