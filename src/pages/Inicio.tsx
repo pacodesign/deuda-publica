@@ -251,7 +251,6 @@ export default function Inicio() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Tag label="Existencia al cierre" icon="inventory_2" className={styles.etiquetaHeroe} />
-                  <Tag label="Demostración · datos no oficiales" icon="science" tone="warning" />
                 </div>
               </div>
 
