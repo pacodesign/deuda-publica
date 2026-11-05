@@ -280,14 +280,14 @@ export default function Inicio() {
                 <div className="flex flex-wrap gap-2">
                   <PanelTrazabilidad
                     traza={trazaSaldo}
-                    etiquetaBoton="¿De dónde sale este saldo?"
+                    etiquetaBoton="Composición"
                     presentacion="dialogo"
-                    botonClassName={styles.accionHeroePrincipal}
+                    botonClassName={styles.accionHeroe}
                     // Solo se concilia cuando el Formato 02 tiene el mismo corte que el saldo mostrado.
                     conciliacion={conciliacionF02 && conciliacionF02.corte === corteSaldo ? conciliacionF02 : null}
                   />
                   <Button variant="text" size="small" icon="donut_large" href="/composicion" className={styles.accionHeroe}>
-                    Composición
+                    Distribución
                   </Button>
                 </div>
               </div>

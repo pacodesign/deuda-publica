@@ -55,11 +55,7 @@
   background: color-mix(in srgb, var(--inicio-heroe-texto) 8%, transparent);
   color: var(--inicio-heroe-texto);
 }
-.heroe .accionHeroePrincipal {
-  background: var(--inicio-heroe-texto);
-  color: var(--inicio-heroe-fondo);
-}
-.heroe :is(.infoHeroe, .accionHeroe, .accionHeroePrincipal):focus-visible {
+.heroe :is(.infoHeroe, .accionHeroe):focus-visible {
   outline-color: var(--inicio-heroe-texto);
 }
 .cifraPrincipal {
