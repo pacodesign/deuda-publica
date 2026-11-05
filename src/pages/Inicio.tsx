@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { LogoBanco } from '@/components/ui/LogoBanco'
 import { BentoGrid, Button, Card, Icon, SegmentedButton, Tag, Text, Tile, useTheme } from '@ds/index'
@@ -7,6 +7,7 @@ import { TablaDatos } from '@/components/charts/ChartFrame'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
 import { ContadorMoneda } from '@/components/ui/ContadorMoneda'
+import { PeriodoFlotante } from '@/components/ui/PeriodoFlotante'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { useAppState } from '@/context/AppStateContext'
 import { CORTES, CREDITOS, resumenPeriodo, composicionPorCategoria, composicionAcreedorConCreditos, evolucionSaldoTotal, saldoCreditoEnCorte, estatusCreditoEnCorte } from '@/data'
@@ -108,6 +109,7 @@ function Nivel({ id, titulo, detalle, children }: { id: string; titulo: string; 
  */
 export default function Inicio() {
   const navigate = useNavigate()
+  const anclaPeriodo = useRef<HTMLDivElement>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const { theme } = useTheme()
   const { periodo, compararAnioAnterior, seleccionReporte, usuario } = useAppState()
@@ -226,7 +228,7 @@ export default function Inicio() {
       : trazaSaldoBase
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 pb-24">
       {/* Saludo de bienvenida: es el h1 de la página. */}
       <header className="flex flex-col gap-2 pt-2">
         <Text variant="display-small" as="h1" className={styles.saludo}>
@@ -237,10 +239,14 @@ export default function Inicio() {
         </Text>
       </header>
       {/* Contexto: periodo consultado y estado de los datos. */}
-      <Tile as="section" aria-label="Periodo de consulta">
-        <PeriodoSelector />
-        <PeriodoEstadoNotice resuelto={resuelto} bordered={false} />
-      </Tile>
+      <div ref={anclaPeriodo}>
+        <Tile as="section" aria-label="Periodo de consulta">
+          <PeriodoSelector />
+          <PeriodoEstadoNotice resuelto={resuelto} bordered={false} />
+        </Tile>
+      </div>
+      {/* Al hacer scroll, el selector (sin el aviso) flota al pie de la pantalla. */}
+      <PeriodoFlotante ancla={anclaPeriodo} />
 
       {sinDatos ? (
         <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
