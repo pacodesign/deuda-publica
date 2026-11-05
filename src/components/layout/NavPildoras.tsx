@@ -7,11 +7,11 @@ import styles from './NavPildoras.module.css'
 /** Secciones del menú horizontal (sin «Funciones auxiliares», que sigue en el menú lateral). */
 const SECCIONES: { grupo: string; etiqueta: string }[] = [
   { grupo: 'inicio', etiqueta: 'Inicio' },
-  { grupo: 'consulta', etiqueta: 'Consulta y análisis' },
   { grupo: 'deuda', etiqueta: 'Deuda y expedientes' },
   { grupo: 'reportes', etiqueta: 'Reportes' },
-  { grupo: 'inteligencia', etiqueta: 'Inteligencia financiera' },
+  { grupo: 'consulta', etiqueta: 'Consulta y análisis' },
   { grupo: 'municipal', etiqueta: 'Municipios' },
+  { grupo: 'inteligencia', etiqueta: 'Inteligencia financiera' },
 ]
 
 /**
