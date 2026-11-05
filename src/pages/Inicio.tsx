@@ -110,7 +110,7 @@ export default function Inicio() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { theme } = useTheme()
-  const { periodo, compararAnioAnterior, seleccionReporte } = useAppState()
+  const { periodo, compararAnioAnterior, seleccionReporte, usuario } = useAppState()
   const periodoActual = serializarPeriodo(periodo)
   const [periodoEntrada] = useState(periodoActual)
   const [vistaEvolucion, setVistaEvolucion] = useState<'grafica' | 'tabla'>('grafica')
@@ -216,7 +216,7 @@ export default function Inicio() {
       {/* Saludo de bienvenida: es el h1 de la página. */}
       <header className="flex flex-col gap-2 pt-2">
         <Text variant="display-small" as="h1" className={styles.saludo}>
-          Hola, Julia
+          Hola, {usuario.nombre.split(' ')[0]}
         </Text>
         <Text variant="title-medium" as="p" color="on-surface-variant">
           Este es el estado de la Deuda Pública para el Estado de Campeche

@@ -55,7 +55,7 @@ const AppStateContext = createContext<AppStateValue | null>(null)
 const PARAM_PERIODO = 'periodo'
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [usuario] = useState({ nombre: 'Ana Torres', rol: 'Analista de Deuda Pública' })
+  const [usuario] = useState({ nombre: 'Geovanni', rol: 'Analista de Deuda Pública' })
   const [searchParams, setSearchParams] = useSearchParams()
   const [periodo, setPeriodoState] = useState<Periodo>(
     () => parsePeriodo(searchParams.get(PARAM_PERIODO)) ?? periodoMes(CORTE_ACTUAL),
