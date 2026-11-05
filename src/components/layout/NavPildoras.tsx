@@ -5,10 +5,11 @@ import { GRUPOS_NAV, type GrupoNav } from '@/navegacion/mapa'
 import styles from './NavPildoras.module.css'
 
 /** Secciones del menú horizontal (sin «Funciones auxiliares», que sigue en el menú lateral). */
-const SECCIONES: { grupo: string; etiqueta: string }[] = [
+/** `directo`: la sección enlaza a un solo destino aunque su grupo tenga varios (sin desplegable). */
+const SECCIONES: { grupo: string; etiqueta: string; directo?: string }[] = [
   { grupo: 'inicio', etiqueta: 'Inicio' },
   { grupo: 'deuda', etiqueta: 'Deuda y expedientes' },
-  { grupo: 'reportes', etiqueta: 'Reportes' },
+  { grupo: 'reportes', etiqueta: 'Reportes', directo: '/reportes' },
   { grupo: 'consulta', etiqueta: 'Consulta y análisis' },
   { grupo: 'municipal', etiqueta: 'Municipios' },
   { grupo: 'inteligencia', etiqueta: 'Inteligencia financiera' },
@@ -37,8 +38,8 @@ export function NavPildoras({ activo }: { activo: string | undefined }) {
           const esActivo = grupo.items.some((i) => i.id === activo)
           return (
             <li key={s.grupo}>
-              {grupo.items.length === 1 ? (
-                <Link to={grupo.items[0].href} className={`${styles.pildora} ${esActivo ? styles.activa : ''}`} aria-current={esActivo ? 'page' : undefined}>
+              {grupo.items.length === 1 || s.directo ? (
+                <Link to={s.directo ?? grupo.items[0].href} className={`${styles.pildora} ${esActivo ? styles.activa : ''}`} aria-current={esActivo ? 'page' : undefined}>
                   {s.etiqueta}
                 </Link>
               ) : (
