@@ -74,39 +74,22 @@
 }
 
 /* Nivel 2: flujos del periodo en un tono más claro del guinda (primary-container); el saldo total conserva el principal. */
-/*
- * Tarjetas de flujos (capital e intereses): dorado institucional del escudo (Guía de identidad gráfica,
- * Gobierno de México: #a57f2c · Pantone 7502 C y su tono claro #e6d194), llevado a valores tonales
- * neutros para que convivan con la interfaz. La tarjeta principal conserva el guinda.
- */
+/* Tarjetas de flujos (capital e intereses): fondo blanco (superficie más clara del tema) y texto neutro,
+   para que la tarjeta principal del saldo conserve la jerarquía. */
 .kpiTonal {
-  --kpi-dorado-fondo: color-mix(in srgb, #e6d194 38%, var(--md-sys-color-surface-container-lowest));
-  --kpi-dorado-borde: color-mix(in srgb, #a57f2c 28%, var(--md-sys-color-surface-container-lowest));
-  --kpi-dorado-texto: #2f2610;
-  --kpi-dorado-secundario: #6b5320;
-}
-:global([data-theme='dark']) .kpiTonal {
-  --kpi-dorado-fondo: color-mix(in srgb, #a57f2c 22%, var(--md-sys-color-surface-container-low));
-  --kpi-dorado-borde: color-mix(in srgb, #a57f2c 40%, var(--md-sys-color-surface-container-low));
-  --kpi-dorado-texto: #f3e9cc;
-  --kpi-dorado-secundario: #e6d194;
-}
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .kpiTonal {
-    --kpi-dorado-fondo: color-mix(in srgb, #a57f2c 22%, var(--md-sys-color-surface-container-low));
-    --kpi-dorado-borde: color-mix(in srgb, #a57f2c 40%, var(--md-sys-color-surface-container-low));
-    --kpi-dorado-texto: #f3e9cc;
-    --kpi-dorado-secundario: #e6d194;
-  }
+  --kpi-fondo: var(--md-sys-color-surface-container-lowest);
+  --kpi-borde: var(--md-sys-color-outline-variant);
+  --kpi-texto: var(--md-sys-color-on-surface);
+  --kpi-secundario: var(--md-sys-color-on-surface-variant);
 }
 .kpiTonal.kpiTonal {
-  background: var(--kpi-dorado-fondo);
-  border-color: var(--kpi-dorado-borde);
-  color: var(--kpi-dorado-texto);
+  background: var(--kpi-fondo);
+  border-color: var(--kpi-borde);
+  color: var(--kpi-texto);
 }
-.kpiTonal .textoTonal { color: var(--kpi-dorado-secundario); }
+.kpiTonal .textoTonal { color: var(--kpi-secundario); }
 .kpiTonal .cifraSecundaria,
-.kpiTonal .unidad { color: var(--kpi-dorado-texto); }
+.kpiTonal .unidad { color: var(--kpi-texto); }
 
 .cifraSecundaria {
   display: flex;
