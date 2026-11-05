@@ -5,6 +5,7 @@
 import { Link } from 'react-router-dom'
 import { EstatusBadge } from '@/components/ui/Badge'
 import { LogoBanco } from '@/components/ui/LogoBanco'
+import { ContadorMoneda, ContadorPorcentaje } from '@/components/ui/ContadorMoneda'
 import { formatCurrency, formatDate, formatMillones } from '@/utils/format'
 import { disposicionesTexto, dispuestoAlCorte, porcentajePagado, tasaAlCierre, type FilaCredito } from './columnasCreditos'
 
@@ -40,9 +41,11 @@ export function TarjetaCredito({ fila, corte, porcentaje, href }: { fila: FilaCr
 
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-on-surface-variant">Saldo al cierre</span>
-        <span className="text-xl font-semibold tabular-nums">{formatCurrency(fila.saldo)}</span>
+        <span className="text-xl font-semibold tabular-nums">
+          <ContadorMoneda valor={fila.saldo} />
+        </span>
         <span className="text-xs text-on-surface-variant">
-          de {formatMillones(c.montoContratado)} contratados · <span className="tabular-nums">{porcentaje.toFixed(1)} % del total</span>
+          de {formatMillones(c.montoContratado)} contratados · <ContadorPorcentaje valor={porcentaje} sufijo=" del total" />
         </span>
         {/* Avance de pago: capital amortizado sobre lo dispuesto al corte. */}
         {pagado !== null && (
@@ -55,9 +58,9 @@ export function TarjetaCredito({ fila, corte, porcentaje, href }: { fila: FilaCr
               aria-valuenow={Number(pagado.toFixed(1))}
               aria-label={`Pagado de ${c.nombre}`}
             >
-              <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(pagado, pagado > 0 ? 1 : 0)}%` }} />
+              <span className="block h-full rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none" style={{ width: `${Math.max(pagado, pagado > 0 ? 1 : 0)}%` }} />
             </span>
-            <span className="tabular-nums">{pagado.toFixed(1)} % pagado</span>
+            <ContadorPorcentaje valor={pagado} sufijo=" pagado" />
           </span>
         )}
       </div>

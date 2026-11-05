@@ -4,77 +4,73 @@ import styles from './ContadorMoneda.module.css'
 
 const DURACION_MS = 800
 
-/** Bienvenida visual al entrar: los cambios de periodo muestran directamente la cifra final. */
-export function ContadorMoneda({ valor, periodoEntrada, periodoActual, className = '' }: {
-  valor: number
-  periodoEntrada: string
-  periodoActual: string
-  className?: string
-}) {
-  // SSR y lectores de pantalla reciben siempre el importe final.
-  const [progreso, setProgreso] = useState(1)
-  const valorEntrada = useRef(valor)
-  const terminada = useRef(false)
+/**
+ * Cifra animada: al montarse cuenta desde 0 y, cuando cambia el valor (p. ej. al cambiar periodo o
+ * corte), transita del valor anterior al nuevo. Lectores de pantalla, impresión y «reducir movimiento»
+ * reciben siempre la cifra final. El ancho se reserva con la cifra final para evitar saltos.
+ */
+export function Contador({ valor, formato, className = '' }: { valor: number; formato: (v: number) => string; className?: string }) {
+  const [mostrado, setMostrado] = useState(valor)
+  const actual = useRef(0) // valor visible en este instante (desde 0 en la entrada)
 
   useLayoutEffect(() => {
+    const desde = actual.current
     const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (terminada.current || periodoActual !== periodoEntrada || valor !== valorEntrada.current || movimientoReducido.matches || valor === 0 || document.hidden) {
-      terminada.current = true
-      setProgreso(1)
+    if (desde === valor || movimientoReducido.matches || document.hidden) {
+      actual.current = valor
+      setMostrado(valor)
       return
     }
 
     let frame = 0
     let inicio: number | null = null
     let cancelada = false
-
-    function finalizar() {
-      if (cancelada) return
-      terminada.current = true
-      cancelada = true
+    const finalizar = () => {
       cancelAnimationFrame(frame)
-      setProgreso(1)
+      actual.current = valor
+      setMostrado(valor)
     }
-
-    function avanzar(instante: number) {
+    const avanzar = (instante: number) => {
       if (cancelada) return
       inicio ??= instante
       const avance = Math.min((instante - inicio) / DURACION_MS, 1)
-      if (avance === 1) {
-        finalizar()
-        return
-      }
-      setProgreso(1 - (1 - avance) ** 3)
+      if (avance === 1) return finalizar()
+      const v = desde + (valor - desde) * (1 - (1 - avance) ** 3)
+      actual.current = v
+      setMostrado(v)
       frame = requestAnimationFrame(avanzar)
     }
+    const alOcultar = () => { if (document.hidden) finalizar() }
 
-    const alCambiarMovimiento = () => { if (movimientoReducido.matches) finalizar() }
-    const alOcultarPagina = () => { if (document.hidden) finalizar() }
-
-    setProgreso(0)
+    setMostrado(desde)
     frame = requestAnimationFrame(avanzar)
-    movimientoReducido.addEventListener('change', alCambiarMovimiento)
-    document.addEventListener('visibilitychange', alOcultarPagina)
+    document.addEventListener('visibilitychange', alOcultar)
     window.addEventListener('beforeprint', finalizar)
-
     return () => {
-      // StrictMode puede montar el efecto dos veces: cancelar no consume la bienvenida.
+      // StrictMode monta el efecto dos veces: al cancelar se conserva el punto de partida.
       cancelada = true
       cancelAnimationFrame(frame)
-      movimientoReducido.removeEventListener('change', alCambiarMovimiento)
-      document.removeEventListener('visibilitychange', alOcultarPagina)
+      document.removeEventListener('visibilitychange', alOcultar)
       window.removeEventListener('beforeprint', finalizar)
     }
-  }, [valor, periodoEntrada, periodoActual])
+  }, [valor])
 
-  const importeFinal = formatCurrency(valor)
-  const importeVisual = periodoActual === periodoEntrada && valor === valorEntrada.current ? valor * progreso : valor
-
+  const final = formato(valor)
   return (
     <span className={`${styles.contador} ${className}`}>
-      <span className="ds-visually-hidden">{importeFinal}</span>
-      <span className={styles.final} aria-hidden="true">{importeFinal}</span>
-      <span className={styles.animado} aria-hidden="true">{formatCurrency(importeVisual)}</span>
+      <span className="ds-visually-hidden">{final}</span>
+      <span className={styles.final} aria-hidden="true">{final}</span>
+      <span className={styles.animado} aria-hidden="true">{formato(mostrado)}</span>
     </span>
   )
+}
+
+/** Importe en pesos animado (KPIs, tarjetas de crédito y totales por tipo de banca). */
+export function ContadorMoneda({ valor, className }: { valor: number; className?: string; periodoEntrada?: string; periodoActual?: string }) {
+  return <Contador valor={valor} formato={formatCurrency} className={className} />
+}
+
+/** Porcentaje animado con un decimal (p. ej. «72.9 %»). */
+export function ContadorPorcentaje({ valor, sufijo = '', className }: { valor: number; sufijo?: string; className?: string }) {
+  return <Contador valor={valor} formato={(v) => `${v.toFixed(1)} %${sufijo}`} className={className} />
 }

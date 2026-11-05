@@ -60,3 +60,16 @@ test('Periodo flotante: al hacer scroll el selector aparece al pie (sin aviso) y
   await expect(flotante).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Periodo de consulta' }).getByLabel('Periodo', { exact: true })).toHaveValue('anio')
 })
+
+test('Las tarjetas de créditos y los totales por tipo de banca se actualizan al cambiar el corte', async ({ page }) => {
+  await page.goto('/#/')
+  const bbva = page.locator('article[aria-labelledby="tarjeta-credito-bbva-806"]')
+  const comercial = page.getByRole('region', { name: 'Banca comercial' })
+  await expect(bbva).toContainText('$226,489,795.92')
+  await expect(bbva).toContainText('71.9 % pagado')
+  await expect(comercial).toContainText('$682,203,597.48')
+  await page.getByRole('region', { name: 'Periodo de consulta' }).getByLabel('Corte mensual').selectOption('2024-01')
+  await expect(bbva).toContainText('$452,979,591.84')
+  await expect(bbva).toContainText('43.8 % pagado')
+  await expect(comercial).toContainText('$1,352,069,518.25')
+})

@@ -6,7 +6,7 @@ import { SaldoLineChart } from '@/components/charts/SaldoLineChart'
 import { TablaDatos } from '@/components/charts/ChartFrame'
 import { EmptyState, SimulatedDataNotice } from '@/components/ui/States'
 import { PeriodoEstadoNotice, PeriodoSelector } from '@/components/ui/PeriodoSelector'
-import { ContadorMoneda } from '@/components/ui/ContadorMoneda'
+import { ContadorMoneda, ContadorPorcentaje } from '@/components/ui/ContadorMoneda'
 import { PeriodoFlotante } from '@/components/ui/PeriodoFlotante'
 import { FichaBoton } from '@/components/ui/FichaTecnica'
 import { useAppState } from '@/context/AppStateContext'
@@ -476,15 +476,15 @@ export default function Inicio() {
                                 <dl className="flex flex-wrap gap-x-6 gap-y-1">
                                   <div>
                                     <dt className="text-xs text-on-surface-variant">Saldo al cierre</dt>
-                                    <dd className="text-lg font-semibold tabular-nums">{formatCurrency(g.saldo)}</dd>
+                                    <dd className="text-lg font-semibold tabular-nums"><ContadorMoneda valor={g.saldo} /></dd>
                                   </div>
                                   <div>
                                     <dt className="text-xs text-on-surface-variant">Del total</dt>
-                                    <dd className="text-lg font-semibold tabular-nums">{pct(g.porcentajeTotal)}</dd>
+                                    <dd className="text-lg font-semibold tabular-nums"><ContadorPorcentaje valor={g.porcentajeTotal} /></dd>
                                   </div>
                                   <div>
                                     <dt className="text-xs text-on-surface-variant">Pagado</dt>
-                                    <dd className="text-lg font-semibold tabular-nums">{g.pagado === null ? '—' : pct(g.pagado)}</dd>
+                                    <dd className="text-lg font-semibold tabular-nums">{g.pagado === null ? '—' : <ContadorPorcentaje valor={g.pagado} />}</dd>
                                   </div>
                                 </dl>
                               </header>
@@ -510,7 +510,7 @@ export default function Inicio() {
                       )}
                       <p className="flex flex-wrap justify-between gap-2 border-t border-outline-variant px-4 py-3 text-sm font-medium">
                         <span>Total · {filasCreditos.length} créditos con saldo</span>
-                        <span className="tabular-nums">{formatCurrency(resumen.saldoAlCierre!)} · 100.0 %</span>
+                        <span className="tabular-nums"><ContadorMoneda valor={resumen.saldoAlCierre!} /> · 100.0 %</span>
                       </p>
                     </div>
                   )}
