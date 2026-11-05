@@ -289,9 +289,6 @@ export default function Inicio() {
                   <Button variant="text" size="small" icon="donut_large" href="/composicion" className={styles.accionHeroe}>
                     Composición
                   </Button>
-                  <Button variant="text" size="small" icon="account_balance" href="/deuda?vista=bancos" className={styles.accionHeroe} aria-label="Por banco: saldo por banco y créditos">
-                    Por banco
-                  </Button>
                 </div>
               </div>
             </Tile>
