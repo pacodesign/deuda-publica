@@ -2,11 +2,11 @@
 
 /*
  * Nivel 1: el saldo total es el dato dominante de la pantalla.
- * Colores del diseño en Figma (Deuda Pública · SAFIN Campeche, nodo 8-1460): fondo #ECE6D7 y
+ * Colores del diseño en Figma (Deuda Pública · SAFIN Campeche, nodo 8-1460): fondo #F4F0E7 y
  * contraste #514C3E para texto y elementos de UI. En modo oscuro se invierten.
  */
 .heroe {
-  --inicio-heroe-fondo: #ece6d7;
+  --inicio-heroe-fondo: #f4f0e7;
   --inicio-heroe-texto: #514c3e;
 }
 :global([data-theme='dark']) .heroe {
@@ -77,14 +77,18 @@
 /* Tarjetas de flujos (capital e intereses): fondo blanco (superficie más clara del tema) y texto neutro,
    para que la tarjeta principal del saldo conserve la jerarquía. */
 .kpiTonal {
-  --kpi-fondo: var(--md-sys-color-surface-container-lowest);
-  --kpi-borde: var(--md-sys-color-outline-variant);
+  --kpi-fondo: #ffffff;
+  --kpi-borde: rgb(230 230 230 / 0.36);
   --kpi-texto: var(--md-sys-color-on-surface);
   --kpi-secundario: var(--md-sys-color-on-surface-variant);
 }
+:global([data-theme='dark']) .kpiTonal { --kpi-fondo: var(--md-sys-color-surface-container); --kpi-borde: rgb(230 230 230 / 0.12); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .kpiTonal { --kpi-fondo: var(--md-sys-color-surface-container); --kpi-borde: rgb(230 230 230 / 0.12); }
+}
 .kpiTonal.kpiTonal {
   background: var(--kpi-fondo);
-  border-color: var(--kpi-borde);
+  border: 2px solid var(--kpi-borde);
   color: var(--kpi-texto);
 }
 .kpiTonal .textoTonal { color: var(--kpi-secundario); }
@@ -187,21 +191,31 @@
 
 /*
  * Fila de indicadores principales: saldo, capital e intereses en tres tarjetas cuadradas cuando hay ancho
- * (≥ 1040px de contenido). Con menos ancho: saldo arriba a todo el ancho y los flujos en dos columnas; en
+ * (≥ 990px dentro del contenedor). Con menos ancho: saldo arriba a todo el ancho y los flujos en dos columnas; en
  * móvil, una columna. Las cifras escalan con el ancho de su tarjeta (container queries) para no desbordar.
  */
-.contenedorKpis { container: kpis / inline-size; }
+/* Contenedor de los indicadores: fondo de Figma (Assets/BACKGROUND KPIS Home.svg) y 24px de margen interior. */
+.contenedorKpis {
+  container: kpis / inline-size;
+  padding: 24px;
+  border-radius: 40px;
+  background: #ffffff url('../assets/inicio/fondo-kpis.svg') center / cover no-repeat;
+}
+:global([data-theme='dark']) .contenedorKpis { background: var(--md-sys-color-surface-container-low); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .contenedorKpis { background: var(--md-sys-color-surface-container-low); }
+}
 .filaKpis {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-4);
 }
 .filaKpis.filaKpis > * { grid-column: auto; container-type: inline-size; }
-@container kpis (min-width: 600px) {
+@container kpis (min-width: 560px) {
   .filaKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filaKpis.filaKpis > .heroe { grid-column: 1 / -1; }
 }
-@container kpis (min-width: 1040px) {
+@container kpis (min-width: 990px) {
   /* La tarjeta principal (saldo) es 20 % más ancha que las de flujos. */
   .filaKpis { grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); }
   .filaKpis.filaKpis > .heroe { grid-column: auto; }
