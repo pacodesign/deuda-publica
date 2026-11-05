@@ -7,6 +7,7 @@ import { TemaPapel } from '@/theme/TemaPapel'
 import { usePeriodoEnEnlaces } from '@/context/AppStateContext'
 import { conPeriodo } from '@/navegacion/enlaces'
 import App from './App'
+import { iniciarTemporales } from '@/data/simulacion/temporales'
 import './index.css'
 
 /**
@@ -17,6 +18,9 @@ function RouterLink({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> &
   const periodo = usePeriodoEnEnlaces()
   return <Link to={conPeriodo(href, periodo)} {...rest} />
 }
+
+// Créditos DEMO temporales del asistente: limpia los de pestañas cerradas antes de pintar.
+iniciarTemporales()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <StrictMode>

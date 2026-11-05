@@ -26,6 +26,7 @@ import {
 import { AvisoAlmacen, Dato, MarcaDemo, documentoDe, fecha, fechaCorta, hrefExpedienteDemo, hrefOperacionDemo, monto, useSimulacion } from './comun'
 import { ListaProblemas, TablaCalendario, TablaSobretasas } from './ExpedienteDemo'
 import styles from './NuevoCreditoDemo.module.css'
+import { marcarTemporal } from '@/data/simulacion/temporales'
 
 /** Etapas del alta guiada de un crédito DEMO. */
 const PASOS = [
@@ -216,6 +217,8 @@ export default function NuevoCreditoDemo() {
       setAviso({ tono: 'error', texto: r.motivo })
       return
     }
+    // Crédito temporal: vive solo en esta pestaña y no se agrega a la tabla de créditos DEMO.
+    marcarTemporal(r.valor.id)
     const b = repo.guardarBorrador(r.valor.id, borradorInicial)
     if (!b.ok) {
       setAviso({ tono: 'error', texto: b.motivo })
@@ -334,7 +337,7 @@ export default function NuevoCreditoDemo() {
               if (p.length) return setAviso({ tono: 'error', texto: p.map((x) => x.mensaje).join(' ') })
               avanzar(3)
             }}
-            nota={!credito ? 'Al continuar se crea el crédito DEMO en este navegador con estado «Borrador de configuración». La identificación y los términos quedan registrados; las condiciones siguen editables hasta confirmar el contrato.' : undefined}
+            nota={!credito ? 'Al continuar se crea el crédito DEMO temporal (solo en esta pestaña) con estado «Borrador de configuración». La identificación y los términos quedan registrados; las condiciones siguen editables hasta confirmar el contrato.' : undefined}
           >
             <EditorCondiciones c={c} setC={setC} tipoTasaFijo={!!credito} soloLectura={soloLectura} />
           </Etapa>
@@ -508,7 +511,8 @@ export default function NuevoCreditoDemo() {
         {confirmado && credito && (
           <div id="alta-final" tabIndex={-1} className={styles.final}>
             <InlineNotice tone="success" title="Contrato DEMO configurado">
-              El crédito {credito.id} quedó configurado con el contrato DEMO v{version!.version}. Ya puedes operar sus meses: registrar la solicitud bancaria simulada, calcular y comparar.
+              El crédito {credito.id} quedó configurado con el contrato DEMO v{version!.version}. Ya puedes operar sus meses: registrar la solicitud bancaria simulada, calcular y comparar. Es
+              un crédito temporal de práctica: vive solo mientras esta pestaña esté abierta y no se agrega a la tabla de créditos DEMO.
             </InlineNotice>
             <div className="flex flex-wrap gap-3">
               <Button variant="filled" icon="play_arrow" href={hrefOperacionDemo(credito.id, { disposicion: version!.configuracion.disposiciones[0]?.clave, mes: null })}>

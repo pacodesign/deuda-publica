@@ -227,6 +227,11 @@ export interface RepositorioSimulacion {
   registrarSolicitud(s: Omit<SolicitudBancariaDemo, 'id' | 'version' | 'capturadaEn' | 'motivo'>, motivo: string | null): Resultado<SolicitudBancariaDemo>
   registrarEvento(e: Omit<EventoAplicacion, 'id' | 'creadoEn'>): Resultado<EventoAplicacion>
   registrarDocumento(d: { creditoId: string; tipo: DocumentoContrato['tipo']; descripcion: string; archivo: DocumentoLocal | null }): Resultado<DocumentoContrato>
+  /**
+   * Elimina un crédito DEMO y todo lo suyo (borrador, contratos, solicitudes, aplicaciones, documentos).
+   * El catálogo de TIIE simuladas es compartido y no se toca. Devuelve cuántos registros se quitaron.
+   */
+  eliminarCredito(creditoId: string): Resultado<number>
 }
 
 export function crearRepositorioSimulacion(almacen: Almacen | null, reloj: () => Date = () => new Date()): RepositorioSimulacion {
@@ -488,6 +493,20 @@ export function crearRepositorioSimulacion(almacen: Almacen | null, reloj: () =>
       })
     },
 
+    eliminarCredito(creditoId) {
+      return escribir(null, (crudo, e) => {
+        if (!e.idsOcupados.has(creditoId) && !e.creditos.some((c) => c.id === creditoId)) return { ok: false, motivo: 'Crédito DEMO no encontrado.' }
+        let n = 0
+        for (const c of COLECCIONES) {
+          if (c === 'tasas') continue
+          const antes = lista(crudo, c).length
+          crudo[c] = lista(crudo, c).filter((x) => !(esObjeto(x) && (c === 'creditos' ? x.id === creditoId : x.creditoId === creditoId)))
+          n += antes - lista(crudo, c).length
+        }
+        return n > 0 ? { ok: true, valor: n } : { ok: false, motivo: 'Crédito DEMO no encontrado.' }
+      })
+    },
+
     registrarDocumento(d) {
       return escribir(d.creditoId, (crudo, e) => {
         let n = 1
@@ -520,4 +539,25 @@ export function repositorioSimulacion(): RepositorioSimulacion {
 export function historialDeSimulacion(): RepositorioHistorial {
   historialSimulacion ??= crearRepositorioHistorial(almacenLocal(CLAVE_HISTORIAL_SIMULACION), undefined, ['simulacion'])
   return historialSimulacion
+}
+
+/**
+ * Quita del historial de la simulación las versiones técnicas y eventos de un crédito DEMO eliminado (sus
+ * casos son independientes de los demás). Solo toca el almacén de simulación, nunca el historial técnico
+ * documental u operativo. Si el almacén no es legible no se modifica.
+ */
+export function eliminarHistorialSimulacionDe(creditoId: string): boolean {
+  try {
+    const texto = localStorage.getItem(CLAVE_HISTORIAL_SIMULACION)
+    if (!texto) return true
+    const d = JSON.parse(texto) as { versiones?: unknown; eventos?: unknown }
+    if (!Array.isArray(d.versiones) || !Array.isArray(d.eventos)) return false
+    const delCredito = (x: unknown) => esObjeto(x) && typeof x.casoId === 'string' && x.casoId.includes(`|credito:${creditoId}|`)
+    d.versiones = d.versiones.filter((x) => !delCredito(x))
+    d.eventos = d.eventos.filter((x) => !delCredito(x))
+    localStorage.setItem(CLAVE_HISTORIAL_SIMULACION, JSON.stringify(d))
+    return true
+  } catch {
+    return false
+  }
 }

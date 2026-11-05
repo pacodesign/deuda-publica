@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { BentoGrid, Button, Chip, SegmentedButton, Tag, Text, TextField, Tile } from '@ds/index'
+import { BentoGrid, Button, Chip, Dialog, SegmentedButton, Tag, Text, TextField, Tile, useSnackbar } from '@ds/index'
 import { repositorioSimulacion } from '@/data/simulacion/almacen'
+import { eliminarCreditoDemo, esTemporal } from '@/data/simulacion/temporales'
 import { LogoBanco } from '@/components/ui/LogoBanco'
 import { columnasCreditosDeuda, type FilaCredito } from '@/components/deuda/columnasCreditos'
 import { estadoConfiguracion } from '@/data/simulacion/operacion'
@@ -268,7 +269,13 @@ export default function ExploradorDeuda() {
  */
 function CreditosDemo() {
   const navigate = useNavigate()
+  const [, setTick] = useState(0)
+  const [porEliminar, setPorEliminar] = useState<{ id: string; nombre: string } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const avisar = useSnackbar()
   const estado = repositorioSimulacion().estado()
+  // Los créditos temporales del alta guiada no se listan: viven solo en su pestaña.
+  const creditos = estado.creditos.filter((c) => !esTemporal(c.id))
   return (
     <Tile
       as="section"
@@ -276,20 +283,20 @@ function CreditosDemo() {
       aria-labelledby="titulo-creditos-demo"
       title={<span id="titulo-creditos-demo">Créditos DEMO · simulación operativa</span>}
       icon="science"
-      subtitle="Financiamientos hipotéticos creados en este navegador para practicar la operación mensual completa. No se suman a la deuda ni a los reportes institucionales."
+      subtitle="Financiamientos hipotéticos de este navegador para practicar la operación mensual completa. No se suman a la deuda ni a los reportes institucionales. Los que se dan de alta con el asistente son temporales y no aparecen aquí."
       actions={
         <Button variant="filled" size="small" icon="add" href="/deuda/demo/nuevo">
           Nuevo crédito DEMO
         </Button>
       }
     >
-      {estado.creditos.length === 0 ? (
+      {creditos.length === 0 ? (
         <Text variant="body-small" color="on-surface-variant">
           Aún no hay créditos DEMO. Crea uno para configurar su contrato, calendario y TIIE simuladas, y operarlo mes a mes sin hojas de cálculo.
         </Text>
       ) : (
         <ul className="flex flex-col divide-y divide-outline-variant">
-          {estado.creditos.map((c) => {
+          {creditos.map((c) => {
             const ec = estadoConfiguracion(estado, c.id)
             return (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -302,14 +309,58 @@ function CreditosDemo() {
                     {c.id} · {c.acreedor} · {ETIQUETA_ESTADO_CONFIGURACION[ec]}
                   </Text>
                 </div>
-                <Button variant="text" size="small" icon="folder_open" onClick={() => navigate(`/deuda/demo/${encodeURIComponent(c.id)}`)} aria-label={`Abrir expediente DEMO de ${c.nombre}`}>
-                  Abrir expediente
-                </Button>
+                <div className="flex flex-wrap gap-1">
+                  <Button variant="text" size="small" icon="folder_open" onClick={() => navigate(`/deuda/demo/${encodeURIComponent(c.id)}`)} aria-label={`Abrir expediente DEMO de ${c.nombre}`}>
+                    Abrir expediente
+                  </Button>
+                  <Button variant="text" size="small" icon="delete" onClick={() => { setError(null); setPorEliminar({ id: c.id, nombre: c.nombre }) }} aria-label={`Eliminar ${c.nombre}`} disabled={!!estado.bloqueado}>
+                    Eliminar
+                  </Button>
+                </div>
               </li>
             )
           })}
         </ul>
       )}
+      <Dialog
+        open={!!porEliminar}
+        onClose={() => setPorEliminar(null)}
+        icon="delete"
+        headline="¿Eliminar este crédito DEMO?"
+        actions={
+          <>
+            <Button variant="text" onClick={() => setPorEliminar(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="filled"
+              icon="delete"
+              onClick={() => {
+                if (!porEliminar) return
+                const r = eliminarCreditoDemo(porEliminar.id)
+                if (r) return setError(r)
+                avisar(`${porEliminar.id} eliminado con su contrato, solicitudes, aplicaciones y cálculos de simulación.`)
+                setPorEliminar(null)
+                setTick((t) => t + 1)
+              }}
+            >
+              Eliminar
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-2">
+          <Text variant="body-medium">
+            Se eliminará <strong>{porEliminar?.nombre}</strong> ({porEliminar?.id}) de este navegador junto con su contrato, borrador, solicitudes bancarias simuladas, aplicaciones,
+            documentos y cálculos guardados de la simulación. Las TIIE simuladas se conservan porque las comparten otros créditos DEMO. No se puede deshacer.
+          </Text>
+          {error && (
+            <Text variant="body-small" role="alert" className="text-error">
+              {error}
+            </Text>
+          )}
+        </div>
+      </Dialog>
     </Tile>
   )
 }

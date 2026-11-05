@@ -29,3 +29,9 @@ Nuevo: `src/pages/simulacion/NuevoCreditoDemo.module.css`, `e2e/demo-asistente.s
 ## Pruebas (resultados reales)
 - Vitest: **488 aprobadas**. TypeScript y build correctos.
 - Playwright: **60 aprobadas** (2 workers), incluida la nueva prueba del asistente (validación por etapa, avance, editar etapa completada, reanudación tras recargar) y E2E-31, que reproduce los tres meses del escenario 001.
+
+## Créditos temporales y eliminación (2026-11-05)
+- **Temporales:** el crédito que se crea en el alta guiada es de práctica. Se guarda en el almacén de la simulación (para operar sus meses con el mismo motor) y se registra en `deuda-proto:demo-temporales:v1` con la sesión de su pestaña. No aparece en la tabla «Créditos DEMO» del explorador. Cada pestaña renueva su señal cada 20 s; al abrir la app se eliminan, con todo lo suyo, los temporales de otras sesiones sin señal en 90 s (pestaña cerrada). Los de otra pestaña abierta se respetan. (`src/data/simulacion/temporales.ts`)
+- **Eliminar:** la tabla «Créditos DEMO» tiene «Eliminar» con confirmación. Quita el crédito, su borrador, contratos, solicitudes, aplicaciones, documentos y las versiones/eventos de su historial de simulación. El catálogo de TIIE simuladas se conserva (es compartido). El historial técnico documental u operativo no se toca. (`eliminarCredito` en `almacen.ts`, `eliminarHistorialSimulacionDe`)
+- Los escenarios de referencia (botones «Cargar escenario») siguen guardándose y listándose.
+- Pruebas: 4 unitarias nuevas (`temporales.test.ts`) y 1 E2E nueva (temporal operable que no se lista; eliminar un escenario). Vitest **492**, Playwright **61** aprobadas.
