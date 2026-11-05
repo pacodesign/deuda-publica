@@ -72,6 +72,8 @@ export function AppLayout() {
     asideRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
   }, [pathname, search])
   const titulo = tituloDeRuta(pathname)
+  // Detalle de crédito (/deuda/:id, sin los DEMO): solo migas; sin título visible ni línea de periodo.
+  const soloMigas = /^\/deuda\/(?!demo(\/|$))[^/]+\/?$/.test(pathname)
   usePageTitle(titulo)
   const corte = CORTES.find((c) => c.id === corteSistema)
   const ruta = migas(pathname, search, NOMBRES)
@@ -184,6 +186,13 @@ export function AppLayout() {
           ) : (
             <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
               {ruta.length > 0 && <Breadcrumbs items={ruta} className={styles.migas} />}
+              {soloMigas ? (
+                // Detalle de crédito: la página ya muestra el nombre del crédito y su periodo; el h1 queda para lectores de pantalla.
+                <Text variant="headline-small" as="h1" className="ds-visually-hidden">
+                  {titulo}
+                </Text>
+              ) : (
+              <>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Text variant="headline-small" as="h1">
                   {titulo}
@@ -203,6 +212,8 @@ export function AppLayout() {
                   </>
                 )}
               </Text>
+              </>
+              )}
             </div>
           )}
           <div className={styles.pagina}>
