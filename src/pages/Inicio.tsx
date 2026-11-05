@@ -259,11 +259,10 @@ export default function Inicio() {
                 <span className={styles.unidad}>MXN</span>
               </p>
               {/* Descripción de la cifra, justo debajo, como en las tarjetas de flujos. */}
-              <Text variant="body-small" as="div" className={styles.contextoHeroe}>
-                {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)} · no se suma entre periodos
-              </Text>
-
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <Text variant="body-small" as="div" className={styles.contextoHeroe}>
+                  {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)} · no se suma entre periodos
+                </Text>
                 <Text variant="body-medium" className={styles.contextoHeroe} as="div">
                   {resumen.creditosActivos ?? 0} créditos vigentes o próximos a vencer
                   {compararAnioAnterior && (
@@ -277,6 +276,9 @@ export default function Inicio() {
                     </>
                   )}
                 </Text>
+              </div>
+
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <PanelTrazabilidad
                     traza={trazaSaldo}
