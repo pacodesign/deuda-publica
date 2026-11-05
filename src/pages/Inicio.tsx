@@ -232,8 +232,9 @@ export default function Inicio() {
         <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
       ) : (
         <>
-          {/* NIVEL 1 · existencia al corte: el dato dominante. */}
-          <BentoGrid>
+          {/* NIVELES 1 y 2 · saldo al corte (existencia) y flujos del periodo, en una fila de tres tarjetas cuadradas. */}
+          <section aria-label="Indicadores principales" className={styles.contenedorKpis}>
+          <div className={styles.filaKpis}>
             <Tile
               as="section"
               aria-labelledby="titulo-saldo"
@@ -248,11 +249,11 @@ export default function Inicio() {
                     <FichaBoton fichaId="saldo-insoluto" className={styles.infoHeroe} presentacion="dialogo" />
                   </div>
                   <Text variant="body-medium" className={styles.contextoHeroe}>
-                    {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)}
+                    {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)} · no se suma entre periodos
                   </Text>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Tag label="Existencia al cierre · no se suma entre periodos" icon="inventory_2" className={styles.etiquetaHeroe} />
+                  <Tag label="Existencia al cierre" icon="inventory_2" className={styles.etiquetaHeroe} />
                   <Tag label="Demostración · datos no oficiales" icon="science" tone="warning" />
                 </div>
               </div>
@@ -262,7 +263,7 @@ export default function Inicio() {
                 <span className={styles.unidad}>MXN</span>
               </p>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                 <Text variant="body-medium" className={styles.contextoHeroe} as="div">
                   {resumen.creditosActivos ?? 0} créditos vigentes o próximos a vencer
                   {compararAnioAnterior && (
@@ -288,28 +289,21 @@ export default function Inicio() {
                   <Button variant="text" size="small" icon="donut_large" href="/composicion" className={styles.accionHeroe}>
                     Composición
                   </Button>
-                  <Button variant="text" size="small" icon="account_balance" href="/deuda?vista=bancos" className={styles.accionHeroe}>
-                    Saldo por banco y créditos
+                  <Button variant="text" size="small" icon="account_balance" href="/deuda?vista=bancos" className={styles.accionHeroe} aria-label="Por banco: saldo por banco y créditos">
+                    Por banco
                   </Button>
                 </div>
               </div>
             </Tile>
-          </BentoGrid>
 
-          {/* NIVEL 2 · flujos del periodo: lo pagado, con periodo y unidad explícitos. */}
-          <Nivel
-            id="titulo-flujos"
-            titulo={`Pagado en el periodo · ${etiquetaFlujos}`}
-            detalle={`Flujos: suma de los pagos de ${mesesTexto} · pesos (MXN)`}
-          >
-            <BentoGrid>
+            {/* Flujos del periodo: lo pagado, con periodo y unidad explícitos. */}
               {[
                 { id: 'capital', titulo: 'Amortizaciones de capital', ficha: 'amortizaciones-periodo', valor: resumen.flujos.capital, ref: flujosRef?.flujos.capital ?? null, consulta: 'Amortizaciones' },
                 { id: 'intereses', titulo: 'Intereses pagados', ficha: 'intereses-periodo', valor: resumen.flujos.intereses, ref: flujosRef?.flujos.intereses ?? null, consulta: 'Intereses' },
               ].map((f) => (
-                <Tile key={f.id} span={6} spanMedium={3} as="section" aria-labelledby={`titulo-${f.id}`} className={styles.kpiTonal}>
+                <Tile key={f.id} as="section" aria-labelledby={`titulo-${f.id}`} className={styles.kpiTonal}>
                   <div className="flex items-center gap-1">
-                    <Text variant="title-small" as="h3" id={`titulo-${f.id}`} className={styles.textoTonal}>
+                    <Text variant="title-medium" as="h2" id={`titulo-${f.id}`} className={styles.textoTonal}>
                       {f.titulo}
                     </Text>
                     <FichaBoton fichaId={f.ficha} presentacion="dialogo" />
@@ -319,7 +313,7 @@ export default function Inicio() {
                     <span className={styles.unidad}>MXN</span>
                   </p>
                   <Text variant="body-small" as="div" className={styles.textoTonal}>
-                    Pagado de {etiquetaFlujos}
+                    Pagado en {etiquetaFlujos} · suma de {mesesTexto}
                     {compararAnioAnterior && (
                       <>
                         {' · '}
@@ -335,8 +329,8 @@ export default function Inicio() {
                   </div>
                 </Tile>
               ))}
-            </BentoGrid>
-          </Nivel>
+          </div>
+          </section>
 
           {/* NIVEL 3 · resumen analítico: tablas que cuadran con el total + evolución. */}
           <Nivel id="titulo-distribucion" titulo="Distribución y evolución del saldo" detalle={`Saldo insoluto al cierre de ${mesMin(corteSaldo!)} · pesos (MXN)`}>

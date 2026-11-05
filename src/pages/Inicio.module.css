@@ -184,3 +184,36 @@
 @media (max-width: 599px) {
   .saludo { font-size: 2.25rem; line-height: 2.75rem; }
 }
+
+/*
+ * Fila de indicadores principales: saldo, capital e intereses en tres tarjetas cuadradas cuando hay ancho
+ * (≥ 1040px de contenido). Con menos ancho: saldo arriba a todo el ancho y los flujos en dos columnas; en
+ * móvil, una columna. Las cifras escalan con el ancho de su tarjeta (container queries) para no desbordar.
+ */
+.contenedorKpis { container: kpis / inline-size; }
+.filaKpis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
+}
+.filaKpis.filaKpis > * { grid-column: auto; container-type: inline-size; }
+@container kpis (min-width: 600px) {
+  .filaKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filaKpis.filaKpis > .heroe { grid-column: 1 / -1; }
+}
+@container kpis (min-width: 1040px) {
+  .filaKpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filaKpis.filaKpis > .heroe { grid-column: auto; }
+  /* Cuadradas: alto mínimo = ancho de columna. Si el contenido no cabe (p. ej. con texto ampliado), las tres
+     crecen juntas (stretch de la rejilla) en lugar de recortarlo o quedar desiguales. */
+  .filaKpis.filaKpis > * {
+    min-height: calc((100cqi - 2 * var(--ds-space-4)) / 3);
+    gap: var(--ds-space-3);
+    overflow: visible;
+  }
+  /* La cifra queda al centro: encabezado arriba, acciones abajo. */
+  .filaKpis .cifraPrincipal,
+  .filaKpis .cifraSecundaria { margin-top: auto; }
+  .filaKpis .cifraPrincipal { font-size: clamp(24px, 9cqi, 44px); }
+  .filaKpis .cifraSecundaria { font-size: clamp(24px, 9cqi, 44px); }
+}
