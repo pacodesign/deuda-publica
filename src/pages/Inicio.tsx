@@ -235,10 +235,6 @@ export default function Inicio() {
               as="section"
               aria-labelledby="titulo-saldo"
               className={styles.heroe}
-              style={{
-                '--inicio-heroe-fondo': theme.light.primary,
-                '--inicio-heroe-texto': theme.light['on-primary'],
-              } as CSSProperties}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1">

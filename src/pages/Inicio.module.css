@@ -1,6 +1,24 @@
 /* Inicio · jerarquía de cifras. Solo tokens del design system. */
 
-/* Nivel 1: el saldo total es el dato dominante de la pantalla. */
+/*
+ * Nivel 1: el saldo total es el dato dominante de la pantalla.
+ * Colores del diseño en Figma (Deuda Pública · SAFIN Campeche, nodo 8-1460): fondo #ECE6D7 y
+ * contraste #514C3E para texto y elementos de UI. En modo oscuro se invierten.
+ */
+.heroe {
+  --inicio-heroe-fondo: #ece6d7;
+  --inicio-heroe-texto: #514c3e;
+}
+:global([data-theme='dark']) .heroe {
+  --inicio-heroe-fondo: #514c3e;
+  --inicio-heroe-texto: #ece6d7;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .heroe {
+    --inicio-heroe-fondo: #514c3e;
+    --inicio-heroe-texto: #ece6d7;
+  }
+}
 .heroe {
   gap: var(--ds-space-5);
   background: var(--inicio-heroe-fondo);
