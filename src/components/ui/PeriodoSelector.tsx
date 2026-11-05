@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Checkbox, SegmentedButton, Text } from '@ds/index'
+import { Checkbox, Text } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { InlineNotice } from '@/components/ui/States'
 import { useAppState } from '@/context/AppStateContext'
@@ -67,16 +67,14 @@ export function PeriodoSelector({ mostrarComparacion = true }: { mostrarComparac
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-4">
-        <div className="flex min-w-0 max-w-full flex-col gap-1.5">
-          <Text variant="label-medium" color="on-surface-variant" id="periodo-tipo-label">
-            Periodo
-          </Text>
-          <SegmentedButton
-            aria-labelledby="periodo-tipo-label"
-            options={TIPOS.map((t) => ({ value: t.id, label: t.label }))}
-            value={periodo.tipo}
-            onChange={(tipo) => setPeriodo(convertirPeriodo(periodo, tipo, DISPONIBILIDAD))}
-          />
+        <div>
+          <Select label="Periodo" value={periodo.tipo} onChange={(e) => setPeriodo(convertirPeriodo(periodo, e.target.value as TipoPeriodo, DISPONIBILIDAD))}>
+            {TIPOS.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </Select>
         </div>
 
         {periodo.tipo === 'mes' && (
