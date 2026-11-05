@@ -1,0 +1,59 @@
+/* Lista lateral de créditos en el detalle (≥ 1024px); en pantallas menores, un selector. */
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  position: sticky;
+  top: calc(var(--altura-cabecera, 64px) + var(--ds-space-4));
+  max-height: calc(100dvh - var(--altura-cabecera, 64px) - var(--ds-space-8));
+  overflow-y: auto;
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-container-radius);
+  background: var(--ds-color-tile);
+}
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font: var(--md-sys-typescale-title-small);
+}
+.cuenta {
+  padding: 0 var(--ds-space-2);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small);
+}
+.grupo { display: flex; flex-direction: column; gap: var(--ds-space-1); }
+.categoria {
+  margin: 0;
+  padding: 0 var(--ds-space-2);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+}
+.lista { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2);
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+}
+.item:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent); }
+.item:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+.activo,
+.activo:hover { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.textos { display: flex; min-width: 0; flex-direction: column; }
+.nombre { font: var(--md-sys-typescale-label-large); overflow-wrap: anywhere; }
+.detalle { font: var(--md-sys-typescale-body-small); color: var(--md-sys-color-on-surface-variant); }
+.activo .detalle { color: inherit; opacity: 0.85; }
+.movil { display: none; }
+
+@media (max-width: 1023px) {
+  .lateral { display: none; }
+  .movil { display: block; }
+}

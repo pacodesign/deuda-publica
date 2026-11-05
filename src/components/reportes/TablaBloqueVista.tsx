@@ -1,3 +1,4 @@
+import { useDesplazable } from '@/shared/useDesplazable'
 import type { Celda, TablaBloque, TipoCelda } from '@/data/reportes/bloques'
 import { formatCurrency } from '@/utils/format'
 
@@ -14,8 +15,9 @@ export function formatearCelda(valor: Celda, tipo: TipoCelda): string {
 /** Tabla de un bloque reportable; misma fuente que su gráfica y su hoja de Excel. */
 export function TablaBloqueVista({ tabla }: { tabla: TablaBloque }) {
   const alinear = (t: TipoCelda) => (t === 'texto' ? 'text-left' : 'text-right')
+  const desplazable = useDesplazable('Tabla del bloque (desplazable)')
   return (
-    <div className="overflow-x-auto scrollbar-thin print:overflow-visible">
+    <div className="overflow-x-auto scrollbar-thin print:overflow-visible" {...desplazable}>
       <table className="tabla-bloque w-full border-collapse text-xs">
         <thead>
           <tr className="border-b border-divider-tabla">

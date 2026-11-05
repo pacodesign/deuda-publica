@@ -1,3 +1,4 @@
+import { useDesplazable } from '@/shared/useDesplazable'
 import { useRef, useState, type ReactNode } from 'react'
 import { Alert, Button, SegmentedButton, Tag, Text, Tile, type TileSpan } from '@ds/index'
 import { useAppState } from '@/context/AppStateContext'
@@ -44,8 +45,9 @@ export function TablaDatos<T>({
   claseFila?: (f: T) => string
 }) {
   const alinear = (a?: 'left' | 'right') => (a === 'right' ? 'text-right' : 'text-left')
+  const desplazable = useDesplazable('Tabla de datos (desplazable)')
   return (
-    <div className="overflow-x-auto scrollbar-thin">
+    <div className="overflow-x-auto scrollbar-thin" {...desplazable}>
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="border-b border-divider-tabla">

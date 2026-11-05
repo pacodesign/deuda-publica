@@ -41,7 +41,8 @@ import {
 } from '@/data'
 import { formatCurrency, formatDate, formatPercent } from '@/utils/format'
 import { monthKey, monthLabel } from '@/utils/dates'
-import { resolverPeriodo } from '@/utils/periodos'
+import { resolverPeriodo, serializarPeriodo } from '@/utils/periodos'
+import { NavCreditos } from '@/components/deuda/NavCreditos'
 import type { VersionSobretasa } from '@/types'
 
 const mesMin = (mk: string) => monthLabel(mk).toLowerCase()
@@ -183,7 +184,10 @@ export default function DetalleCredito() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    // Layout con navegación lateral entre los créditos registrados (selector en pantallas menores).
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <NavCreditos actual={credito.id} corte={corte} periodo={serializarPeriodo(periodo)} />
+    <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <Button variant="text" size="small" icon={NIVELES.banco.icono} href={hrefExplorador(credito.acreedor)} className="-ml-3 self-start">
@@ -399,6 +403,7 @@ export default function DetalleCredito() {
       </BentoGrid>
 
       <SimulatedDataNotice />
+    </div>
     </div>
   )
 }

@@ -59,6 +59,14 @@ export function AppLayout() {
   const mainRef = useRef<HTMLElement>(null)
   const asideRef = useRef<HTMLElement>(null)
   useRouteFocus(mainRef)
+  // Alto real de la cabecera fija (barra superior + menú de secciones) para los elementos sticky de las páginas.
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>('[data-cabecera]')
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--altura-cabecera', `${Math.round(el.getBoundingClientRect().height)}px`))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   // El menú es largo: al cambiar de ruta, el destino activo queda visible dentro de la barra lateral.
   useEffect(() => {
     asideRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
