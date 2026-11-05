@@ -195,17 +195,19 @@ export default function DetalleCredito() {
             <Button variant="text" size="small" icon={NIVELES.banco.icono} href={hrefExplorador(credito.acreedor)} className="-ml-3 self-start">
               {`Banco: ${credito.acreedor}`}
             </Button>
-            <Text variant="headline-medium" as="h2" className="flex items-center gap-2">
-              <Icon name={NIVELES.credito.icono} className="text-primary" />
-              {credito.nombre}
-            </Text>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Text variant="headline-medium" as="h2" className="flex items-center gap-2">
+                <Icon name={NIVELES.credito.icono} className="text-primary" />
+                {credito.nombre}
+              </Text>
+              {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
+            </div>
             <Text variant="body-small" color="on-surface-variant">
               Crédito · {credito.srpu} · {credito.categoria}
             </Text>
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
-            {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
-            <Button variant="tonal" size="small" icon="event_repeat" href={hrefOperacionMensual(credito.id, operacionRecordada(credito.id))}>
+            <Button variant="filled" size="small" icon="event_repeat" href={hrefOperacionMensual(credito.id, operacionRecordada(credito.id))}>
               Operación mensual
             </Button>
             <Button
