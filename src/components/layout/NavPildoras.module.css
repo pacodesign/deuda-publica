@@ -1,0 +1,59 @@
+/* Menú horizontal de secciones: botones totalmente redondeados bajo la barra superior. */
+.nav {
+  /* Franja transparente bajo la barra superior: la cápsula flota sobre el contenido. */
+  padding: var(--ds-space-3) var(--ds-layout-margin-expanded) 0;
+  pointer-events: none;
+}
+.lista {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto; /* centrada en la página */
+  padding: var(--ds-space-1);
+  list-style: none;
+  /* Cápsula flotante: totalmente redondeada, sin borde, separada del header por la sombra. */
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--ds-color-tile);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.10), 0 1px 3px rgb(0 0 0 / 0.06);
+}
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  height: 36px;
+  padding: 0 var(--ds-space-4);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-label-large);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--md-sys-motion-duration-short4), border-color var(--md-sys-motion-duration-short4);
+}
+.pildora:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent); }
+.pildora:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.pildora[aria-expanded='true'] { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.activa,
+.activa:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.menu { margin: 0; padding: var(--ds-space-2) 0; list-style: none; }
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 44px;
+  padding: 0 var(--ds-space-4);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-medium);
+  text-decoration: none;
+}
+.opcion:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.opcion:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+.opcionActiva { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }

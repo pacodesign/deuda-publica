@@ -12,6 +12,7 @@ import { etiquetaPeriodo } from '@/utils/periodos'
 import { usePageTitle } from '@/shared/usePageTitle'
 import { useRouteFocus } from '@/shared/useRouteFocus'
 import { SelectorTema } from './SelectorTema'
+import { NavPildoras } from './NavPildoras'
 import styles from './shell.module.css'
 import logoSafin from '@/assets/marca/safin-deuda-publica.svg'
 import logoSafinOscuro from '@/assets/marca/safin-deuda-publica-oscuro.svg'
@@ -40,9 +41,10 @@ export function AppLayout() {
   // Escritorio (≥ 1024px): la barra lateral se puede ocultar; la preferencia se recuerda en este navegador.
   const [menuOculto, setMenuOculto] = useState(() => {
     try {
-      return localStorage.getItem(CLAVE_MENU_OCULTO) === '1'
+      // Por omisión el menú lateral está oculto y se navega con el menú de secciones bajo la barra superior.
+      return localStorage.getItem(CLAVE_MENU_OCULTO) !== '0'
     } catch {
-      return false
+      return true
     }
   })
   const alternarMenu = () =>
@@ -81,7 +83,8 @@ export function AppLayout() {
       <a href="#contenido" className="ds-skip-link" onClick={(e) => (e.preventDefault(), mainRef.current?.focus())}>
         Saltar al contenido
       </a>
-      <header className={`${styles.header} ds-no-print`} data-no-imprimir>
+      <div className={`${styles.cabecera} ds-no-print`} data-cabecera data-no-imprimir>
+      <header className={styles.header}>
         <IconButton icon="menu" label="Abrir menú de navegación" className={styles.menuBtn} onClick={() => setDrawerAbierto(true)} aria-expanded={drawerAbierto} />
         <IconButton
           icon={menuOculto ? 'menu' : 'menu_open'}
@@ -145,6 +148,8 @@ export function AppLayout() {
           </div>
         </div>
       </header>
+      {menuOculto && <NavPildoras activo={destinoActivo(pathname, search)} />}
+      </div>
 
       <aside ref={asideRef} id="menu-lateral" className={`${styles.aside} ds-no-print`} data-no-imprimir hidden={menuOculto}>
         {nav()}

@@ -1,22 +1,45 @@
 import { expect, test } from '@playwright/test'
 
-test('MENU-01 · la barra lateral se oculta, se muestra y recuerda la preferencia (escritorio)', async ({ page }) => {
+test('MENU-01 · por omisión el menú lateral está oculto y se navega con el menú de secciones; se puede mostrar y se recuerda', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   const menu = page.locator('#menu-lateral')
+  const secciones = page.getByRole('navigation', { name: 'Secciones' })
+  await expect(menu).toBeHidden()
+  await expect(secciones).toBeVisible()
+  await page.getByRole('button', { name: 'Mostrar menú lateral' }).click()
+  await expect(menu).toBeVisible()
+  await expect(secciones).toHaveCount(0)
+  await page.reload()
   await expect(menu).toBeVisible()
   await page.getByRole('button', { name: 'Ocultar menú lateral' }).click()
   await expect(menu).toBeHidden()
-  await page.reload()
-  await expect(menu).toBeHidden()
-  await page.getByRole('button', { name: 'Mostrar menú lateral' }).click()
-  await expect(menu).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Ocultar menú lateral' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(secciones).toBeVisible()
 })
 
-test('MENU-02 · en móvil se usa el menú desplegable, no el botón de ocultar', async ({ page }) => {
+test('MENU-03 · menú de secciones: enlaces directos y desplegables, con la sección activa marcada', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const secciones = page.getByRole('navigation', { name: 'Secciones' })
+  for (const nombre of ['Inicio', 'Deuda y expedientes', 'Inteligencia financiera']) await expect(secciones.getByRole('link', { name: nombre })).toBeVisible()
+  for (const nombre of ['Consulta y análisis', 'Reportes', 'Municipios']) await expect(secciones.getByRole('button', { name: nombre })).toBeVisible()
+  await expect(secciones.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page')
+  await secciones.getByRole('button', { name: 'Reportes' }).click()
+  await secciones.getByRole('link', { name: /Formato 02/ }).click()
+  await expect(page).toHaveURL(/#\/reportes\/formato-02/)
+  await secciones.getByRole('button', { name: 'Consulta y análisis' }).click()
+  await expect(secciones.getByRole('link', { name: 'Composición del saldo' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(secciones.getByRole('link', { name: 'Composición del saldo' })).toHaveCount(0)
+  await secciones.getByRole('link', { name: 'Deuda y expedientes' }).click()
+  await expect(page).toHaveURL(/#\/deuda/)
+  await expect(secciones.getByRole('link', { name: 'Deuda y expedientes' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('MENU-02 · en móvil se usa el menú desplegable, no el botón de ocultar ni el menú de secciones', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/')
   await expect(page.getByRole('button', { name: /menú lateral/ })).toBeHidden()
+  await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Abrir menú de navegación' })).toBeVisible()
 })

@@ -1,0 +1,78 @@
+import { useCallback, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Icon, Popover } from '@ds/index'
+import { GRUPOS_NAV, type GrupoNav } from '@/navegacion/mapa'
+import styles from './NavPildoras.module.css'
+
+/** Secciones del menú horizontal (sin «Funciones auxiliares», que sigue en el menú lateral). */
+const SECCIONES: { grupo: string; etiqueta: string }[] = [
+  { grupo: 'inicio', etiqueta: 'Inicio' },
+  { grupo: 'consulta', etiqueta: 'Consulta y análisis' },
+  { grupo: 'deuda', etiqueta: 'Deuda y expedientes' },
+  { grupo: 'reportes', etiqueta: 'Reportes' },
+  { grupo: 'inteligencia', etiqueta: 'Inteligencia financiera' },
+  { grupo: 'municipal', etiqueta: 'Municipios' },
+]
+
+/**
+ * Menú horizontal de botones totalmente redondeados bajo la barra superior (cuando el menú lateral
+ * está oculto). Secciones de un solo destino son enlaces; las de varios abren un menú desplegable.
+ */
+export function NavPildoras({ activo }: { activo: string | undefined }) {
+  return (
+    <nav aria-label="Secciones" className={`${styles.nav} ds-no-print`} data-no-imprimir>
+      <ul className={styles.lista}>
+        {SECCIONES.map((s) => {
+          const grupo = GRUPOS_NAV.find((g) => g.id === s.grupo)
+          if (!grupo) return null
+          const esActivo = grupo.items.some((i) => i.id === activo)
+          return (
+            <li key={s.grupo}>
+              {grupo.items.length === 1 ? (
+                <Link to={grupo.items[0].href} className={`${styles.pildora} ${esActivo ? styles.activa : ''}`} aria-current={esActivo ? 'page' : undefined}>
+                  {s.etiqueta}
+                </Link>
+              ) : (
+                <PildoraDesplegable grupo={grupo} etiqueta={s.etiqueta} activo={activo} esActivo={esActivo} />
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+function PildoraDesplegable({ grupo, etiqueta, activo, esActivo }: { grupo: GrupoNav; etiqueta: string; activo: string | undefined; esActivo: boolean }) {
+  const [abierto, setAbierto] = useState(false)
+  const ancla = useRef<HTMLButtonElement>(null)
+  const cerrar = useCallback(() => setAbierto(false), [])
+  const id = `secciones-${grupo.id}`
+  return (
+    <span className="ds-popover-anchor" style={{ position: 'relative', display: 'inline-flex' }}>
+      <button
+        ref={ancla}
+        type="button"
+        className={`${styles.pildora} ${esActivo ? styles.activa : ''}`}
+        aria-expanded={abierto}
+        aria-controls={id}
+        onClick={() => setAbierto((v) => !v)}
+      >
+        {etiqueta}
+        <Icon name={abierto ? 'expand_less' : 'expand_more'} size={18} />
+      </button>
+      <Popover open={abierto} onClose={cerrar} anchorRef={ancla} id={id} align="start" width={300} aria-label={etiqueta}>
+        <ul className={styles.menu}>
+          {grupo.items.map((i) => (
+            <li key={i.id}>
+              <Link to={i.href} className={`${styles.opcion} ${i.id === activo ? styles.opcionActiva : ''}`} aria-current={i.id === activo ? 'page' : undefined} onClick={cerrar}>
+                <Icon name={i.icon} size={20} />
+                {i.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Popover>
+    </span>
+  )
+}

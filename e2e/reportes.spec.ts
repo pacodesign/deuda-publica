@@ -146,9 +146,9 @@ test('E2E-24 · regresión de reportes existentes (Formato 01 preliminar, Format
   await expect(page.getByText('BORRADOR / NO OFICIAL').first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Descargar Excel' })).toBeEnabled()
   await page.goto('/#/reportes/formato-01')
-  await expect(page.getByText(/preliminar/i).first()).toBeVisible()
+  await expect(page.locator('main').getByText(/preliminar/i).first()).toBeVisible()
   await page.goto('/#/reportes/ejecutivo')
-  await expect(page.getByText(/BORRADOR|Reporte ejecutivo/).first()).toBeVisible()
+  await expect(page.locator('main').getByText(/BORRADOR|Reporte ejecutivo/).first()).toBeVisible()
 })
 
 test('E2E-25 · errores de almacenamiento: JSON dañado y cuota excedida sin falsas confirmaciones', async ({ page }) => {
