@@ -36,13 +36,11 @@ export function PeriodoFlotante({ ancla }: { ancla: RefObject<HTMLElement | null
 
   if (!caja) return null
   return (
-    <section
-      aria-label="Periodo de consulta (barra flotante)"
-      className={`${styles.flotante} ds-no-print`}
-      data-no-imprimir
-      style={{ left: caja.left, width: caja.width }}
-    >
-      <PeriodoSelector />
-    </section>
+    // Capa fija del ancho del contenido; la barra se centra en ella y mide solo lo que contiene.
+    <div className={`${styles.capa} ds-no-print`} data-no-imprimir style={{ left: caja.left, width: caja.width }}>
+      <section aria-label="Periodo de consulta (barra flotante)" className={styles.flotante}>
+        <PeriodoSelector />
+      </section>
+    </div>
   )
 }

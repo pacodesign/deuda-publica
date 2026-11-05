@@ -1,26 +1,36 @@
-/* Barra flotante del periodo: al pie de la pantalla, sobre el contenido, con elevación. */
-.flotante {
+/* Capa fija al pie, del ancho del contenido: solo centra la barra y no bloquea clics fuera de ella. */
+.capa {
   position: fixed;
   bottom: var(--ds-space-4);
   z-index: var(--ds-z-app-bar);
-  padding: var(--ds-space-3) var(--ds-space-4);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+/* Barra flotante: mide solo lo que contiene, con elevación; entra de abajo hacia arriba. */
+.flotante {
+  pointer-events: auto;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--ds-space-3) var(--ds-space-5);
   border-radius: var(--ds-container-radius);
   background: var(--ds-color-tile);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.08);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .flotante { animation: entrar var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate); }
+  .flotante { animation: subir var(--md-sys-motion-duration-long2, 500ms) var(--md-sys-motion-easing-emphasized-decelerate) both; }
 }
-@keyframes entrar {
-  from { opacity: 0; transform: translateY(16px); }
+@keyframes subir {
+  from { opacity: 0; transform: translateY(calc(100% + var(--ds-space-4))); }
   to { opacity: 1; transform: translateY(0); }
 }
 @media print {
-  .flotante { display: none; }
+  .capa { display: none; }
 }
 /* Móvil: compacta, los dos selectores lado a lado y la comparación debajo. */
 @media (max-width: 599px) {
-  .flotante { padding: var(--ds-space-2) var(--ds-space-3); bottom: var(--ds-space-2); }
+  .capa { bottom: var(--ds-space-2); }
+  .flotante { width: 100%; padding: var(--ds-space-2) var(--ds-space-3); }
   .flotante > div > div:first-child {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
