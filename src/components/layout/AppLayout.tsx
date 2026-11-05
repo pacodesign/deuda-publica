@@ -14,6 +14,8 @@ import { useRouteFocus } from '@/shared/useRouteFocus'
 import { SelectorTema } from './SelectorTema'
 import styles from './shell.module.css'
 
+const CLAVE_MENU_OCULTO = 'deuda-proto:menu-oculto:v1'
+
 const NOMBRES: ResolutorNombres = {
   credito: (id) => creditoPorId(id),
   disposicion: (c, d) => disposicionPorId(c, d).disposicion,
@@ -30,6 +32,23 @@ export function AppLayout() {
   const { pathname, search } = useLocation()
   const { usuario, corteSistema, seleccionReporte, periodo } = useAppState()
   const [drawerAbierto, setDrawerAbierto] = useState(false)
+  // Escritorio (≥ 1024px): la barra lateral se puede ocultar; la preferencia se recuerda en este navegador.
+  const [menuOculto, setMenuOculto] = useState(() => {
+    try {
+      return localStorage.getItem(CLAVE_MENU_OCULTO) === '1'
+    } catch {
+      return false
+    }
+  })
+  const alternarMenu = () =>
+    setMenuOculto((v) => {
+      try {
+        localStorage.setItem(CLAVE_MENU_OCULTO, v ? '0' : '1')
+      } catch {
+        /* sin almacenamiento: solo dura la sesión */
+      }
+      return !v
+    })
   const mainRef = useRef<HTMLElement>(null)
   const asideRef = useRef<HTMLElement>(null)
   useRouteFocus(mainRef)
@@ -53,12 +72,20 @@ export function AppLayout() {
   )
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${menuOculto ? styles.shellMenuOculto : ''}`}>
       <a href="#contenido" className="ds-skip-link" onClick={(e) => (e.preventDefault(), mainRef.current?.focus())}>
         Saltar al contenido
       </a>
       <header className={`${styles.header} ds-no-print`} data-no-imprimir>
         <IconButton icon="menu" label="Abrir menú de navegación" className={styles.menuBtn} onClick={() => setDrawerAbierto(true)} aria-expanded={drawerAbierto} />
+        <IconButton
+          icon={menuOculto ? 'menu' : 'menu_open'}
+          label={menuOculto ? 'Mostrar menú lateral' : 'Ocultar menú lateral'}
+          className={styles.colapsarBtn}
+          onClick={alternarMenu}
+          aria-expanded={!menuOculto}
+          aria-controls="menu-lateral"
+        />
         <Link to="/" className={styles.brand}>
           <span className={styles.monograma} aria-hidden>
             <Icon name="account_balance" />
@@ -119,7 +146,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <aside ref={asideRef} className={`${styles.aside} ds-no-print`} data-no-imprimir>
+      <aside ref={asideRef} id="menu-lateral" className={`${styles.aside} ds-no-print`} data-no-imprimir hidden={menuOculto}>
         {nav()}
         <AvisoDemostracion />
       </aside>

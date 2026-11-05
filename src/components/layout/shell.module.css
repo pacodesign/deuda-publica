@@ -20,6 +20,14 @@
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 .menuBtn { display: none !important; }
+/* Ocultar / mostrar la barra lateral en escritorio. */
+.colapsarBtn { display: inline-flex !important; }
+@media (min-width: 1024px) {
+  .shellMenuOculto { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'header' 'main'; }
+  .shellMenuOculto .aside { display: none; }
+  .shellMenuOculto .main { padding-inline-start: var(--ds-layout-margin-expanded); }
+  .shellMenuOculto .contenido { margin-inline: auto; }
+}
 .brand {
   display: inline-flex;
   align-items: center;
@@ -133,6 +141,7 @@
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'header' 'main'; }
   .aside { display: none; }
   .menuBtn { display: inline-flex !important; }
+  .colapsarBtn { display: none !important; }
   .main { padding-inline: var(--ds-layout-margin-medium); }
 }
 /* Tabletas (600–899px): la etiqueta del corte no cabe junto a reportes y usuario (desbordaba 9px a 768px).

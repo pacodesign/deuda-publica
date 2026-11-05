@@ -148,7 +148,10 @@ export default function Inicio() {
           ...c,
           render: (r) => (
             <span className="flex flex-col items-start gap-0.5">
-              {c.render(r)}
+              {/* Enlace propio en lugar de fila clicable: evita controles anidados con «Ver detalle». */}
+              <Link to={conPeriodo(`/deuda/${r.credito.id}`, periodoActual)} className="min-w-[8rem] font-semibold text-primary underline-offset-2 hover:underline">
+                {c.render(r)}
+              </Link>
               <VerDetalle href={conPeriodo(`/deuda/${r.credito.id}`, periodoActual)} de={r.credito.nombre} />
             </span>
           ),
@@ -458,8 +461,6 @@ export default function Inicio() {
                         columns={columnasInicio}
                         rows={filasCreditos}
                         rowKey={(r) => r.credito.id}
-                        rowLabel="abrir expediente del crédito"
-                        onRowClick={(r) => navigate(conPeriodo(`/deuda/${r.credito.id}`, periodoActual))}
                         orden={ordenCreditos}
                         onOrdenChange={setOrdenCreditos}
                       />
