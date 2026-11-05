@@ -43,3 +43,14 @@ test('MENU-02 · en móvil se usa el menú desplegable, no el botón de ocultar 
   await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Abrir menú de navegación' })).toBeVisible()
 })
+
+test('MENU-04 · el menú de secciones se esconde al bajar y reaparece al subir', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Secciones' })
+  await expect(nav).toHaveCSS('opacity', '1')
+  await page.mouse.wheel(0, 700)
+  await expect(nav).toHaveCSS('opacity', '0')
+  await page.mouse.wheel(0, -250)
+  await expect(nav).toHaveCSS('opacity', '1')
+})

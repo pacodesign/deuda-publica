@@ -3,6 +3,21 @@
   /* Franja transparente bajo la barra superior: la cápsula flota sobre el contenido. */
   padding: var(--ds-space-3) var(--ds-layout-margin-expanded) 0;
   pointer-events: none;
+  position: relative;
+  z-index: -1; /* al esconderse pasa por detrás de la barra superior */
+  transition:
+    transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized),
+    opacity var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized);
+}
+/* Escondida: sube hacia la barra superior y se desvanece; al reaparecer baja a su lugar. */
+.oculta {
+  transform: translateY(calc(-100% - var(--ds-space-2)));
+  opacity: 0;
+}
+.oculta .lista { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nav { transition: opacity var(--md-sys-motion-duration-short2) linear; }
+  .oculta { transform: none; }
 }
 .lista {
   pointer-events: auto;

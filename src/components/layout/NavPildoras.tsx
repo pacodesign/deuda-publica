@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, Popover } from '@ds/index'
 import { GRUPOS_NAV, type GrupoNav } from '@/navegacion/mapa'
@@ -19,8 +19,17 @@ const SECCIONES: { grupo: string; etiqueta: string }[] = [
  * está oculto). Secciones de un solo destino son enlaces; las de varios abren un menú desplegable.
  */
 export function NavPildoras({ activo }: { activo: string | undefined }) {
+  const oculta = useOcultarAlBajar()
+  const ref = useRef<HTMLElement>(null)
+  // Con el foco o un desplegable abierto dentro del menú, no se esconde.
+  const conFoco = () => !!ref.current?.contains(document.activeElement)
   return (
-    <nav aria-label="Secciones" className={`${styles.nav} ds-no-print`} data-no-imprimir>
+    <nav
+      ref={ref}
+      aria-label="Secciones"
+      className={`${styles.nav} ${oculta && !conFoco() ? styles.oculta : ''} ds-no-print`}
+      data-no-imprimir
+    >
       <ul className={styles.lista}>
         {SECCIONES.map((s) => {
           const grupo = GRUPOS_NAV.find((g) => g.id === s.grupo)
@@ -41,6 +50,36 @@ export function NavPildoras({ activo }: { activo: string | undefined }) {
       </ul>
     </nav>
   )
+}
+
+/** Margen de scroll desde arriba en el que el menú siempre se muestra, y umbral para ignorar temblores. */
+const ZONA_SUPERIOR = 80
+const UMBRAL = 6
+
+/** Al bajar se esconde (sube hacia la barra); al subir, o cerca del inicio, reaparece (baja). */
+function useOcultarAlBajar() {
+  const [oculta, setOculta] = useState(false)
+  useEffect(() => {
+    let ultimo = window.scrollY
+    let frame = 0
+    const alDesplazar = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY
+        if (y <= ZONA_SUPERIOR) setOculta(false)
+        else if (y > ultimo + UMBRAL) setOculta(true)
+        else if (y < ultimo - UMBRAL) setOculta(false)
+        else return
+        ultimo = y
+      })
+    }
+    window.addEventListener('scroll', alDesplazar, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', alDesplazar)
+    }
+  }, [])
+  return oculta
 }
 
 function PildoraDesplegable({ grupo, etiqueta, activo, esActivo }: { grupo: GrupoNav; etiqueta: string; activo: string | undefined; esActivo: boolean }) {
