@@ -210,6 +210,15 @@ export default function Inicio() {
 
   return (
     <div className="flex flex-col gap-8">
+      {/* Saludo de bienvenida: es el h1 de la página. */}
+      <header className="flex flex-col gap-2 pt-2">
+        <Text variant="display-small" as="h1" className={styles.saludo}>
+          Hola, Julia
+        </Text>
+        <Text variant="title-medium" as="p" color="on-surface-variant">
+          Este es el estado de la Deuda Pública para el Estado de Campeche
+        </Text>
+      </header>
       {/* Contexto: periodo consultado y estado de los datos. */}
       <Tile as="section" aria-label="Periodo de consulta">
         <PeriodoSelector />

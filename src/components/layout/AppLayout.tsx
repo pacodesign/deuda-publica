@@ -139,10 +139,8 @@ export function AppLayout() {
         {/* La entrada se reinicia por página, no al cambiar filtros o periodo en la URL. */}
         <div key={pathname} className={styles.contenido}>
           {pathname === '/' ? (
-            // Inicio: sin título visible, universo ni periodo (la página ya los muestra en su contenido). El h1 queda para lectores de pantalla.
-            <Text variant="headline-small" as="h1" className="ds-visually-hidden">
-              {titulo}
-            </Text>
+            // Inicio: sin migas, título, universo ni periodo; la página muestra su propio saludo como h1.
+            null
           ) : (
             <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
               {ruta.length > 0 && <Breadcrumbs items={ruta} className={styles.migas} />}

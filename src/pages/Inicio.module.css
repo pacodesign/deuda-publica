@@ -147,3 +147,13 @@
 @media (max-width: 399px) {
   .selectorDistribucion [class*='icon'] { display: none; }
 }
+
+/* Saludo: grande pero ligero, para que se lea limpio. */
+.saludo {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--md-sys-color-on-surface);
+}
+@media (max-width: 599px) {
+  .saludo { font-size: 2.25rem; line-height: 2.75rem; }
+}
