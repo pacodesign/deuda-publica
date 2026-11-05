@@ -30,7 +30,9 @@ test('Créditos: tarjetas por omisión, agrupadas por tipo de banca, y tabla com
   await expect(card.locator('table')).toBeVisible()
   await card.getByText('Tarjetas', { exact: true }).click()
   await expect(page).not.toHaveURL(/presentacion=/)
-  await banobras.getByRole('link', { name: 'Banobras — Bono cupón cero' }).click()
+  await expect(banobras.getByRole('link', { name: 'Banobras — Bono cupón cero', exact: true })).toBeVisible()
+  // Toda la tarjeta es clicable: un clic en el cuerpo (fuera del nombre) abre el expediente.
+  await banobras.click({ position: { x: 24, y: 140 } })
   await expect(page).toHaveURL(/#\/deuda\/[^/?]+/)
 })
 
