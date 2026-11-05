@@ -99,6 +99,14 @@ export default function ExpedienteDemo() {
       <MarcaDemo />
       <AvisoAlmacen estado={estado} />
 
+      {!version && !soloLectura && (
+        <InlineNotice tone="info" title="Contrato DEMO sin confirmar">
+          Puedes terminar la configuración aquí o retomarla en el alta guiada, etapa por etapa.{' '}
+          <Button variant="text" size="small" trailingIcon="arrow_forward" href={`/deuda/demo/nuevo?credito=${encodeURIComponent(credito.id)}`}>
+            Continuar el alta paso a paso
+          </Button>
+        </InlineNotice>
+      )}
       <Tile as="section" variant="tonal" title="Estado de configuración" icon="checklist" aria-label="Estado de configuración">
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <li><EstadoPaso ok texto="Datos generales registrados" /></li>
@@ -206,7 +214,7 @@ export default function ExpedienteDemo() {
 
 // ---------------------------------------------------------------------------------------------------------
 
-function ListaProblemas({ problemas }: { problemas: ProblemaConfiguracion[] }) {
+export function ListaProblemas({ problemas }: { problemas: ProblemaConfiguracion[] }) {
   if (!problemas.length) return <InlineNotice tone="success">Configuración completa: se puede confirmar como versión contractual DEMO.</InlineNotice>
   const donde: Record<ProblemaConfiguracion['seccion'], string> = { condiciones: 'Condiciones financieras', sobretasas: 'Sobretasas', disposiciones: 'Disposiciones', calendario: 'Calendario' }
   return (
@@ -365,7 +373,7 @@ function EditorContrato({ credito, estado, anterior, inicial, base, tieneBorrado
                       size="small"
                       icon="calendar_month"
                       onClick={() => setDisposicion(d.clave, (x) => ({ ...x, periodos: generarPeriodos(x.inicioCalendario, x.diaCorte, x.numeroPeriodos) }))}
-                      aria-label={`Generar calendario DEMO de ${d.clave}`}
+                      aria-label={`${d.periodos ? 'Regenerar' : 'Generar'} calendario DEMO de ${d.clave}`}
                     >
                       {d.periodos ? 'Regenerar calendario DEMO' : 'Generar calendario DEMO'}
                     </Button>
@@ -464,7 +472,7 @@ function EditorContrato({ credito, estado, anterior, inicial, base, tieneBorrado
   )
 }
 
-function TablaSobretasas({ tramos, alQuitar }: { tramos: ConfiguracionDemo['condiciones']['sobretasas']; alQuitar?: (id: string) => void }) {
+export function TablaSobretasas({ tramos, alQuitar }: { tramos: ConfiguracionDemo['condiciones']['sobretasas']; alQuitar?: (id: string) => void }) {
   if (!tramos.length) return <InlineNotice tone="warning">Sin sobretasas: registra al menos la sobretasa inicial del contrato DEMO con su fecha de vigencia.</InlineNotice>
   return (
     <div {...desplazable('Sobretasas y vigencias')}>
@@ -504,7 +512,7 @@ function TablaSobretasas({ tramos, alQuitar }: { tramos: ConfiguracionDemo['cond
 }
 
 /** Calendario de una disposición: fechas, días, tasa aplicable y amortización prevista. */
-function TablaCalendario({ cfg, d, tasas, editable, alCambiarReferencia }: {
+export function TablaCalendario({ cfg, d, tasas, editable, alCambiarReferencia }: {
   cfg: ConfiguracionDemo
   d: DisposicionDemo
   tasas: EstadoSimulacion['tasas']

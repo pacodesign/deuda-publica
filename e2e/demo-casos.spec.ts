@@ -4,7 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { PRIMERA, rutaOperacion } from './ayudas'
-import { CLAVE_HISTORIAL_SIMULACION, CLAVE_SIMULACION, ID, crearCreditoPorFormulario, crudo, operarMensualidad, registrarSolicitud, seccion } from './ayudas-demo'
+import { CLAVE_HISTORIAL_SIMULACION, CLAVE_SIMULACION, ID, configurarContrato, continuar, crearCreditoPorFormulario, crudo, operarMensualidad, registrarDisposicion, registrarSolicitud, seccion } from './ayudas-demo'
 
 async function cargarEscenario(page: Page, cual: '001' | '002') {
   await page.goto('/#/deuda/demo/nuevo')
@@ -106,15 +106,7 @@ test('E2E-26 · aislamiento documental/demo: Banamex 120 y bx-120 no cambian; lo
 
 test('E2E-27 · sin TIIE: el cálculo se bloquea con el mensaje y la acción «Configurar TIIE»', async ({ page }) => {
   await crearCreditoPorFormulario(page)
-  await page.getByLabel('Sobretasa (puntos porcentuales)').fill('0.75')
-  await page.getByLabel('Vigente desde').fill('2026-01-15')
-  await page.getByLabel('Motivo o referencia').fill('Contrato DEMO')
-  await page.getByRole('button', { name: 'Agregar sobretasa' }).click()
-  await page.getByLabel('Fecha de disposición').fill('2026-01-26')
-  await page.getByLabel('Monto dispuesto (MXN)').fill('12000000.00')
-  await page.getByRole('button', { name: 'Agregar disposición' }).click()
-  await page.getByRole('button', { name: 'Generar calendario DEMO de D1' }).click()
-  await page.getByRole('button', { name: 'Confirmar contrato DEMO v1' }).click()
+  await configurarContrato(page, { ajustarReferencia: false })
   await operacion(page, '2026-03')
   await expect(page.getByText('No es posible calcular marzo 2026: falta la TIIE simulada correspondiente a la fecha de referencia 25 de febrero de 2026.')).toBeVisible()
   await page.getByRole('link', { name: 'Configurar TIIE' }).click()
@@ -124,14 +116,12 @@ test('E2E-27 · sin TIIE: el cálculo se bloquea con el mensaje y la acción «C
   await expect(page.getByRole('alert').getByText(/falta aplicar la amortización simulada de febrero 2026/)).toBeVisible()
 })
 
-test('E2E-28 · sin calendario: no se confirma el contrato y la operación lo explica', async ({ page }) => {
+test('E2E-28 · sin calendario: el alta no avanza ni se confirma el contrato, y la operación lo explica', async ({ page }) => {
   await crearCreditoPorFormulario(page)
-  await page.getByLabel('Fecha de disposición').fill('2026-01-26')
-  await page.getByLabel('Monto dispuesto (MXN)').fill('12000000.00')
-  await page.getByRole('button', { name: 'Agregar disposición' }).click()
-  await expect(page.getByText('Disposición D1: falta generar el calendario DEMO.')).toBeVisible()
-  await page.getByRole('button', { name: 'Confirmar contrato DEMO v1' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'La configuración está incompleta' })).toBeVisible()
+  await registrarDisposicion(page, { calendario: false })
+  await continuar(page)
+  await expect(page.getByRole('status').filter({ hasText: 'Disposición D1: falta generar el calendario DEMO.' })).toBeVisible()
+  await expect(page.getByText('Paso 4 de 7 · Disposiciones y calendario')).toBeVisible()
   await operacion(page, '2026-02')
   await expect(page.getByText('El crédito DEMO no tiene un contrato configurado.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Configurar condiciones' })).toBeVisible()
@@ -156,6 +146,6 @@ test('E2E-29/30 · almacenamiento dañado: solo lectura, sin sobrescribir; recar
   await page.evaluate((k) => localStorage.setItem(k, '{roto'), CLAVE_SIMULACION)
   await page.goto('/#/deuda/demo/nuevo')
   await expect(page.getByText('Simulación en solo lectura')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Crear crédito DEMO' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled()
   expect(await page.evaluate((k) => localStorage.getItem(k), CLAVE_SIMULACION)).toBe('{roto')
 })

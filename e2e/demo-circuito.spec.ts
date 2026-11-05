@@ -19,7 +19,7 @@ test('E2E-31 · journey completo de tres meses sin Excel (E2E-01 a E2E-20)', asy
 
   // E2E-01 · alta.
   await crearCreditoPorFormulario(page)
-  await expect(page.getByText('Borrador de configuración').first()).toBeVisible()
+  await expect(page.getByText('Paso 4 de 7 · Disposiciones y calendario')).toBeVisible()
   // E2E-02/03/04 · expediente, regla, calendario.
   await configurarContrato(page)
   const cal = page.locator('table:has(caption:text("Calendario DEMO de la disposición D1"))')
