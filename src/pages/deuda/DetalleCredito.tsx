@@ -188,36 +188,36 @@ export default function DetalleCredito() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
       <NavCreditos actual={credito.id} corte={corte} periodo={serializarPeriodo(periodo)} />
     <div className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <Button variant="text" size="small" icon={NIVELES.banco.icono} href={hrefExplorador(credito.acreedor)} className="-ml-3 self-start">
-            {`Banco: ${credito.acreedor}`}
-          </Button>
-          <Text variant="headline-medium" as="h2" className="flex items-center gap-2">
-            <Icon name={NIVELES.credito.icono} className="text-primary" />
-            {credito.nombre}
-          </Text>
-          <Text variant="body-small" color="on-surface-variant">
-            Crédito · {credito.srpu} · {credito.categoria}
-          </Text>
+      {/* Encabezado del crédito, secciones del expediente y filtros de consulta en un mismo contenedor. */}
+      <Tile as="section" aria-label="Crédito, secciones del expediente y periodo de consulta">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-outline-variant pb-4">
+          <div className="flex flex-col gap-1">
+            <Button variant="text" size="small" icon={NIVELES.banco.icono} href={hrefExplorador(credito.acreedor)} className="-ml-3 self-start">
+              {`Banco: ${credito.acreedor}`}
+            </Button>
+            <Text variant="headline-medium" as="h2" className="flex items-center gap-2">
+              <Icon name={NIVELES.credito.icono} className="text-primary" />
+              {credito.nombre}
+            </Text>
+            <Text variant="body-small" color="on-surface-variant">
+              Crédito · {credito.srpu} · {credito.categoria}
+            </Text>
+          </div>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
+            <Button variant="tonal" size="small" icon="event_repeat" href={hrefOperacionMensual(credito.id, operacionRecordada(credito.id))}>
+              Operación mensual
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              icon="query_stats"
+              href={`/pagos?consulta=Pagos&agrupar=${encodeURIComponent('Crédito')}&resaltar=${encodeURIComponent(credito.nombre)}`}
+            >
+              Pagos de este crédito en el periodo
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          {alCorte && <EstatusBadge estatus={alCorte.estatus} />}
-          <Button variant="tonal" size="small" icon="event_repeat" href={hrefOperacionMensual(credito.id, operacionRecordada(credito.id))}>
-            Operación mensual
-          </Button>
-          <Button
-            variant="outlined"
-            size="small"
-            icon="query_stats"
-            href={`/pagos?consulta=Pagos&agrupar=${encodeURIComponent('Crédito')}&resaltar=${encodeURIComponent(credito.nombre)}`}
-          >
-            Pagos de este crédito en el periodo
-          </Button>
-        </div>
-      </div>
-
-      <Tile as="section" aria-label="Periodo de consulta y secciones del expediente">
         <nav aria-label="Secciones del crédito" className="flex flex-wrap gap-2">
           {SECCIONES_PAGINA.map((s) => (
             <Chip key={s.id} label={s.label} icon={s.icon} onClick={() => irASeccion(s.id)} />
