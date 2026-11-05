@@ -264,7 +264,7 @@ export default function Inicio() {
                   {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)} · no se suma entre periodos
                 </Text>
                 <Text variant="body-medium" className={styles.contextoHeroe} as="div">
-                  {resumen.creditosActivos ?? 0} créditos vigentes o próximos a vencer
+                  <strong className="font-bold">{resumen.creditosActivos ?? 0} créditos</strong> vigentes o próximos a vencer
                   {compararAnioAnterior && (
                     <>
                       {' · '}
