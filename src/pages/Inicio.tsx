@@ -12,7 +12,7 @@ import { useAppState } from '@/context/AppStateContext'
 import { CORTES, CREDITOS, resumenPeriodo, composicionPorCategoria, composicionAcreedorConCreditos, evolucionSaldoTotal, saldoCreditoEnCorte, estatusCreditoEnCorte } from '@/data'
 import { DataTable, ordenarFilas, type Column, type OrdenTabla } from '@/components/ui/Table'
 import { TarjetaCredito } from '@/components/deuda/TarjetaCredito'
-import { columnasCreditosDeuda, type FilaCredito } from '@/components/deuda/columnasCreditos'
+import { columnasCreditosDeuda, dispuestoAlCorte, porcentajePagado, type FilaCredito } from '@/components/deuda/columnasCreditos'
 import { formatCurrency } from '@/utils/format'
 import { addMonths, monthLabel, monthShortLabel } from '@/utils/dates'
 import { PanelTrazabilidad } from '@/components/trazabilidad/PanelTrazabilidad'
@@ -137,8 +137,8 @@ export default function Inicio() {
     return CREDITOS.map((credito) => ({ credito, saldo: saldoCreditoEnCorte(credito, corteSaldo), estatus: estatusCreditoEnCorte(credito, corteSaldo), porcentaje: pct.get(credito.id) ?? 0 })).filter((f) => f.saldo > 0)
   }, [corteSaldo, porCredito])
   const [ordenCreditos, setOrdenCreditos] = useState<OrdenTabla>({ columnId: 'saldo', direction: 'desc' })
-  // Presentación de la vista Créditos: tabla (por omisión) o tarjetas (?presentacion=tarjetas). Mismos datos y orden.
-  const presentacion: 'tabla' | 'tarjetas' = searchParams.get('presentacion') === 'tarjetas' ? 'tarjetas' : 'tabla'
+  // Presentación de la vista Créditos: tarjetas (por omisión) o tabla (?presentacion=tabla). Mismos datos y orden.
+  const presentacion: 'tabla' | 'tarjetas' = searchParams.get('presentacion') === 'tabla' ? 'tabla' : 'tarjetas'
   const columnasInicio = useMemo((): Column<FilaCredito & { porcentaje: number }>[] => {
     const base = columnasCreditosDeuda({ corte: corteSaldo }) as Column<FilaCredito & { porcentaje: number }>[]
     // «Ver detalle» bajo el nombre y el % del total bajo el saldo: mismas columnas que el explorador, sin ensancharlo.
@@ -172,6 +172,20 @@ export default function Inicio() {
       return c
     })
   }, [corteSaldo, periodoActual])
+  // Tarjetas agrupadas por tipo de banca: saldo del grupo, % del total y % pagado (1 − saldo / dispuesto al corte).
+  const gruposBanca = useMemo(() => {
+    if (!corteSaldo) return []
+    const ordenadas = ordenarFilas(filasCreditos, columnasInicio, ordenCreditos)
+    return (['Banca comercial', 'Banca de desarrollo'] as const)
+      .map((categoria) => {
+        const filas = ordenadas.filter((f) => f.credito.categoria === categoria)
+        const saldo = filas.reduce((t, f) => t + f.saldo, 0)
+        const dispuesto = filas.reduce((t, f) => t + dispuestoAlCorte(f.credito, corteSaldo), 0)
+        const total = resumen.saldoAlCierre ?? 0
+        return { categoria, filas, saldo, porcentajeTotal: total > 0 ? (saldo / total) * 100 : 0, pagado: porcentajePagado(saldo, dispuesto) }
+      })
+      .filter((g) => g.filas.length > 0)
+  }, [corteSaldo, filasCreditos, columnasInicio, ordenCreditos, resumen.saldoAlCierre])
   const evolucion = useMemo(() => {
     if (!corteSaldo) return []
     const desde = addMonths(corteSaldo, -23)
@@ -382,7 +396,7 @@ export default function Inicio() {
                       value={presentacion}
                       onChange={(v) => setSearchParams((prev) => {
                         const next = new URLSearchParams(prev)
-                        if (v === 'tarjetas') next.set('presentacion', v)
+                        if (v === 'tabla') next.set('presentacion', v)
                         else next.delete('presentacion')
                         next.set('periodo', periodoActual)
                         return next
@@ -441,13 +455,43 @@ export default function Inicio() {
                     // Misma información por crédito que el explorador de la deuda (columnas compartidas) + % del total y «Ver detalle».
                     <div>
                       {presentacion === 'tarjetas' ? (
-                        <ul className="grid grid-cols-1 gap-3 px-0 pb-2 pt-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Créditos con saldo al corte">
-                          {ordenarFilas(filasCreditos, columnasInicio, ordenCreditos).map((f) => (
-                            <li key={f.credito.id} className="flex">
-                              <TarjetaCredito fila={f} corte={corteSaldo} porcentaje={f.porcentaje} href={conPeriodo(`/deuda/${f.credito.id}`, periodoActual)} />
-                            </li>
+                        <div className="flex flex-col gap-4 pb-2 pt-3">
+                          {gruposBanca.map((g) => (
+                            <section key={g.categoria} aria-labelledby={`grupo-${g.categoria.replace(/\s+/g, '-')}`} className={styles.grupoBanca}>
+                              <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+                                <div>
+                                  <Text variant="title-medium" as="h4" id={`grupo-${g.categoria.replace(/\s+/g, '-')}`}>
+                                    {g.categoria}
+                                  </Text>
+                                  <Text variant="body-small" color="on-surface-variant">
+                                    {g.filas.length} {g.filas.length === 1 ? 'crédito' : 'créditos'} con saldo
+                                  </Text>
+                                </div>
+                                <dl className="flex flex-wrap gap-x-6 gap-y-1">
+                                  <div>
+                                    <dt className="text-xs text-on-surface-variant">Saldo al cierre</dt>
+                                    <dd className="text-lg font-semibold tabular-nums">{formatCurrency(g.saldo)}</dd>
+                                  </div>
+                                  <div>
+                                    <dt className="text-xs text-on-surface-variant">Del total</dt>
+                                    <dd className="text-lg font-semibold tabular-nums">{pct(g.porcentajeTotal)}</dd>
+                                  </div>
+                                  <div>
+                                    <dt className="text-xs text-on-surface-variant">Pagado</dt>
+                                    <dd className="text-lg font-semibold tabular-nums">{g.pagado === null ? '—' : pct(g.pagado)}</dd>
+                                  </div>
+                                </dl>
+                              </header>
+                              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label={`Créditos de ${g.categoria.toLowerCase()}`}>
+                                {g.filas.map((f) => (
+                                  <li key={f.credito.id} className="flex">
+                                    <TarjetaCredito fila={f} corte={corteSaldo} porcentaje={f.porcentaje} href={conPeriodo(`/deuda/${f.credito.id}`, periodoActual)} />
+                                  </li>
+                                ))}
+                              </ul>
+                            </section>
                           ))}
-                        </ul>
+                        </div>
                       ) : (
                       <DataTable
                         caption="Créditos con saldo al corte"

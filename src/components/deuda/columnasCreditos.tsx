@@ -21,6 +21,20 @@ export interface FilaCredito {
 export const tasaAlCierre = (c: Credito, corte: string | null | undefined) => `${c.tasaReferenciaNombre} + ${formatPercent(corte ? sobretasaVigente(c.historialSobretasa, corte) : 0, 2)}`
 
 /** Disposiciones con importes en el prototipo frente a las registradas en el archivo fuente (no se inventan faltantes). */
+/** Capital dispuesto al corte: suma de lo dispuesto en las disposiciones hechas hasta ese mes. */
+export function dispuestoAlCorte(c: Credito, corte: string): number {
+  return c.disposiciones.filter((d) => d.fechaDisposicion.slice(0, 7) <= corte).reduce((s, d) => s + d.montoDispuesto, 0)
+}
+
+/**
+ * Porcentaje pagado: capital amortizado sobre el capital dispuesto al corte, 1 − saldo / dispuesto
+ * (0–100). Sin capital dispuesto devuelve null (dato faltante, no cero).
+ */
+export function porcentajePagado(saldo: number, dispuesto: number): number | null {
+  if (dispuesto <= 0) return null
+  return Math.min(100, Math.max(0, (1 - saldo / dispuesto) * 100))
+}
+
 export function disposicionesTexto(c: Credito): string {
   const registradas = disposicionesConRegistro(c).filas.length
   const conDatos = c.disposiciones.length
