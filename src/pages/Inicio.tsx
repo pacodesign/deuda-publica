@@ -248,9 +248,6 @@ export default function Inicio() {
                     </Text>
                     <FichaBoton fichaId="saldo-insoluto" className={styles.infoHeroe} presentacion="dialogo" />
                   </div>
-                  <Text variant="body-medium" className={styles.contextoHeroe}>
-                    {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)} · no se suma entre periodos
-                  </Text>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Tag label="Existencia al cierre" icon="inventory_2" className={styles.etiquetaHeroe} />
@@ -262,6 +259,10 @@ export default function Inicio() {
                 <ContadorMoneda valor={resumen.saldoAlCierre!} periodoEntrada={periodoEntrada} periodoActual={periodoActual} />
                 <span className={styles.unidad}>MXN</span>
               </p>
+              {/* Descripción de la cifra, justo debajo, como en las tarjetas de flujos. */}
+              <Text variant="body-small" as="div" className={styles.contextoHeroe}>
+                {resuelto.saldoEsCierreDelPeriodo ? 'Al cierre de' : 'Al último cierre disponible:'} {mesMin(corteSaldo!)} · no se suma entre periodos
+              </Text>
 
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                 <Text variant="body-medium" className={styles.contextoHeroe} as="div">
