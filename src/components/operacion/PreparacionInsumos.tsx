@@ -152,6 +152,34 @@ function DocumentoLocal({ archivo, setArchivo }: { archivo: DocumentoSeleccionad
  * Preparación de insumos de una disposición en un mes operativo (IT02). Montar con key
  * crédito|mes|disposición: cada combinación tiene su propio borrador y nunca se mezclan.
  */
+/**
+ * Contexto de solo lectura de la disposición en el mes: información base y periodo de intereses. Se
+ * muestra en la columna de contexto de la operación mensual, separado de la captura y el cálculo.
+ */
+export function ContextoInsumos({ insumos }: { insumos: InsumosDisposicion }) {
+  const mes = etiquetaMesOperativo(insumos.mes)
+  return (
+    <>
+      <Tile span={6} title="Información base" icon="folder_open" subtitle={`Disposición ${insumos.disposicion.numero} · solo lectura. «Archivo fuente» = encontrado en los Excel del área; no está validado por SAFIN`}>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          {insumos.base.map((c) => (
+            <CampoLectura key={c.id} c={c} />
+          ))}
+        </dl>
+      </Tile>
+
+      <Tile span={6} title="Periodo de intereses" icon="date_range" subtitle={`Fechas y tasa del Estado para el mes operativo ${mes}; no equivalen al mes calendario`}>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          {insumos.periodo.map((c) => (
+            <CampoLectura key={c.id} c={c} />
+          ))}
+        </dl>
+      </Tile>
+
+    </>
+  )
+}
+
 export function PreparacionInsumos({ insumos, credito }: { insumos: InsumosDisposicion; credito: string }) {
   const clave = claveBorrador(insumos.creditoId, insumos.mes, insumos.disposicion.clave)
   const inicial = useMemo(() => leerBorrador(clave), [clave])
@@ -185,22 +213,6 @@ export function PreparacionInsumos({ insumos, credito }: { insumos: InsumosDispo
 
   return (
     <>
-      <Tile span={6} title="Información base" icon="folder_open" subtitle={`Disposición ${insumos.disposicion.numero} · solo lectura. «Archivo fuente» = encontrado en los Excel del área; no está validado por SAFIN`}>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          {insumos.base.map((c) => (
-            <CampoLectura key={c.id} c={c} />
-          ))}
-        </dl>
-      </Tile>
-
-      <Tile span={6} title="Periodo de intereses" icon="date_range" subtitle={`Fechas y tasa del Estado para el mes operativo ${mes}; no equivalen al mes calendario`}>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          {insumos.periodo.map((c) => (
-            <CampoLectura key={c.id} c={c} />
-          ))}
-        </dl>
-      </Tile>
-
       <Tile span={8} spanMedium={6} title="Información del banco" icon="account_balance" subtitle={`Importes y datos comunicados por el banco para ${mes} · se guardan como borrador local`}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {principales.map((c) => (

@@ -1,3 +1,4 @@
+import { Desplazable } from '@/components/ui/Desplazable'
 import { useState, type ReactNode } from 'react'
 import { Button, Icon, Tag, Text, TextField, Tile } from '@ds/index'
 import { Expandible } from '@/components/ui/Expandible'
@@ -76,7 +77,7 @@ function TablaComparativo({
   notaCapitalEstado: string
 }) {
   return (
-    <div className="overflow-x-auto">
+    <Desplazable etiqueta="Comparativo Estado contra banco (desplazable)">
       <table className="w-full min-w-[34rem] border-collapse text-[13px]">
         <caption className="ds-visually-hidden">Comparativo Estado contra banco (diferencia = Estado − Banco)</caption>
         <thead>
@@ -104,7 +105,7 @@ function TablaComparativo({
           </tr>
         </tbody>
       </table>
-    </div>
+    </Desplazable>
   )
 }
 

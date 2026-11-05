@@ -1,3 +1,4 @@
+import { Desplazable } from '@/components/ui/Desplazable'
 import { Tag, Text, Tile } from '@ds/index'
 import { InlineNotice } from '@/components/ui/States'
 import type { Credito } from '@/types'
@@ -89,7 +90,7 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
             {lecturaCobertura('Capital solicitado por el banco (sin validación independiente)', totalOperacion.capitalBanco)}
           </Text>
         </div>
-        <div className="overflow-x-auto">
+        <Desplazable etiqueta="Consolidado de la operación (desplazable)">
           <table className="w-full min-w-[40rem] border-collapse text-[13px]">
             <caption className="ds-visually-hidden">Consolidado de la operación de {credito.nombre} en {etiquetaMes}</caption>
             <thead>
@@ -117,7 +118,7 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
               ))}
             </tbody>
           </table>
-        </div>
+        </Desplazable>
         <Text variant="body-small" color="on-surface-variant">
           Importes del banco: captura local (borrador), validados antes de sumarse; los de formato inválido se excluyen y se conservan en el
           borrador para corregirlos. La columna de capital no tiene validación independiente. No se suman disposiciones sin cálculo ni periodos
@@ -134,7 +135,7 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
           subtitle={`${identidad.nombre} · ${identidad.archivo} · ${etiquetaMes}`}
           actions={<Tag label="Referencia documental del Excel" icon="description" tone="info" />}
         >
-          <div className="overflow-x-auto">
+          <Desplazable etiqueta="Consolidado documental (desplazable)">
             <table className="w-full min-w-[44rem] border-collapse text-[13px]">
               <caption className="ds-visually-hidden">Consolidado documental de {identidad.nombre} en {etiquetaMes}</caption>
               <thead>
@@ -183,7 +184,7 @@ export function ConsolidadoCredito({ credito, filas, mes }: { credito: Credito; 
                 )}
               </tbody>
             </table>
-          </div>
+          </Desplazable>
           <Text variant="body-small" color="on-surface-variant">
             {lecturaCobertura('Capital solicitado por el banco', totalMotor.capitalBanco)} El capital del Estado en el archivo toma el del banco
             (columna F = Q): el capital no tiene validación independiente. Este consolidado no corresponde al crédito de demostración ni está

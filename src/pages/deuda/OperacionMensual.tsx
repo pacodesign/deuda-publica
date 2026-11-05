@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
-import { BentoGrid, Button, Chip, Icon, Tag, Text, Tile } from '@ds/index'
+import { Button, Chip, Icon, Tag, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
 import { DataTable, type Column } from '@/components/ui/Table'
 import { EmptyState, InlineNotice, SimulatedDataNotice } from '@/components/ui/States'
@@ -25,8 +25,9 @@ import { datosBaseDisposicion, esPendiente, insumosDisposicion } from '@/data/op
 import type { Credito } from '@/types'
 import { claveBorrador, leerBorrador } from '@/data/operacion/borrador'
 import { estadoCapturaBancaria } from '@/data/operacion/revision'
-import { PreparacionInsumos } from '@/components/operacion/PreparacionInsumos'
+import { ContextoInsumos, PreparacionInsumos } from '@/components/operacion/PreparacionInsumos'
 import { ConsolidadoCredito } from '@/components/operacion/ConsolidadoCredito'
+import styles from './OperacionMensual.module.css'
 
 /**
  * Operación mensual de un crédito (iteración 1: navegación). Fija el crédito, el periodo operativo y la
@@ -124,63 +125,77 @@ export default function OperacionMensual() {
         </InlineNotice>
       )}
 
-      <BentoGrid>
-        <PeriodoOperativo
-          key={mes ?? 'sin-periodo'}
-          anios={aniosOperativos(credito)}
-          mes={mes}
-          fueraDeVigencia={mes !== null && !dentroDeVigencia(credito, mes)}
-          onCambiar={(m) => actualizar({ [PARAM_MES]: m })}
-        />
+      {/* Dos columnas: a la izquierda el contexto (solo lectura) y a la derecha la operación del mes y sus resultados. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(19rem,5fr)_minmax(0,7fr)] lg:items-start">
+        <aside aria-label="Contexto del crédito (solo lectura)" className={styles.contexto} tabIndex={0}>
+          <p className={styles.eyebrow}>
+            <Icon name="visibility" size={18} /> Contexto · solo lectura
+          </p>
+          <Tile title="Contexto del financiamiento" icon={NIVELES.credito.icono}>
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+              <Dato k="Institución financiera">{credito.acreedor}</Dato>
+              <Dato k="Crédito">{credito.nombre}</Dato>
+              <Dato k="Referencia del financiamiento">
+                {credito.srpu}
+                <span className="block text-xs text-on-surface-variant">Dato de demostración del prototipo</span>
+              </Dato>
+              <Dato k="Disposiciones vinculadas">
+                {total === 0 ? 'Sin disposiciones registradas' : total}
+                {operativas.archivo && (
+                  <span className="block text-xs text-on-surface-variant">
+                    {operativas.filas.filter((f) => f.enArchivo).length} en {operativas.archivo} · {operativas.filas.filter((f) => f.disposicionId).length} con datos de
+                    demostración
+                  </span>
+                )}
+              </Dato>
+            </dl>
+          </Tile>
+          {mes && seleccionada ? (
+            <ContextoInsumos key={`${credito.id}|${mes}|${seleccionada.clave}`} insumos={insumosDisposicion(credito, mes, seleccionada)} />
+          ) : (
+            <Text variant="body-small" color="on-surface-variant" className="px-1">
+              {!mes ? 'Elige el periodo y una disposición para ver aquí su información base y el periodo de intereses.' : 'Elige una disposición para ver aquí su información base y el periodo de intereses.'}
+            </Text>
+          )}
+        </aside>
 
-        <Tile span={5} spanMedium={6} title="Contexto del financiamiento" icon={NIVELES.credito.icono}>
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-            <Dato k="Institución financiera">{credito.acreedor}</Dato>
-            <Dato k="Crédito">{credito.nombre}</Dato>
-            <Dato k="Referencia del financiamiento">
-              {credito.srpu}
-              <span className="block text-xs text-on-surface-variant">Dato de demostración del prototipo</span>
-            </Dato>
-            <Dato k="Disposiciones vinculadas">
-              {total === 0 ? 'Sin disposiciones registradas' : total}
-              {operativas.archivo && (
-                <span className="block text-xs text-on-surface-variant">
-                  {operativas.filas.filter((f) => f.enArchivo).length} en {operativas.archivo} · {operativas.filas.filter((f) => f.disposicionId).length} con datos de
-                  demostración
-                </span>
-              )}
-            </Dato>
-          </dl>
-        </Tile>
-
-        <DisposicionesCredito
-          credito={credito}
-          operativas={operativas}
-          mes={mes}
-          seleccionada={seleccionada}
-          hrefDetalle={hrefDetalle}
-          onSeleccionar={(clave) => actualizar({ [PARAM_DISPOSICION]: clave })}
-        />
-
-        {mes && !seleccionada && operativas.filas.length > 0 && <ConsolidadoCredito credito={credito} filas={operativas.filas} mes={mes} />}
-
-        {mes && seleccionada && (
-          <PreparacionInsumos key={`${credito.id}|${mes}|${seleccionada.clave}`} insumos={insumosDisposicion(credito, mes, seleccionada)} credito={credito.nombre} />
-        )}
-      </BentoGrid>
-
-      <InlineNotice
-        tone="info"
-        title={!mes ? 'Falta seleccionar el periodo' : !seleccionada ? 'Falta seleccionar una disposición' : 'Preparación de insumos'}
-      >
-        {!mes
-          ? 'Selecciona el mes y año para preparar los insumos de la operación mensual. '
-          : !seleccionada
-            ? `${credito.nombre} · ${etiquetaMesOperativo(mes)}: elige una disposición para revisar su información base y capturar lo que comunica el banco. `
-            : `${credito.nombre} · ${etiquetaMesOperativo(mes)} · Disposición ${seleccionada.numero}. `}
-        Los cálculos de esta vista son previsualizaciones: solo se ejecutan con regla verificada y fuentes suficientes, no se guardan ni
-        generan registros, y seleccionar un periodo no lo marca como revisado, registrado ni pagado.
-      </InlineNotice>
+        <section aria-label="Operación: captura, revisión y resultados" className="flex min-w-0 flex-col gap-6">
+          <p className={styles.eyebrow}>
+            <Icon name="edit_note" size={18} /> Operación del mes · captura, revisión y resultados
+          </p>
+          <PeriodoOperativo
+            key={mes ?? 'sin-periodo'}
+            anios={aniosOperativos(credito)}
+            mes={mes}
+            fueraDeVigencia={mes !== null && !dentroDeVigencia(credito, mes)}
+            onCambiar={(m) => actualizar({ [PARAM_MES]: m })}
+          />
+          <DisposicionesCredito
+            credito={credito}
+            operativas={operativas}
+            mes={mes}
+            seleccionada={seleccionada}
+            hrefDetalle={hrefDetalle}
+            onSeleccionar={(clave) => actualizar({ [PARAM_DISPOSICION]: clave })}
+          />
+          {mes && !seleccionada && operativas.filas.length > 0 && <ConsolidadoCredito credito={credito} filas={operativas.filas} mes={mes} />}
+          {mes && seleccionada && (
+            <PreparacionInsumos key={`${credito.id}|${mes}|${seleccionada.clave}`} insumos={insumosDisposicion(credito, mes, seleccionada)} credito={credito.nombre} />
+          )}
+        <InlineNotice
+          tone="info"
+          title={!mes ? 'Falta seleccionar el periodo' : !seleccionada ? 'Falta seleccionar una disposición' : 'Preparación de insumos'}
+        >
+          {!mes
+            ? 'Selecciona el mes y año para preparar los insumos de la operación mensual. '
+            : !seleccionada
+              ? `${credito.nombre} · ${etiquetaMesOperativo(mes)}: elige una disposición para revisar su información base y capturar lo que comunica el banco. `
+              : `${credito.nombre} · ${etiquetaMesOperativo(mes)} · Disposición ${seleccionada.numero}. `}
+          Los cálculos de esta vista son previsualizaciones: solo se ejecutan con regla verificada y fuentes suficientes, no se guardan ni
+          generan registros, y seleccionar un periodo no lo marca como revisado, registrado ni pagado.
+        </InlineNotice>
+        </section>
+      </div>
 
       <SimulatedDataNotice />
     </div>

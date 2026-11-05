@@ -1,0 +1,32 @@
+/* Operación mensual: columna de contexto (solo lectura) a la izquierda, fija al hacer scroll en escritorio. */
+.contexto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  min-width: 0;
+  outline: none;
+}
+.contexto > * { flex-shrink: 0; } /* con altura máxima, las tarjetas no se recortan: el panel se desplaza */
+.contexto:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 4px; border-radius: var(--ds-container-radius); }
+@media (min-width: 1024px) {
+  .contexto {
+    position: sticky;
+    top: calc(var(--altura-cabecera, 64px) + var(--ds-space-4));
+    max-height: calc(100dvh - var(--altura-cabecera, 64px) - var(--ds-space-8));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+/* Rótulo de cada columna: deja explícito qué es contexto y qué es operación. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0 var(--ds-space-1);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
