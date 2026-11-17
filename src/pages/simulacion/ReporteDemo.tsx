@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Button, Tag, Text, Tile } from '@ds/index'
 import { Select } from '@/components/ui/Select'
@@ -10,6 +10,7 @@ import { nombreMes, ultimaVersion } from '@/data/simulacion/operacion'
 import { LEYENDA_SIMULACION } from '@/data/simulacion/tipos'
 import { construirLibroSimulacion, descargarLibro, type MetadatosReporte } from '@/utils/excel'
 import { desplazable, AvisoAlmacen, MarcaDemo, diferencia, fechaCorta, hrefExpedienteDemo, hrefOperacionDemo, monto, td, th, useSimulacion } from './comun'
+import { notificarPrueba } from '@/pruebas/espacio'
 
 const generadoHoy = () => new Date().toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' })
 
@@ -29,6 +30,19 @@ export default function ReporteDemo() {
   const desde = meses.includes(params.get('desde') ?? '') ? params.get('desde')! : omision?.desde
   const hasta = meses.includes(params.get('hasta') ?? '') ? params.get('hasta')! : omision?.hasta
   const m = useMemo(() => (credito && desde && hasta && desde <= hasta ? construirReporteDemo(estado, historial, credito.id, desde, hasta) : null), [estado, historial, credito, desde, hasta])
+
+  // Modo de pruebas: consolidado DEMO construido, con su estado y excepciones (la interpretación va en Typeform).
+  useEffect(() => {
+    if (!m) return
+    notificarPrueba('reporte-demo-consultado', {
+      creditoId: m.credito.id,
+      desde: desde ?? null,
+      hasta: hasta ?? null,
+      estado: m.estado,
+      excepciones: m.excepciones.length,
+      desactualizadas: m.excepciones.filter((e) => e.tipo === 'historial-desactualizado' || e.tipo === 'proyeccion-desactualizada').length,
+    })
+  }, [m, desde, hasta])
 
   if (!credito)
     return <EmptyState title="Crédito DEMO no encontrado" description="No existe un crédito DEMO con ese identificador en este navegador." />

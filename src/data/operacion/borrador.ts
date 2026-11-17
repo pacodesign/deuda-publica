@@ -4,6 +4,7 @@
  * no guarda documentos, no genera pagos ni cortes. Sin almacenamiento, queda en la memoria del módulo.
  */
 import type { CampoBancario } from './insumos'
+import { claveAlmacen } from '@/pruebas/espacio'
 
 export type ValoresBancarios = Partial<Record<CampoBancario['id'], string>>
 
@@ -13,7 +14,7 @@ export interface BorradorInsumos {
   actualizado: string
 }
 
-const CLAVE = 'deuda-proto:operacion-mensual:borradores:v1'
+const CLAVE = claveAlmacen('deuda-proto:operacion-mensual:borradores:v1')
 let enMemoria: Record<string, BorradorInsumos> = {}
 
 export const claveBorrador = (creditoId: string, mes: string, disposicion: string) => `${creditoId}|${mes}|${disposicion}`

@@ -15,6 +15,7 @@ import { validarFecha, validarImporte } from '@/utils/insumos'
 import { calcularPeriodo, entradaSnapshot, evaluarPeriodo, eventoAplicacion, motivoNoAplicable, motivoNoReversible, nombreMes, type BloqueoSimulacion, type PeriodoEvaluado } from '@/data/simulacion/operacion'
 import { ETIQUETA_PLANTILLA, type SolicitudBancariaDemo } from '@/data/simulacion/tipos'
 import { desplazable, AvisoAlmacen, Dato, MarcaDemo, diferencia, documentoDe, fecha, fechaCorta, fechaLocal, hrefExpedienteDemo, hrefOperacionDemo, hrefReporteDemo, monto, td, th, useSimulacion } from './comun'
+import { notificarPrueba } from '@/pruebas/espacio'
 
 const DESTINO: Record<BloqueoSimulacion['donde']['destino'], string> = {
   'expediente-condiciones': 'condiciones',
@@ -151,7 +152,12 @@ export default function OperacionDemo() {
               <Tile as="section" aria-label="Cálculo y comparación" title="4. Cálculo del Estado y 5. Comparación con el banco" icon="calculate">
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <Button variant="filled" icon="calculate" onClick={() => setCalculo({ clave: claveCaso, resultado: calcularPeriodo(p)! })}>
+                    <Button variant="filled" icon="calculate" onClick={() => {
+                        const r = calcularPeriodo(p)!
+                        setCalculo({ clave: claveCaso, resultado: r })
+                        const cmp = compararIntereses(r.estado === 'calculado' ? r : null, p.bancoIntereses, true)
+                        notificarPrueba('calculo-ejecutado', { casoId: caso, estado: r.estado, comparacion: cmp.estado, diferencia: cmp.diferencia })
+                      }}>
                       Calcular intereses y capital
                     </Button>
                     <Text variant="body-small" color="on-surface-variant">

@@ -13,6 +13,8 @@ import { HistorialRevisiones, type DocumentoSeleccionado } from './HistorialRevi
 import type { Comparacion, ContextoCalculo, InsumoBancario, InsumoFinanciero, Requisito, ResultadoCalculo } from '@/data/operacion/calculo/tipos'
 import { etiquetaMesOperativo } from '@/navegacion/operacionMensual'
 import { etiquetaFecha, formatearDiferencia, formatearImporte, importeMXN, validarImporte } from '@/utils/insumos'
+import { casoIdDe } from '@/data/operacion/historial/tipos'
+import { notificarPrueba } from '@/pruebas/espacio'
 
 /** Importe del banco para mostrar: solo se formatea si es válido; lo demás se nombra, no se convierte. */
 export function mostrarImporteBanco(texto: string | null | undefined): string {
@@ -173,7 +175,12 @@ function EjecucionIntereses({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant={calculado ? 'outlined' : 'filled'} size="small" icon="calculate" onClick={() => setResultado(calcularIntereses(contexto))}>
+        <Button variant={calculado ? 'outlined' : 'filled'} size="small" icon="calculate" onClick={() => {
+            const r = calcularIntereses(contexto)
+            setResultado(r)
+            const cmp = compararIntereses(r.estado === 'calculado' ? r : null, banco, true)
+            notificarPrueba('calculo-ejecutado', { casoId: casoIdDe(contextoFinanciero(contexto)), estado: r.estado, comparacion: cmp.estado, diferencia: cmp.diferencia })
+          }}>
           {resultado && !vigente ? 'Volver a calcular intereses' : calculado ? 'Recalcular intereses' : 'Calcular intereses'}
         </Button>
         {resultado && !vigente && (

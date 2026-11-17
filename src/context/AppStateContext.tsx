@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { CORTE_ACTUAL } from '@/data'
 import { parsePeriodo, periodoMes, serializarPeriodo, type Periodo } from '@/utils/periodos'
 import { FIRMANTES_INICIALES, type Firmante } from '@/data/reportes/plantilla'
+import { claveAlmacen } from '@/pruebas/espacio'
 
 interface AppStateValue {
   usuario: { nombre: string; rol: string }
@@ -25,7 +26,7 @@ interface AppStateValue {
   setFirmantes: (f: Firmante[]) => void
 }
 
-const CLAVE_FIRMANTES = 'deuda-proto:reportes:firmantes:v1'
+const CLAVE_FIRMANTES = claveAlmacen('deuda-proto:reportes:firmantes:v1')
 
 function cargarFirmantes(): Firmante[] {
   try {

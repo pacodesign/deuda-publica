@@ -28,6 +28,7 @@ import { estadoCapturaBancaria } from '@/data/operacion/revision'
 import { ContextoInsumos, PreparacionInsumos } from '@/components/operacion/PreparacionInsumos'
 import { ConsolidadoCredito } from '@/components/operacion/ConsolidadoCredito'
 import styles from './OperacionMensual.module.css'
+import { notificarPrueba } from '@/pruebas/espacio'
 
 /**
  * Operación mensual de un crédito (iteración 1: navegación). Fija el crédito, el periodo operativo y la
@@ -67,6 +68,11 @@ export default function OperacionMensual() {
 
   useEffect(() => {
     if (credito) recordarOperacion(credito.id, mes, seleccionada?.clave ?? null)
+  }, [credito, mes, seleccionada])
+
+  // Modo de pruebas: contexto de operación efectivamente resuelto (crédito · mes · disposición válidos).
+  useEffect(() => {
+    if (credito) notificarPrueba('contexto-operacion', { creditoId: credito.id, mes, disposicion: seleccionada?.clave ?? null })
   }, [credito, mes, seleccionada])
 
   function actualizar(cambios: Partial<Record<typeof PARAM_MES | typeof PARAM_DISPOSICION, string | null>>) {

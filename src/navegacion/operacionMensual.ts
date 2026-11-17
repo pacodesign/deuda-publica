@@ -10,6 +10,7 @@
 import { disposicionesConRegistro } from '@/data'
 import { estadoCorrespondencia, type EstadoCorrespondencia } from '@/data/operacion/correspondencia'
 import type { Credito } from '@/types'
+import { claveAlmacen } from '@/pruebas/espacio'
 
 export const PARAM_MES = 'mes'
 export const PARAM_DISPOSICION = 'disposicion'
@@ -94,7 +95,7 @@ export function hrefOperacionMensual(creditoId: string, contexto: { mes?: string
  * Último contexto usado por crédito (solo esta pestaña), para que "Operación mensual" desde el detalle
  * regrese al mismo periodo y disposición. Sin almacenamiento, queda en la memoria del módulo.
  */
-const CLAVE = 'deuda-proto:operacion-mensual'
+const CLAVE = claveAlmacen('deuda-proto:operacion-mensual')
 let enMemoria: Record<string, { mes: string | null; disposicion: string | null }> = {}
 
 function leer(): typeof enMemoria {

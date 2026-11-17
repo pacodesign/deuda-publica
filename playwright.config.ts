@@ -25,5 +25,7 @@ export default defineConfig({
     url: 'http://localhost:4173',
     reuseExistingServer: false,
     timeout: 60_000,
+    // Destino de retorno autorizado para las pruebas del modo de usabilidad (Typeform interceptado en la prueba).
+    env: { VITE_PRUEBAS_RETORNOS: '{"cuestionario":"https://form.typeform.com/to/PRUEBA"}' },
   },
 })

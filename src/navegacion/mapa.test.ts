@@ -8,9 +8,12 @@ const NOMBRES: ResolutorNombres = {
   reporte: (id) => (id === 'formato-02' ? 'Formato 02' : undefined),
 }
 
-/** Rutas declaradas en App.tsx, con un ejemplo concreto para cada parámetro. */
+/**
+ * Rutas declaradas en App.tsx, con un ejemplo concreto para cada parámetro. Se excluye /pruebas/*: el modo de
+ * pruebas de usabilidad es una pantalla aparte (sin menú ni migas) y solo existe con control explícito.
+ */
 function rutasDeLaApp(): string[] {
-  return [...app.matchAll(/path="([^"]+)"/g)].map((m) =>
+  return [...app.matchAll(/path="([^"]+)"/g)].filter((m) => m[1] !== '/pruebas/*').map((m) =>
     m[1].replace(':creditoId', 'bbva-806').replace(':disposicionId', 'd1').replace(':reporteId', 'formato-02').replace(':id', 'composicion-banca').replace(':demoId', 'DEMO-CRED-001'),
   )
 }

@@ -27,6 +27,7 @@ import { AvisoAlmacen, Dato, MarcaDemo, documentoDe, fecha, fechaCorta, hrefExpe
 import { ListaProblemas, TablaCalendario, TablaSobretasas } from './ExpedienteDemo'
 import styles from './NuevoCreditoDemo.module.css'
 import { marcarTemporal } from '@/data/simulacion/temporales'
+import { claveAlmacen } from '@/pruebas/espacio'
 
 /** Etapas del alta guiada de un crédito DEMO. */
 const PASOS = [
@@ -44,8 +45,8 @@ const CAMPOS_PASO_1 = ['id', 'nombre', 'acreedor', 'tipoFinanciamiento', 'moneda
 const CAMPOS_PASO_2 = ['fechaContratacion', 'fechaVencimiento', 'montoContratado', 'fechaPrimeraDisposicion', 'numeroDisposiciones'] as const
 
 /** Antes de crear el crédito (pasos 1–3) el avance vive en esta sesión del navegador. */
-const CLAVE_ALTA = 'deuda-proto:asistente-alta:v1'
-const claveAvance = (id: string) => `deuda-proto:asistente-avance:${id}`
+const CLAVE_ALTA = claveAlmacen('deuda-proto:asistente-alta:v1')
+const claveAvance = (id: string) => claveAlmacen(`deuda-proto:asistente-avance:${id}`)
 const leer = <T,>(k: string): T | null => {
   try {
     const v = sessionStorage.getItem(k)

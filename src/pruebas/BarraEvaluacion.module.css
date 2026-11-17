@@ -1,0 +1,39 @@
+/* Barra discreta del modo de evaluación: abajo a la derecha, compacta, sin tapar el selector flotante central. */
+.barra {
+  position: fixed;
+  right: var(--md-sys-spacing-4, 16px);
+  bottom: var(--md-sys-spacing-4, 16px);
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-sys-spacing-2, 8px);
+  max-width: calc(100vw - 32px);
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-3, 0 4px 12px rgb(0 0 0 / 0.18));
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+@media (max-width: 599px) {
+  .barra {
+    left: 16px;
+    right: 16px;
+    border-radius: 20px;
+    justify-content: space-between;
+  }
+}
+
+@media print {
+  .barra {
+    display: none;
+  }
+}

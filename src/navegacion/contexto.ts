@@ -4,7 +4,9 @@
  * reconstruir la búsqueda. Vive en sessionStorage (solo esta pestaña); sin almacenamiento,
  * se usa la memoria del módulo.
  */
-const CLAVE = 'deuda-proto:explorador:consulta'
+import { claveAlmacen } from '@/pruebas/espacio'
+
+const CLAVE = claveAlmacen('deuda-proto:explorador:consulta')
 let enMemoria = ''
 
 /** Guarda la consulta del explorador (sin el periodo compartido, que ya vive en el estado global). */

@@ -9,9 +9,10 @@
  * sesiones sin señal reciente (pestaña cerrada); los de otra pestaña abierta se respetan.
  */
 import { eliminarHistorialSimulacionDe, repositorioSimulacion, type RepositorioSimulacion } from './almacen'
+import { claveAlmacen } from '@/pruebas/espacio'
 
-export const CLAVE_TEMPORALES = 'deuda-proto:demo-temporales:v1'
-const CLAVE_SESION = 'deuda-proto:sesion-demo'
+export const CLAVE_TEMPORALES = claveAlmacen('deuda-proto:demo-temporales:v1')
+const CLAVE_SESION = claveAlmacen('deuda-proto:sesion-demo')
 const SENAL_MS = 20_000
 /** Sin señal durante este tiempo, la pestaña dueña se considera cerrada. */
 const CADUCIDAD_MS = 90_000

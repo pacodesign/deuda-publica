@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, Checkbox, Tag, Text } from '@ds/index'
 import { Select } from '@/components/ui/Select'
@@ -23,6 +23,7 @@ import {
 import { MESES, etiquetaMesOperativo, hrefOperacionMensual, parseMesOperativo } from '@/navegacion/operacionMensual'
 import { construirLibroOperacionMensual } from '@/utils/excel'
 import { formatearDiferencia, formatearImporte } from '@/utils/insumos'
+import { notificarPrueba } from '@/pruebas/espacio'
 
 const th = 'py-2 pr-3 text-left text-[11px] font-medium text-on-surface-variant'
 const td = 'py-2 pr-3 tabular-nums align-top'
@@ -298,6 +299,22 @@ export default function ReporteOperacionMensual() {
     return construirReporteOperacion(repo, { naturaleza, sujetoId, periodo: mes, disposiciones, versionesElegidas }, new Date())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [naturaleza, sujetoId, mes, params.get('disp'), params.get('usar')])
+
+  // Modo de pruebas: reporte efectivamente construido con su cobertura (no basta con abrir la pantalla).
+  useEffect(() => {
+    if (!modelo) return
+    const k = modelo.cobertura
+    notificarPrueba('reporte-tecnico-consultado', {
+      naturaleza,
+      sujeto: sujetoId,
+      mes,
+      disposicionesUniverso: k.universo.disposiciones.length,
+      casosCalculados: k.casosCalculados,
+      casosComparables: k.casosComparables,
+      coberturaDeterminable: k.coberturaDeterminable,
+      cobertura: k.porcentajeCobertura,
+    })
+  }, [modelo, naturaleza, sujetoId, mes])
 
   function cambiar(c: Record<string, string | null>) {
     setParams((prev) => {

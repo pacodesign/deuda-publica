@@ -8,6 +8,7 @@ import { usePeriodoEnEnlaces } from '@/context/AppStateContext'
 import { conPeriodo } from '@/navegacion/enlaces'
 import App from './App'
 import { iniciarTemporales } from '@/data/simulacion/temporales'
+import { MODO_PRUEBAS } from '@/pruebas/habilitado'
 import './index.css'
 
 /**
@@ -21,6 +22,9 @@ function RouterLink({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> &
 
 // Créditos DEMO temporales del asistente: limpia los de pestañas cerradas antes de pintar.
 iniciarTemporales()
+
+// Modo de pruebas: errores técnicos no controlados a la bitácora (solo en una pestaña en evaluación).
+if (MODO_PRUEBAS) void import('@/pruebas/sesion').then((m) => m.iniciarSeguimientoErrores())
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <StrictMode>

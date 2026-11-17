@@ -35,6 +35,7 @@ import {
   type TipoObservacion,
   type VersionTecnica,
 } from './tipos'
+import { claveAlmacen, notificarPrueba } from '@/pruebas/espacio'
 
 /** Almacén de texto de una sola clave. leer/escribir pueden lanzar (deshabilitado, cuota excedida). */
 export interface Almacen {
@@ -42,7 +43,7 @@ export interface Almacen {
   escribir(texto: string): void
 }
 
-export const CLAVE_HISTORIAL = 'deuda-proto:historial-tecnico:v1'
+export const CLAVE_HISTORIAL = claveAlmacen('deuda-proto:historial-tecnico:v1')
 const FORMATO = 'historial-tecnico-local'
 
 export interface EstadoHistorial {
@@ -508,7 +509,10 @@ export function crearRepositorioHistorial(
       const igual = previas.find((v) => v.huellaComparativo === s.huellaComparativo && v.contenidoCanonico === contenidoCanonico)
       if (igual) {
         const nuevas = evidenciasNuevas(c, igual.id, referencias)
-        if (nuevas.length === 0) return { estado: 'duplicada', version: igual, evidenciasRegistradas: 0 }
+        if (nuevas.length === 0) {
+          notificarPrueba('version-duplicada', { casoId, version: igual.version })
+          return { estado: 'duplicada', version: igual, evidenciasRegistradas: 0 }
+        }
         const error = escribir(c, { eventos: eventosEvidencia(c, igual, nuevas) })
         return error ?? { estado: 'duplicada', version: igual, evidenciasRegistradas: nuevas.length }
       }
@@ -516,7 +520,10 @@ export function crearRepositorioHistorial(
       if (bloqueo) return { estado: 'historial-inconsistente', motivo: bloqueo }
       const anterior = previas.at(-1) ?? null
       const motivo = opciones.motivo?.trim() || null
-      if (anterior && !motivo) return { estado: 'rechazada', motivo: `Indica el motivo del cambio respecto de v${anterior.version}.` }
+      if (anterior && !motivo) {
+        notificarPrueba('version-rechazada-sin-motivo', { casoId })
+        return { estado: 'rechazada', motivo: `Indica el motivo del cambio respecto de v${anterior.version}.` }
+      }
       const numero = siguienteVersion(c, casoId)
       // Sin versiones dañadas en el caso, el número siguiente es el consecutivo de la última válida.
       if (numero !== (anterior?.version ?? 0) + 1) return { estado: 'historial-inconsistente', motivo: MENSAJE_CASO_BLOQUEADO }
@@ -551,6 +558,7 @@ export function crearRepositorioHistorial(
         evidencia: null,
       })
       const error = escribir(c, { versiones: [version], eventos: [ev] })
+      if (!error) notificarPrueba(anterior ? 'nueva-version-tecnica' : 'version-tecnica-guardada', { casoId, version: numero, conMotivo: !!motivo })
       return error ?? { estado: 'creada', version: congelar(version) }
     },
 
@@ -576,6 +584,7 @@ export function crearRepositorioHistorial(
         evidencia: null,
       })
       const error = escribir(c, { eventos: [ev] })
+      if (!error) notificarPrueba('observacion-registrada', { casoId: o.casoId, conVersion: o.versionId !== null, tipo: o.tipo })
       return error ?? { estado: 'evento-registrado', evento: congelar(ev) }
     },
 

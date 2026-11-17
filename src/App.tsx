@@ -23,11 +23,27 @@ import NuevoCreditoDemo from '@/pages/simulacion/NuevoCreditoDemo'
 import ExpedienteDemo from '@/pages/simulacion/ExpedienteDemo'
 import OperacionDemo from '@/pages/simulacion/OperacionDemo'
 import ReporteDemo from '@/pages/simulacion/ReporteDemo'
+import { lazy, Suspense } from 'react'
+import { MODO_PRUEBAS } from '@/pruebas/habilitado'
+
+// Modo de pruebas de usabilidad: fuera del paquete de producción salvo build con VITE_MODO_PRUEBAS=1.
+const PaginaPruebas = MODO_PRUEBAS ? lazy(() => import('@/pruebas/PaginaPruebas')) : null
+const BarraEvaluacion = MODO_PRUEBAS ? lazy(() => import('@/pruebas/BarraEvaluacion')) : null
 
 export default function App() {
   return (
     <AppStateProvider>
       <Routes>
+        {PaginaPruebas && (
+          <Route
+            path="/pruebas/*"
+            element={
+              <Suspense fallback={null}>
+                <PaginaPruebas />
+              </Suspense>
+            }
+          />
+        )}
         <Route element={<AppLayout />}>
           <Route path="/" element={<Inicio />} />
           <Route path="/composicion" element={<Composicion />} />
@@ -56,6 +72,11 @@ export default function App() {
           <Route path="/municipal" element={<CapturaMunicipal />} />
         </Route>
       </Routes>
+      {BarraEvaluacion && (
+        <Suspense fallback={null}>
+          <BarraEvaluacion />
+        </Suspense>
+      )}
     </AppStateProvider>
   )
 }

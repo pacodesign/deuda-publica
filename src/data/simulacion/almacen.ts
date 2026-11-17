@@ -37,9 +37,10 @@ import {
   type TasaReferenciaDemo,
   type VersionContratoDemo,
 } from './tipos'
+import { claveAlmacen, notificarPrueba } from '@/pruebas/espacio'
 
-export const CLAVE_SIMULACION = 'deuda-proto:simulacion:v1'
-export const CLAVE_HISTORIAL_SIMULACION = 'deuda-proto:simulacion-historial:v1'
+export const CLAVE_SIMULACION = claveAlmacen('deuda-proto:simulacion:v1')
+export const CLAVE_HISTORIAL_SIMULACION = claveAlmacen('deuda-proto:simulacion-historial:v1')
 export const FORMATO_SIMULACION = 'simulacion-operativa-demo'
 export const SCHEMA_SIMULACION = 1
 export { AUTOR_SIMULACION }
@@ -364,7 +365,7 @@ export function crearRepositorioSimulacion(almacen: Almacen | null, reloj: () =>
 
   const lista = (crudo: Crudo, c: Coleccion) => crudo[c] as unknown[]
 
-  return {
+  return conSeguimiento({
     estado: () => {
       const { texto: _t, crudo: _c, ...e } = cargar()
       return e
@@ -517,6 +518,51 @@ export function crearRepositorioSimulacion(almacen: Almacen | null, reloj: () =>
         lista(crudo, 'documentos').push(doc)
         return { ok: true, valor: doc }
       })
+    },
+  })
+}
+
+/**
+ * Eventos semánticos del modo de pruebas de usabilidad (sin efecto fuera de él). Solo identificadores y
+ * estados: nunca importes, textos ni motivos capturados.
+ */
+function conSeguimiento(r: RepositorioSimulacion): RepositorioSimulacion {
+  return {
+    ...r,
+    crearCredito(c) {
+      const x = r.crearCredito(c)
+      notificarPrueba(x.ok ? 'demo-credito-creado' : 'demo-credito-rechazado', { creditoId: c.id })
+      return x
+    },
+    confirmarVersion(creditoId, motivo) {
+      const x = r.confirmarVersion(creditoId, motivo)
+      notificarPrueba(x.ok ? 'demo-contrato-confirmado' : 'demo-contrato-rechazado', { creditoId, ...(x.ok ? { version: x.valor.version } : {}) })
+      return x
+    },
+    registrarTasa(fecha, valor, motivo) {
+      const x = r.registrarTasa(fecha, valor, motivo)
+      if (x.ok) notificarPrueba('demo-tasa-registrada', { fecha, version: x.valor.version })
+      return x
+    },
+    registrarSolicitud(sol, motivo) {
+      const x = r.registrarSolicitud(sol, motivo)
+      notificarPrueba(x.ok ? 'demo-solicitud-registrada' : 'demo-solicitud-rechazada', { creditoId: sol.creditoId, disposicion: sol.disposicion, periodo: sol.periodo, ...(x.ok ? { version: x.valor.version } : {}) })
+      return x
+    },
+    registrarEvento(ev) {
+      const x = r.registrarEvento(ev)
+      if (x.ok) notificarPrueba(ev.tipo === 'aplicacion' ? 'demo-amortizacion-aplicada' : 'demo-amortizacion-revertida', { creditoId: ev.creditoId, disposicion: ev.disposicion, periodo: ev.periodo })
+      return x
+    },
+    registrarDocumento(d) {
+      const x = r.registrarDocumento(d)
+      if (x.ok) notificarPrueba('demo-documento-registrado', { creditoId: d.creditoId })
+      return x
+    },
+    eliminarCredito(creditoId) {
+      const x = r.eliminarCredito(creditoId)
+      if (x.ok) notificarPrueba('demo-credito-eliminado', { creditoId })
+      return x
     },
   }
 }
