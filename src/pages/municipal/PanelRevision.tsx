@@ -78,7 +78,7 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full border-collapse text-[13px] tabular-nums">
             <thead>
-              <tr className="border-b border-outline-variant text-left text-xs font-medium text-on-surface-variant">
+              <tr className="border-b border-divider-tabla text-left text-xs font-medium text-on-surface-variant">
                 <th className="px-2 py-2">Acreedor</th>
                 <th className="px-2 py-2 text-right">Saldo inicial</th>
                 <th className="px-2 py-2 text-right">Amortizaciones</th>
@@ -92,7 +92,7 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
               {c.obligaciones.map((o) => {
                 const k = conciliar(o)
                 return (
-                  <tr key={o.id} className="border-b border-outline-variant align-top">
+                  <tr key={o.id} className="border-b border-divider-tabla align-top">
                     <td className="px-2 py-2">{o.acreedor}</td>
                     <td className="px-2 py-2 text-right">{valorTexto(o.saldoInicial)}</td>
                     <td className="px-2 py-2 text-right">{valorTexto(o.amortizaciones)}</td>
@@ -256,7 +256,7 @@ export function PanelRevision({ api, c, onCerrar }: { api: EstadoMunicipalApi; c
               </thead>
               <tbody>
                 {compararVersiones(c.versiones[comparar - 2], c.versiones[comparar - 1]).map((d, i) => (
-                  <tr key={i} className="border-t border-outline-variant">
+                  <tr key={i} className="border-t border-divider-tabla">
                     <td className="py-1 pr-2">{d.obligacion}</td>
                     <td className="py-1 pr-2">{etiquetaCampo(d.campo)}</td>
                     <td className="py-1 pr-2">{valorTexto(d.antes)}</td>

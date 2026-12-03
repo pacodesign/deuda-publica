@@ -48,7 +48,7 @@ export function TablaDatos<T>({
     <div className="overflow-x-auto scrollbar-thin">
       <table className="w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-b border-outline-variant">
+          <tr className="border-b border-divider-tabla">
             {columnas.map((c) => (
               <th key={c.header} scope="col" className={`whitespace-nowrap px-2 py-2.5 font-medium text-on-surface-variant ${alinear(c.align)}`}>
                 {c.header}
@@ -58,7 +58,7 @@ export function TablaDatos<T>({
         </thead>
         <tbody>
           {filas.map((f) => (
-            <tr key={filaKey(f)} className={`border-b border-outline-variant ${claseFila?.(f) ?? ''}`}>
+            <tr key={filaKey(f)} className={`border-b border-divider-tabla ${claseFila?.(f) ?? ''}`}>
               {columnas.map((c) => (
                 <td key={c.header} className={`px-2 py-2 tabular-nums text-on-surface ${alinear(c.align)}`}>
                   {c.render(f)}
@@ -69,7 +69,7 @@ export function TablaDatos<T>({
         </tbody>
         {total && (
           <tfoot>
-            <tr className="border-t border-outline-variant font-semibold">
+            <tr className="border-t border-divider-tabla font-semibold">
               {total.map((t, i) => (
                 <td key={i} className={`px-2 py-1.5 tabular-nums text-on-surface ${alinear(columnas[i]?.align)}`}>
                   {t}
@@ -105,6 +105,7 @@ export function ChartFrame({
   nota,
   origen = { tipo: 'demo' },
   ayuda,
+  lectura,
   fichaId,
   span = 12,
   spanMedium,
@@ -121,7 +122,9 @@ export function ChartFrame({
   /** Nota que sí sale en la imagen exportada (pie de gráfica). */
   nota?: string
   /** Origen de los datos: de demostración (por defecto) u oficial con su fuente. */
-  origen?: { tipo: 'demo' } | { tipo: 'oficial'; fuente: string } | { tipo: 'simulacion' }
+  origen?: { tipo: 'demo' } | { tipo: 'oficial' | 'mixto'; fuente: string } | { tipo: 'simulacion' }
+  /** Lectura y límites compartidos por la gráfica y su alternativa tabular. */
+  lectura?: ReactNode
   /** Indicación de uso en pantalla; no se exporta. */
   ayuda?: string
   /** Ficha técnica del indicador que muestra la gráfica (botón ⓘ, no se exporta). */
@@ -156,6 +159,8 @@ export function ChartFrame({
   const origenTag =
     origen.tipo === 'simulacion' ? (
       <Tag label="Simulación · escenario hipotético" icon="science" tone="info" />
+    ) : origen.tipo === 'mixto' ? (
+      <Tag label="Valores SHCP · referencias calculadas" icon="calculate" tone="info" />
     ) : origen.tipo === 'oficial' ? (
       <Tag label="Dato oficial publicado" icon="verified" tone="success" />
     ) : (
@@ -180,6 +185,8 @@ export function ChartFrame({
             {subtitulo}
           </Text>
         </div>
+
+        {lectura}
 
         <div {...{ [ATRIBUTO_NO_EXPORTAR]: true }} className="flex flex-wrap items-center gap-2">
           <SegmentedButton
@@ -235,7 +242,7 @@ export function ChartFrame({
             <Text variant="body-small" color="on-surface-variant" as="span">
               {origen.tipo === 'simulacion'
                 ? 'Con datos de demostración; no es una obligación contractual'
-                : origen.tipo === 'oficial'
+                : origen.tipo === 'oficial' || origen.tipo === 'mixto'
                   ? `Fuente: ${origen.fuente}`
                   : 'Deuda estatal (Poder Ejecutivo) · fuente: prototipo Deuda Pública SAFIN (datos simulados)'}
               {nota ? ` · ${nota}` : ''}

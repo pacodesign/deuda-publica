@@ -133,7 +133,8 @@ export function AppLayout() {
       </Drawer>
 
       <main id="contenido" ref={mainRef} tabIndex={-1} className={styles.main}>
-        <div className={styles.contenido}>
+        {/* La entrada se reinicia por página, no al cambiar filtros o periodo en la URL. */}
+        <div key={pathname} className={styles.contenido}>
           <div className={`${styles.encabezado} ds-no-print`} data-no-imprimir>
             {ruta.length > 0 && <Breadcrumbs items={ruta} className={styles.migas} />}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -156,7 +157,9 @@ export function AppLayout() {
               )}
             </Text>
           </div>
-          <Outlet />
+          <div className={styles.pagina}>
+            <Outlet />
+          </div>
         </div>
       </main>
     </div>

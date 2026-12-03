@@ -184,12 +184,12 @@ function listaMeses(meses: string[]): string {
   return `${monthLabel(meses[0]).toLowerCase()} a ${monthLabel(meses[meses.length - 1]).toLowerCase()}`
 }
 
-/** Explica qué cortes cubre el periodo y si falta alguno. */
-export function PeriodoEstadoNotice({ resuelto }: { resuelto: PeriodoResuelto }) {
+/** Explica la cobertura dentro del contenedor de consulta, sin borde por defecto. */
+export function PeriodoEstadoNotice({ resuelto, bordered = false }: { resuelto: PeriodoResuelto; bordered?: boolean }) {
   const { estado, etiqueta, mesesFlujo, mesesFaltantes, corteSaldo } = resuelto
   if (estado === 'no-disponible') {
     return (
-      <InlineNotice tone="error">
+      <InlineNotice tone="error" bordered={bordered}>
         No hay cortes cerrados para {etiqueta.toLowerCase()}. Los cortes disponibles van de{' '}
         {listaMeses([DISPONIBILIDAD.primero, DISPONIBILIDAD.ultimo])}.
       </InlineNotice>
@@ -197,7 +197,7 @@ export function PeriodoEstadoNotice({ resuelto }: { resuelto: PeriodoResuelto })
   }
   if (estado === 'parcial') {
     return (
-      <InlineNotice tone="warning">
+      <InlineNotice tone="warning" bordered={bordered}>
         <strong>Periodo parcial.</strong> {etiqueta} no tiene corte publicado para {listaMeses(mesesFaltantes)}. Los flujos
         suman solo {listaMeses(mesesFlujo)} y el saldo corresponde al último cierre disponible ({monthLabel(corteSaldo!).toLowerCase()}),
         no al cierre del periodo.
@@ -205,7 +205,7 @@ export function PeriodoEstadoNotice({ resuelto }: { resuelto: PeriodoResuelto })
     )
   }
   return (
-    <InlineNotice tone="info">
+    <InlineNotice tone="info" bordered={bordered}>
       {etiqueta}: saldo al cierre de {monthLabel(corteSaldo!).toLowerCase()}; flujos suman{' '}
       {mesesFlujo.length === 1 ? 'el mes' : `${mesesFlujo.length} meses (${listaMeses(mesesFlujo)})`}.
     </InlineNotice>

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Button, Divider, Tag, Text, type TagTone } from '@ds/index'
+import { Button, Dialog, Divider, Tag, Text, type TagTone } from '@ds/index'
 import { Drawer } from '@/components/ui/Drawer'
 import { MarcaNivel } from '@/navegacion/niveles'
 import type { ConciliacionF02, EstadoCifra, OrigenCifra, TrazaCifra } from '@/data/trazabilidad'
@@ -94,22 +94,26 @@ export function PanelTrazabilidad({
   traza,
   conciliacion,
   etiquetaBoton = '¿De dónde sale?',
+  botonClassName,
+  presentacion = 'panel',
 }: {
   traza: TrazaCifra
   /** Conciliación con un reporte específico (p. ej. Formato 02), si aplica. */
   conciliacion?: { titulo: string; href: string; c: ConciliacionF02 } | null
   etiquetaBoton?: string
+  botonClassName?: string
+  presentacion?: 'panel' | 'dialogo'
 }) {
   const [abierto, setAbierto] = useState(false)
   const o = ORIGEN_CIFRA[traza.origen]
   const conFaltantes = traza.componentes.filter((c) => c.faltante || c.valor === null).length
   return (
     <>
-      <Button variant="text" size="small" icon="manage_search" onClick={() => setAbierto(true)} aria-haspopup="dialog">
+      <Button variant="text" size="small" icon="manage_search" onClick={() => setAbierto(true)} aria-haspopup="dialog" className={botonClassName}>
         {etiquetaBoton}
         <span className="ds-visually-hidden"> {traza.titulo}</span>
       </Button>
-      <Drawer open={abierto} onClose={() => setAbierto(false)} title={traza.titulo} subtitle="Origen, composición y conciliación de la cifra">
+      <ContenedorTraza open={abierto} onClose={() => setAbierto(false)} titulo={traza.titulo} presentacion={presentacion}>
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <Text variant="headline-small" as="p" className="tabular-nums" style={{ fontWeight: 'var(--md-ref-weight-semibold)' }}>
@@ -157,7 +161,7 @@ export function PanelTrazabilidad({
               <table className="w-full table-fixed border-collapse text-[13px]">
                 <caption className="ds-visually-hidden">Componentes de {traza.titulo}</caption>
                 <thead>
-                  <tr className="border-b border-outline-variant text-left text-xs text-on-surface-variant">
+                  <tr className="border-b border-divider-tabla text-left text-xs text-on-surface-variant">
                     <th scope="col" className="py-1.5 pr-2 font-medium">
                       Componente
                     </th>
@@ -168,7 +172,7 @@ export function PanelTrazabilidad({
                 </thead>
                 <tbody>
                   {traza.componentes.map((c) => (
-                    <tr key={c.id} className="border-b border-outline-variant align-top">
+                    <tr key={c.id} className="border-b border-divider-tabla align-top">
                       <th scope="row" className="py-1.5 pr-2 text-left font-normal">
                         <MarcaNivel nivel={c.nivel === 'seccion' ? 'banco' : c.nivel}>
                           {c.href ? (
@@ -233,7 +237,34 @@ export function PanelTrazabilidad({
             </section>
           )}
         </div>
-      </Drawer>
+      </ContenedorTraza>
     </>
+  )
+}
+
+function ContenedorTraza({ open, onClose, titulo, presentacion, children }: {
+  open: boolean
+  onClose: () => void
+  titulo: string
+  presentacion: 'panel' | 'dialogo'
+  children: ReactNode
+}) {
+  if (presentacion === 'dialogo') {
+    return (
+      <Dialog
+        open={open}
+        onClose={onClose}
+        headline={titulo}
+        fullScreenOnCompact
+        actions={<Button variant="text" onClick={onClose}>Cerrar</Button>}
+      >
+        {open && children}
+      </Dialog>
+    )
+  }
+  return (
+    <Drawer open={open} onClose={onClose} title={titulo} subtitle="Origen, composición y conciliación de la cifra">
+      {children}
+    </Drawer>
   )
 }

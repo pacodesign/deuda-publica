@@ -1,0 +1,1654 @@
+{
+  "fecha_cliente": "2026-10-27",
+  "zona": "America/Mexico_City",
+  "rama": "feat/deuda-inteligencia-interpretable",
+  "HEAD": "d3ad24e",
+  "alcance": "Working tree con AI08 sin commit; auditoría sin cambios de código",
+  "E00_integridad": {
+    "archivos": 219,
+    "sha256_mapa_ordenado": "8432c48befbb0ac86cea18ca7db4916bc0661e37a47bf8e49122fd657770a561",
+    "archivos_modificados_en_auditoria": []
+  },
+  "E01_pruebas": {
+    "comando": "npm test",
+    "resultado": "212/212",
+    "archivos": 25,
+    "tipo": "Vitest: cálculos, utilidades y 9 casos de renderizado estratégico; no suite E2E de navegador"
+  },
+  "E02_build": {
+    "comando": "npm run build",
+    "resultado": "OK",
+    "modulos": 1068,
+    "advertencia": "Chunks > 500 kB minificados",
+    "index_js_kB": 1168.08,
+    "index_js_gzip_kB": 324.36,
+    "exceljs_kB": 938.56,
+    "exceljs_gzip_kB": 269.59
+  },
+  "E03_rutas": {
+    "casos": 69,
+    "renderizados_sin_excepcion": 68,
+    "errores": [
+      {
+        "url": "/deuda/%E0%A4%A",
+        "error": "URIError: URI malformed"
+      }
+    ],
+    "rutas_con_HTML_vacio": [
+      "/ruta-inexistente"
+    ],
+    "enlaces_HTML_sin_coincidencia_de_ruta": 0,
+    "paginas_con_ids_duplicados": 67,
+    "paginas_con_multiples_h1": 18,
+    "resultados": [
+      {
+        "url": "/",
+        "chars": 43857,
+        "h1": [
+          "Inicio"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/composicion",
+        "chars": 63151,
+        "h1": [
+          "Composición de la deuda"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/pagos",
+        "chars": 27863,
+        "h1": [
+          "Saldos, pagos e intereses"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda",
+        "chars": 32520,
+        "h1": [
+          "Explorador de deuda"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes",
+        "chars": 47667,
+        "h1": [
+          "Reportes"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/formato-02",
+        "chars": 57265,
+        "h1": [
+          "Formato 02 · Estado de la deuda pública",
+          "Formato 02 · Estado de la deuda pública"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/formato-01",
+        "chars": 44028,
+        "h1": [
+          "Formato 01 · Registro de deuda (preliminar)",
+          "Formato 01 · Registro de deuda (estructura preliminar)"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/ejecutivo",
+        "chars": 34847,
+        "h1": [
+          "Reporte ejecutivo"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/alertas",
+        "chars": 42411,
+        "h1": [
+          "Sistema de Alertas"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/alertas?vista=comparativo",
+        "chars": 84554,
+        "h1": [
+          "Sistema de Alertas"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/costo",
+        "chars": 51492,
+        "h1": [
+          "Costo financiero"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/proyeccion",
+        "chars": 41011,
+        "h1": [
+          "Proyección de pagos · simulación"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/municipal",
+        "chars": 28176,
+        "h1": [
+          "Captura municipal · flujo conceptual"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": [
+          "coord-panel-bandeja",
+          "coord-panel-consolidado"
+        ]
+      },
+      {
+        "url": "/municipal?vista=consolidado",
+        "chars": 25291,
+        "h1": [
+          "Captura municipal · flujo conceptual"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": [
+          "coord-panel-bandeja",
+          "coord-panel-consolidado"
+        ]
+      },
+      {
+        "url": "/municipal?rol=enlace",
+        "chars": 24155,
+        "h1": [
+          "Captura municipal · flujo conceptual"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/historico",
+        "chars": 27216,
+        "h1": [
+          "Histórico"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/cargas",
+        "chars": 21511,
+        "h1": [
+          "Cargas"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/fichas",
+        "chars": 78723,
+        "h1": [
+          "Fichas técnicas"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bbva-806",
+        "chars": 77329,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bbva-806/bbva-806-d1",
+        "chars": 44932,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bbva-806/bbva-806-d2",
+        "chars": 45197,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bbva-806/bbva-806-d3",
+        "chars": 44839,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-537",
+        "chars": 71923,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-537/bx-537-d1",
+        "chars": 44918,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-537/bx-537-d2",
+        "chars": 44871,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-254",
+        "chars": 70360,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-254/bx-254-d1",
+        "chars": 44867,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-254/bx-254-d2",
+        "chars": 44849,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-120",
+        "chars": 69121,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bx-120/bx-120-d1",
+        "chars": 44547,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/santander-800",
+        "chars": 78013,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/santander-800/santander-800-d1",
+        "chars": 45010,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/santander-800/santander-800-d2",
+        "chars": 44978,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/banobras-cero",
+        "chars": 66793,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/banobras-cero/banobras-cero-d1",
+        "chars": 24090,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/fonrec-1",
+        "chars": 66320,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/fonrec-1/fonrec-1-d1",
+        "chars": 44554,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/fonrec-2",
+        "chars": 66313,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/fonrec-2/fonrec-2-d1",
+        "chars": 44545,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/profise-1",
+        "chars": 68522,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/profise-1/profise-1-d1",
+        "chars": 44879,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/profise-1/profise-1-d2",
+        "chars": 44799,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/profise-2",
+        "chars": 66303,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/profise-2/profise-2-d1",
+        "chars": 41321,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/resumen-periodo?p=2026-Q2",
+        "chars": 33407,
+        "h1": [
+          "Vista previa de sección",
+          "Resumen del periodo"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/composicion-banca?p=2026-Q2",
+        "chars": 35899,
+        "h1": [
+          "Vista previa de sección",
+          "Participación por tipo de banca"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/composicion-financiamiento?p=2026-Q2",
+        "chars": 35925,
+        "h1": [
+          "Vista previa de sección",
+          "Participación por tipo de financiamiento"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/composicion-acreedor?p=2026-Q2",
+        "chars": 46232,
+        "h1": [
+          "Vista previa de sección",
+          "Participación por acreedor y crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/composicion-banca%7Cdona?p=2026-Q2",
+        "chars": 36256,
+        "h1": [
+          "Vista previa de sección",
+          "Participación por tipo de banca · gráfica circular"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/composicion-acreedor%7Cdona?p=2026-Q2",
+        "chars": 51043,
+        "h1": [
+          "Vista previa de sección",
+          "Participación por acreedor y crédito · gráfica circular"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/comparativo-saldo-anio-anterior?p=2026-Q2",
+        "chars": 48706,
+        "h1": [
+          "Vista previa de sección",
+          "Saldo a diciembre de 2025 vs junio de 2026"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/sda-indicadores?p=2026-Q2",
+        "chars": 35580,
+        "h1": [
+          "Vista previa de sección",
+          "Sistema de Alertas · Campeche, 2T 2026"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/costo-cartera-trimestre?p=2026-Q2",
+        "chars": 42286,
+        "h1": [
+          "Vista previa de sección",
+          "Costo financiero de la cartera · trimestral"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/costo-cartera-anio?p=2026-Q2",
+        "chars": 37146,
+        "h1": [
+          "Vista previa de sección",
+          "Costo financiero de la cartera · anual"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/costo-creditos?p=2026-Q2",
+        "chars": 43147,
+        "h1": [
+          "Vista previa de sección",
+          "Costo financiero por crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/proyeccion%7Cchoque%3D0%7Ch%3D24?p=2026-Q2",
+        "chars": 42917,
+        "h1": [
+          "Vista previa de sección",
+          "Proyección de pagos · SIMULACIÓN"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/sda-comparativo-ind1%7CYucat%C3%A1n%7CQuintana%20Roo%7CTabasco?p=2026-Q2",
+        "chars": 59286,
+        "h1": [
+          "Vista previa de sección",
+          "Comparativo estatal · Indicador 1 (DyO / ILD), 2T 2026"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/sda-comparativo-ind2%7CYucat%C3%A1n%7CQuintana%20Roo%7CTabasco?p=2026-Q2",
+        "chars": 59323,
+        "h1": [
+          "Vista previa de sección",
+          "Comparativo estatal · Indicador 2 (SDyPI / ILD), 2T 2026"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/seccion/sda-comparativo-ind3%7CYucat%C3%A1n%7CQuintana%20Roo%7CTabasco?p=2026-Q2",
+        "chars": 59420,
+        "h1": [
+          "Vista previa de sección",
+          "Comparativo estatal · Indicador 3 (OCPyPC / IT), 2T 2026"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/?periodo=2026-Q2",
+        "chars": 43037,
+        "h1": [
+          "Inicio"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/?periodo=2026-Q3",
+        "chars": 43216,
+        "h1": [
+          "Inicio"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/?periodo=2023-01",
+        "chars": 27200,
+        "h1": [
+          "Inicio"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/formato-02?periodo=2026-Q3",
+        "chars": 55867,
+        "h1": [
+          "Formato 02 · Estado de la deuda pública",
+          "Formato 02 · Estado de la deuda pública"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/ldf-f2",
+        "chars": 17901,
+        "h1": [
+          "Detalle de reporte"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/inexistente",
+        "chars": 17929,
+        "h1": [
+          "Detalle de crédito"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/bbva-806/inexistente",
+        "chars": 18464,
+        "h1": [
+          "Detalle de disposición"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/reportes/inexistente",
+        "chars": 17901,
+        "h1": [
+          "Detalle de reporte"
+        ],
+        "duplicateIds": [
+          "nav-grupo-consulta",
+          "nav-grupo-deuda",
+          "nav-grupo-reportes",
+          "nav-grupo-inteligencia",
+          "nav-grupo-municipal",
+          "nav-grupo-auxiliares"
+        ],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/ruta-inexistente",
+        "chars": 0,
+        "h1": [],
+        "duplicateIds": [],
+        "brokenLinks": [],
+        "tabPanelsAusentes": []
+      },
+      {
+        "url": "/deuda/%E0%A4%A",
+        "error": "URIError: URI malformed",
+        "tabPanelsAusentes": []
+      }
+    ],
+    "limite": "SSR sin efectos, clics, dimensiones, foco ni descargas; sin adaptar LinkProvider en este recorrido; coincidencia de rutas no implica destino semántico válido"
+  },
+  "E04_regresion": {
+    "referencia": "HEAD d3ad24e",
+    "igual": true,
+    "periodos": 6,
+    "escenarios": 20,
+    "mediciones": 2
+  },
+  "E05_modelo": {
+    "creditos": 10,
+    "pagos": 475,
+    "disposiciones_con_datos": 16,
+    "disposiciones_sin_importes": 17,
+    "creditos_con_faltantes": [
+      {
+        "id": "bbva-806",
+        "conDatos": 3,
+        "faltantes": 6
+      },
+      {
+        "id": "bx-537",
+        "conDatos": 2,
+        "faltantes": 1
+      },
+      {
+        "id": "bx-254",
+        "conDatos": 2,
+        "faltantes": 1
+      },
+      {
+        "id": "bx-120",
+        "conDatos": 1,
+        "faltantes": 2
+      },
+      {
+        "id": "santander-800",
+        "conDatos": 2,
+        "faltantes": 7
+      }
+    ],
+    "periodos": [
+      {
+        "periodo": "2025-06",
+        "saldo": 1526973690.72,
+        "capital": 28691911.42000001,
+        "intereses": 9466084.16,
+        "f02_corte": "2025-06",
+        "f02_residuo": 0
+      },
+      {
+        "periodo": "2026-08",
+        "saldo": 1136120264.15,
+        "capital": 26525244.750000007,
+        "intereses": 5203361.929999999,
+        "f02_corte": "2026-08",
+        "f02_residuo": 0
+      },
+      {
+        "periodo": "2026-Q3",
+        "saldo": 1136120264.15,
+        "capital": 53050489.49999999,
+        "intereses": 10752263.030000003,
+        "f02_corte": "2026-08",
+        "f02_residuo": 0
+      },
+      {
+        "periodo": "2025",
+        "saldo": 1354822222.2,
+        "capital": 344302937.04000074,
+        "intereses": 113625633.21,
+        "f02_corte": "2025-12",
+        "f02_residuo": 0
+      },
+      {
+        "periodo": "2025-03_2026-02",
+        "saldo": 1297438399.3600001,
+        "capital": 344302937.04000074,
+        "intereses": 104854093.75000001,
+        "f02_corte": "2026-03",
+        "f02_residuo": 0
+      },
+      {
+        "periodo": "2023-01",
+        "saldo": null,
+        "capital": 0,
+        "intereses": 0,
+        "f02_corte": "2024-03",
+        "f02_residuo": 0
+      }
+    ]
+  },
+  "E06_casos_borde": [
+    {
+      "version": "HEAD",
+      "url": "/",
+      "chars": 43857,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Inicio"
+      ],
+      "periodoVisible": "Periodo consultado: Agosto de 2026 · último corte cargado: agosto de 2026 account_balance Estás consultando: Deuda estatal · Poder Ejecutivo Créditos"
+    },
+    {
+      "version": "HEAD",
+      "url": "/municipal",
+      "chars": 28176,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [
+        "coord-panel-bandeja",
+        "coord-panel-consolidado"
+      ],
+      "h1": [
+        "Captura municipal · flujo conceptual"
+      ]
+    },
+    {
+      "version": "HEAD",
+      "url": "/reportes/formato-02?periodo=2023-01",
+      "chars": 55834,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Formato 02 · Estado de la deuda pública",
+        "Formato 02 · Estado de la deuda pública"
+      ],
+      "periodoVisible": "Periodo consultado: Enero de 2023 · último corte cargado: agosto de 2026 Formato 02 · reporte institucional Estado de la deuda pública description Es",
+      "ajusteFormato": "El Formato 02 es trimestral: se genera para el primer trimestre 2024, que contiene el periodo elegido. info Primer trimestre 2024: saldo al cierre de marzo de 2024; flujos suman 3 meses (enero de 2024 a marzo"
+    },
+    {
+      "version": "HEAD",
+      "url": "/reportes/formato-02?periodo=2027-01",
+      "chars": 57322,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Formato 02 · Estado de la deuda pública",
+        "Formato 02 · Estado de la deuda pública"
+      ],
+      "periodoVisible": "Periodo consultado: Enero de 2027 · último corte cargado: agosto de 2026 Formato 02 · reporte institucional Estado de la deuda pública description Es",
+      "ajusteFormato": "El Formato 02 es trimestral: se genera para el tercer trimestre 2026, que contiene el periodo elegido. warning Periodo parcial. Tercer trimestre 2026 no tiene corte publicado para septiembre de 2026. Los fluj"
+    },
+    {
+      "version": "HEAD",
+      "url": "/reportes/formato-02?periodo=2025-03_2026-02",
+      "chars": 59091,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Formato 02 · Estado de la deuda pública",
+        "Formato 02 · Estado de la deuda pública"
+      ],
+      "periodoVisible": "Periodo consultado: Marzo de 2025 – Febrero de 2026 · último corte cargado: agosto de 2026 Formato 02 · reporte institucional Estado de la deuda públ",
+      "ajusteFormato": "El Formato 02 es trimestral: se genera para el primer trimestre 2026, que contiene el periodo elegido. info Primer trimestre 2026: saldo al cierre de marzo de 2026; flujos suman 3 meses (enero de 2026 a marzo"
+    },
+    {
+      "version": "HEAD",
+      "url": "/ruta-inexistente",
+      "chars": 0,
+      "idsDuplicados": [],
+      "panelesFaltantes": [],
+      "h1": []
+    },
+    {
+      "version": "HEAD",
+      "url": "/deuda/%E0%A4%A",
+      "error": "URIError: URI malformed"
+    },
+    {
+      "version": "HEAD",
+      "url": "/deuda/bbva-806?periodo=2025-06",
+      "chars": 76273,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Detalle de crédito"
+      ],
+      "periodoVisible": "Periodo consultado: Junio de 2025 · último corte cargado: agosto de 2026 account_balance Banco: BBVA request_quote BBVA 806 Crédito · SRPU-BBVA-806 ·"
+    },
+    {
+      "version": "HEAD",
+      "url": "/deuda/bbva-806",
+      "chars": 77329,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Detalle de crédito"
+      ],
+      "periodoVisible": "Periodo consultado: Agosto de 2026 · último corte cargado: agosto de 2026 account_balance Banco: BBVA request_quote BBVA 806 Crédito · SRPU-BBVA-806 "
+    },
+    {
+      "version": "actual",
+      "url": "/",
+      "chars": 43857,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Inicio"
+      ],
+      "periodoVisible": "Periodo consultado: Agosto de 2026 · último corte cargado: agosto de 2026 account_balance Estás consultando: Deuda estatal · Poder Ejecutivo Créditos"
+    },
+    {
+      "version": "actual",
+      "url": "/municipal",
+      "chars": 28176,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [
+        "coord-panel-bandeja",
+        "coord-panel-consolidado"
+      ],
+      "h1": [
+        "Captura municipal · flujo conceptual"
+      ]
+    },
+    {
+      "version": "actual",
+      "url": "/reportes/formato-02?periodo=2023-01",
+      "chars": 55834,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Formato 02 · Estado de la deuda pública",
+        "Formato 02 · Estado de la deuda pública"
+      ],
+      "periodoVisible": "Periodo consultado: Enero de 2023 · último corte cargado: agosto de 2026 Formato 02 · reporte institucional Estado de la deuda pública description Es",
+      "ajusteFormato": "El Formato 02 es trimestral: se genera para el primer trimestre 2024, que contiene el periodo elegido. info Primer trimestre 2024: saldo al cierre de marzo de 2024; flujos suman 3 meses (enero de 2024 a marzo"
+    },
+    {
+      "version": "actual",
+      "url": "/reportes/formato-02?periodo=2027-01",
+      "chars": 57322,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Formato 02 · Estado de la deuda pública",
+        "Formato 02 · Estado de la deuda pública"
+      ],
+      "periodoVisible": "Periodo consultado: Enero de 2027 · último corte cargado: agosto de 2026 Formato 02 · reporte institucional Estado de la deuda pública description Es",
+      "ajusteFormato": "El Formato 02 es trimestral: se genera para el tercer trimestre 2026, que contiene el periodo elegido. warning Periodo parcial. Tercer trimestre 2026 no tiene corte publicado para septiembre de 2026. Los fluj"
+    },
+    {
+      "version": "actual",
+      "url": "/reportes/formato-02?periodo=2025-03_2026-02",
+      "chars": 59091,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Formato 02 · Estado de la deuda pública",
+        "Formato 02 · Estado de la deuda pública"
+      ],
+      "periodoVisible": "Periodo consultado: Marzo de 2025 – Febrero de 2026 · último corte cargado: agosto de 2026 Formato 02 · reporte institucional Estado de la deuda públ",
+      "ajusteFormato": "El Formato 02 es trimestral: se genera para el primer trimestre 2026, que contiene el periodo elegido. info Primer trimestre 2026: saldo al cierre de marzo de 2026; flujos suman 3 meses (enero de 2026 a marzo"
+    },
+    {
+      "version": "actual",
+      "url": "/ruta-inexistente",
+      "chars": 0,
+      "idsDuplicados": [],
+      "panelesFaltantes": [],
+      "h1": []
+    },
+    {
+      "version": "actual",
+      "url": "/deuda/%E0%A4%A",
+      "error": "URIError: URI malformed"
+    },
+    {
+      "version": "actual",
+      "url": "/deuda/bbva-806?periodo=2025-06",
+      "chars": 76273,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Detalle de crédito"
+      ],
+      "periodoVisible": "Periodo consultado: Junio de 2025 · último corte cargado: agosto de 2026 account_balance Banco: BBVA request_quote BBVA 806 Crédito · SRPU-BBVA-806 ·"
+    },
+    {
+      "version": "actual",
+      "url": "/deuda/bbva-806",
+      "chars": 77329,
+      "idsDuplicados": [
+        "nav-grupo-consulta",
+        "nav-grupo-deuda",
+        "nav-grupo-reportes",
+        "nav-grupo-inteligencia",
+        "nav-grupo-municipal",
+        "nav-grupo-auxiliares"
+      ],
+      "panelesFaltantes": [],
+      "h1": [
+        "Detalle de crédito"
+      ],
+      "periodoVisible": "Periodo consultado: Agosto de 2026 · último corte cargado: agosto de 2026 account_balance Banco: BBVA request_quote BBVA 806 Crédito · SRPU-BBVA-806 "
+    }
+  ],
+  "E07_grafica_recortada": {
+    "periodo": "2024-01_2026-08",
+    "agrupacion": "Mes",
+    "filasTabla": 32,
+    "filasGrafica": 12,
+    "filasOmitidas": 20,
+    "total": 1246489339.2500002,
+    "sumaBarras": 520219556.79,
+    "origen": "ResultBarChart.tsx:19 data.slice(0,12); sin aviso en ConsultaPersonalizada.tsx:238-239"
+  },
+  "E08_enlaces_SHCP": [
+    {
+      "url": "https://www.disciplinafinanciera.hacienda.gob.mx/es/DISCIPLINA_FINANCIERA/Entidades_Federativas_2026",
+      "exit_code": 0,
+      "response": "200 https://www.disciplinafinanciera.hacienda.gob.mx/es/DISCIPLINA_FINANCIERA/Entidades_Federativas_2026",
+      "error": ""
+    },
+    {
+      "url": "https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/1T/Resultado%20SdA%20Entidades%20Federativas.xlsx",
+      "exit_code": 0,
+      "response": "200 https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/1T/Resultado%20SdA%20Entidades%20Federativas.xlsx",
+      "error": ""
+    },
+    {
+      "url": "https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/2T/Resultado%20SdA%20Entidades%20Federativas.xlsx",
+      "exit_code": 0,
+      "response": "200 https://www.disciplinafinanciera.hacienda.gob.mx/work/models/DISCIPLINA_FINANCIERA/Documentos/SistemaAlertas/2026/2T/Resultado%20SdA%20Entidades%20Federativas.xlsx",
+      "error": ""
+    }
+  ],
+  "E09_navegador": {
+    "accion": "cua.getApp(com.google.Chrome)",
+    "resultado": "Computer Use permissions are not granted",
+    "no_ejecutado": [
+      "Responsive 360/768/1280 px",
+      "Teclado interactivo y retorno de foco",
+      "Descargas PNG/SVG/Excel y diálogo PDF",
+      "Consola del navegador",
+      "Tema oscuro y contraste renderizado"
+    ]
+  },
+  "E10_observaciones_entorno": [
+    "Advertencia Node --localstorage-file en SSR; no se clasifica como error del navegador de la aplicación",
+    "El popover cerrado se desmonta; su ausencia en SSR no se contabiliza como defecto de panel municipal"
+  ]
+}

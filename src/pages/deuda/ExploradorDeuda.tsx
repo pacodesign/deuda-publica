@@ -199,16 +199,11 @@ export default function ExploradorDeuda() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
+      <Tile as="section" aria-label="Periodo de consulta y filtros de la deuda">
         <PeriodoSelector mostrarComparacion={false} />
         <PeriodoEstadoNotice resuelto={resuelto} />
-      </div>
-
-      {!corte ? (
-        <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
-      ) : (
-        <BentoGrid>
-          <Tile variant="tonal" padding="dense" role="search" aria-label="Filtros de la deuda">
+        {corte && (
+          <div role="search" aria-label="Filtros de la deuda" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-[220px] flex-1">
                 <TextField
@@ -259,25 +254,30 @@ export default function ExploradorDeuda() {
                 </Button>
               </div>
             )}
-          </Tile>
-
-          <div className="col-span-full flex flex-wrap items-center justify-between gap-3">
-            <SegmentedButton
-              aria-label="Vista"
-              options={[
-                { value: 'bancos', label: 'Resumen por banco', icon: 'account_balance' },
-                { value: 'creditos', label: 'Créditos', icon: 'request_quote' },
-              ]}
-              value={vista}
-              onChange={(v) => actualizar({ vista: v }, true)}
-            />
-            <Text variant="body-medium" color="on-surface-variant" aria-live="polite">
-              {vista === 'creditos'
-                ? `${filasFiltradas.length} de ${filas.length} créditos · ${formatCurrency(saldoFiltrado)} (${totalDeuda ? ((saldoFiltrado / totalDeuda) * 100).toFixed(1) : '0.0'} % de la deuda total al cierre de ${mesMin(corte)})`
-                : `${bancosVisibles.filter((b) => b.saldo > 0).length} bancos con saldo · deuda total ${formatCurrency(totalDeuda)} al cierre de ${mesMin(corte)}`}
-            </Text>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <SegmentedButton
+                aria-label="Vista"
+                options={[
+                  { value: 'bancos', label: 'Resumen por banco', icon: 'account_balance' },
+                  { value: 'creditos', label: 'Créditos', icon: 'request_quote' },
+                ]}
+                value={vista}
+                onChange={(v) => actualizar({ vista: v }, true)}
+              />
+              <Text variant="body-medium" color="on-surface-variant" aria-live="polite">
+                {vista === 'creditos'
+                  ? `${filasFiltradas.length} de ${filas.length} créditos · ${formatCurrency(saldoFiltrado)} (${totalDeuda ? ((saldoFiltrado / totalDeuda) * 100).toFixed(1) : '0.0'} % de la deuda total al cierre de ${mesMin(corte)})`
+                  : `${bancosVisibles.filter((b) => b.saldo > 0).length} bancos con saldo · deuda total ${formatCurrency(totalDeuda)} al cierre de ${mesMin(corte)}`}
+              </Text>
+            </div>
           </div>
+        )}
+      </Tile>
 
+      {!corte ? (
+        <EmptyState title="Sin información para este periodo" description="Elige un periodo dentro de los cortes disponibles." />
+      ) : (
+        <BentoGrid>
           {vista === 'bancos' ? (
             <Tile
               padding="none"

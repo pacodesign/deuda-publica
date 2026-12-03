@@ -26,7 +26,7 @@ function CeldasTotales({ t }: { t: TotalesF02 }) {
 
 function FilaCredito({ f }: { f: FilaCreditoF02 }) {
   return (
-    <tr className="border-b border-outline-variant">
+    <tr className="border-b border-divider-tabla">
       <td className="px-1.5 py-1 pl-4">{f.acreedor}</td>
       <td className="px-1.5 py-1">{f.credito}</td>
       <td className="px-1.5 py-1 text-on-surface-variant">{f.claveRpu}</td>
@@ -69,7 +69,7 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
       <div className="overflow-x-auto scrollbar-thin print:overflow-visible">
         <table className="tabla-f02 w-full border-collapse text-[10.5px] tabular-nums">
           <thead>
-            <tr className="border-y border-outline-variant bg-surface-container-low">
+            <tr className="border-y border-divider-tabla bg-surface-container-low">
               {columnas.map((c, i) => (
                 <th key={c} scope="col" className={`px-1.5 py-1.5 font-semibold uppercase text-on-surface-variant ${i >= 3 && i !== 10 ? 'text-right' : 'text-left'}`}>
                   {c}
@@ -78,7 +78,7 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-outline-variant bg-primary-container/40 font-semibold">
+            <tr className="border-b border-divider-tabla bg-primary-container/40 font-semibold">
               <td className="px-1.5 py-1" colSpan={3}>
                 CONSOLIDADO
               </td>
@@ -88,7 +88,7 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
               <SeccionFilas key={s.id} s={s} />
             ))}
             {[...f.sinInformacion, f.municipal].map((s) => (
-              <tr key={s.titulo} className="border-b border-outline-variant">
+              <tr key={s.titulo} className="border-b border-divider-tabla">
                 <td className="px-1.5 py-1.5 font-semibold uppercase" colSpan={3}>
                   {s.titulo}
                 </td>
@@ -98,7 +98,7 @@ export function Formato02Vista({ f }: { f: Formato02 }) {
               </tr>
             ))}
             {f.municipal.consolidado?.filas.map((mun) => (
-              <tr key={mun.municipio} className="border-b border-outline-variant bg-warning-container/40">
+              <tr key={mun.municipio} className="border-b border-divider-tabla bg-warning-container/40">
                 <td className="px-1.5 py-1 pl-4">{mun.municipio}</td>
                 <td className="px-1.5 py-1 text-on-surface-variant" colSpan={2}>
                   Captura simulada · {mun.mesesIncluidos.length} de 3 meses{mun.completo ? '' : ' (incompleto)'}
@@ -156,7 +156,7 @@ function SeccionFilas({ s }: { s: Formato02['secciones'][number] }) {
       {s.subsecciones.map((sub) => (
         <FragmentoSub key={sub.titulo} sub={sub} />
       ))}
-      <tr className="border-b border-outline-variant font-semibold">
+      <tr className="border-b border-divider-tabla font-semibold">
         <td className="px-1.5 py-1" colSpan={3}>
           Total
         </td>

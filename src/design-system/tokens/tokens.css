@@ -64,6 +64,8 @@
   /* Nivel 1 · tile: bloque bento que delimita una región de contenido. */
   --ds-color-tile: var(--md-sys-color-surface-container-lowest);
   --ds-color-tile-tonal: var(--md-sys-color-surface-container-high);
+  /* Divisores de filas de tabla: apenas visibles (outline-variant al 45 %), se adaptan a claro y oscuro. */
+  --ds-color-divider-tabla: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
   --ds-container-radius: var(--md-sys-shape-corner-large-increased);   /* 20px · tile */
   --ds-container-radius-nested: var(--md-sys-shape-corner-medium);     /* 12px · nivel 2 dentro de tile */
   --ds-container-gap: 16px;      /* separación entre tiles (uniforme siempre) */

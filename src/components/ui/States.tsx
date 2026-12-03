@@ -20,14 +20,16 @@ export function LoadingState({ label = 'Cargando información…' }: { label?: s
 export function InlineNotice({
   tone = 'info',
   title,
+  bordered = true,
   children,
 }: {
   tone?: 'info' | 'warning' | 'success' | 'error'
   title?: ReactNode
+  bordered?: boolean
   children: ReactNode
 }) {
   return (
-    <Alert tone={tone} title={title}>
+    <Alert tone={tone} title={title} bordered={bordered}>
       {children}
     </Alert>
   )

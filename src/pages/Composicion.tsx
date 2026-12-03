@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BentoGrid, Chip, SegmentedButton, Text, type TileSpan } from '@ds/index'
+import { BentoGrid, Chip, SegmentedButton, Text, Tile, type TileSpan } from '@ds/index'
 import { ChartFrame } from '@/components/charts/ChartFrame'
 import { DonaAcreedores, DonaBanca, GraficaDeBloque, leyendaDeBloque } from '@/components/reportes/GraficaDeBloque'
 import { TablaBloqueVista } from '@/components/reportes/TablaBloqueVista'
@@ -110,24 +110,26 @@ export default function Composicion() {
         Composición del saldo insoluto al cierre del periodo. Cada gráfica se puede ver como tabla, descargar como imagen o
         agregar a la previsualización del reporte.
       </Text>
-      <div className="flex flex-wrap items-end gap-4">
-        <PeriodoSelector mostrarComparacion={false} />
-        <div className="flex min-w-0 max-w-full flex-col gap-1.5">
-          <Text variant="label-medium" color="on-surface-variant" id="tipo-grafica">
-            Tipo de gráfica (banca y acreedores)
-          </Text>
-          <SegmentedButton
-            aria-labelledby="tipo-grafica"
-            options={[
-              { value: 'barras', label: 'Barras', icon: 'bar_chart' },
-              { value: 'circular', label: 'Circular', icon: 'donut_large' },
-            ]}
-            value={tipo}
-            onChange={setTipo}
-          />
+      <Tile as="section" aria-label="Periodo de consulta y visualización">
+        <div className="flex flex-wrap items-end gap-4">
+          <PeriodoSelector mostrarComparacion={false} />
+          <div className="flex min-w-0 max-w-full flex-col gap-1.5">
+            <Text variant="label-medium" color="on-surface-variant" id="tipo-grafica">
+              Tipo de gráfica (banca y acreedores)
+            </Text>
+            <SegmentedButton
+              aria-labelledby="tipo-grafica"
+              options={[
+                { value: 'barras', label: 'Barras', icon: 'bar_chart' },
+                { value: 'circular', label: 'Circular', icon: 'donut_large' },
+              ]}
+              value={tipo}
+              onChange={setTipo}
+            />
+          </div>
         </div>
-      </div>
-      <PeriodoEstadoNotice resuelto={resuelto} />
+        <PeriodoEstadoNotice resuelto={resuelto} bordered={false} />
+      </Tile>
     </div>
   )
 

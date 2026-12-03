@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { Button, MessageBanner, SegmentedButton, Text } from '@ds/index'
+import { Button, MessageBanner, SegmentedButton, Text, Tile } from '@ds/index'
 import { AvisoUniverso } from '@/components/ui/Universo'
 import { EstadoTag } from './EstadoTag'
 import type { EstadoCaptura } from '@/data/municipal'
@@ -53,7 +53,7 @@ export default function CapturaMunicipal() {
         </MessageBanner>
       </div>
 
-      <div className="ds-no-print flex flex-col gap-1.5" data-no-imprimir>
+      <Tile as="section" aria-label="Rol de consulta municipal" className="ds-no-print" data-no-imprimir>
         <Text variant="label-medium" color="on-surface-variant" id="rol-label">
           Rol simulado
         </Text>
@@ -66,7 +66,7 @@ export default function CapturaMunicipal() {
           value={rol}
           onChange={(r) => fijar('rol', r)}
         />
-      </div>
+      </Tile>
 
       <details className="ds-no-print rounded-tile bg-tile px-4 py-3 text-[13px]" data-no-imprimir>
         <summary className="cursor-pointer font-medium text-on-surface">Cómo funciona esta propuesta (roles, pasos y estados)</summary>

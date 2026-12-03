@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { Drawer } from '@/components/ui/Drawer'
 import { Badge } from '@/components/ui/Badge'
-import { IconButton, Text } from '@ds/index'
+import { Button, Dialog, IconButton, Text } from '@ds/index'
 import { fichaPorId, type FichaTecnica } from '@/data'
 
-/** Contenido de una ficha técnica; se usa en el panel lateral y en la página de fichas. */
+/** Contenido compartido por el diálogo, el panel lateral y la página de fichas. */
 export function FichaContenido({ ficha }: { ficha: FichaTecnica }) {
   return (
     <dl className="space-y-4">
@@ -49,17 +49,38 @@ function Campo({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** Botón ⓘ que abre la ficha técnica de un indicador en un panel lateral. */
-export function FichaBoton({ fichaId }: { fichaId: string }) {
+/** Botón ⓘ que muestra la misma ficha en un panel lateral o en un diálogo. */
+export function FichaBoton({ fichaId, className, presentacion = 'panel' }: {
+  fichaId: string
+  className?: string
+  presentacion?: 'panel' | 'dialogo'
+}) {
   const [abierta, setAbierta] = useState(false)
   const ficha = fichaPorId(fichaId)
   if (!ficha) return null
   return (
     <>
-      <IconButton icon="info" size="small" label={`Ficha técnica: ${ficha.nombre}`} onClick={() => setAbierta(true)} />
-      <Drawer open={abierta} onClose={() => setAbierta(false)} title={ficha.nombre} subtitle="Ficha técnica del indicador">
-        <FichaContenido ficha={ficha} />
-      </Drawer>
+      <IconButton icon="info" size="small" label={`Ficha técnica: ${ficha.nombre}`} onClick={() => setAbierta(true)} className={className} aria-haspopup="dialog" />
+      {presentacion === 'dialogo' ? (
+        <Dialog
+          open={abierta}
+          onClose={() => setAbierta(false)}
+          headline={ficha.nombre}
+          fullScreenOnCompact
+          actions={<Button variant="text" onClick={() => setAbierta(false)}>Cerrar</Button>}
+        >
+          {abierta && (
+            <>
+              <Text variant="body-small" color="on-surface-variant" className="mb-4">Ficha técnica del indicador</Text>
+              <FichaContenido ficha={ficha} />
+            </>
+          )}
+        </Dialog>
+      ) : (
+        <Drawer open={abierta} onClose={() => setAbierta(false)} title={ficha.nombre} subtitle="Ficha técnica del indicador">
+          <FichaContenido ficha={ficha} />
+        </Drawer>
+      )}
     </>
   )
 }

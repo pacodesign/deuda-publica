@@ -48,3 +48,4 @@ export { DocumentViewer, type DocumentViewerProps } from './components/DocumentV
 export { cx } from './utils/cx';
 export { LinkProvider, useLinkComponent, type LinkComponent } from './utils/LinkProvider';
 export { SegmentedButton, type SegmentedButtonProps, type SegmentOption } from './components/SegmentedButton/SegmentedButton';
+export { MultiSelect, type MultiSelectProps, type MultiSelectOption } from './components/MultiSelect/MultiSelect';

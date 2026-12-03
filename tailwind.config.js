@@ -46,6 +46,8 @@ export default {
       canvas: rol('--ds-color-canvas'),
       tile: rol('--ds-color-tile'),
       'tile-tonal': rol('--ds-color-tile-tonal'),
+      /* Divisores de tabla (sutiles). */
+      'divider-tabla': rol('--ds-color-divider-tabla'),
     },
     fontFamily: {
       sans: ['var(--md-ref-typeface-plain)'],

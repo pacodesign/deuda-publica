@@ -48,13 +48,9 @@ export const GRUPOS_NAV: GrupoNav[] = [
   },
   {
     id: 'inteligencia',
-    label: 'Inteligencia',
-    items: [
-      { id: 'alertas', href: '/alertas', label: 'Sistema de Alertas', icon: 'warning' },
-      { id: 'comparativo', href: '/alertas?vista=comparativo', label: 'Comparativo interestatal', icon: 'compare_arrows' },
-      { id: 'costo', href: '/costo', label: 'Costo financiero', icon: 'percent' },
-      { id: 'proyeccion', href: '/proyeccion', label: 'Proyección · simulación', icon: 'trending_up' },
-    ],
+    label: 'Inteligencia financiera para deuda',
+    // Una sola entrada en el menú; las subsecciones se navegan dentro (NavegacionEstrategica).
+    items: [{ id: 'inteligencia', href: '/inteligencia', label: 'Alertas, comparativos y proyecciones', icon: 'insights' }],
   },
   {
     id: 'municipal',
@@ -83,6 +79,59 @@ export const GRUPOS_NAV: GrupoNav[] = [
  */
 export type UsoPeriodo = 'compartido' | string
 
+export interface SeccionInteligencia extends DestinoNav {
+  /** Pregunta que responde la sección. */
+  pregunta: string
+  universo: Universo
+}
+
+/**
+ * Secciones de la página única "Inteligencia financiera para deuda" (/inteligencia?seccion=…), en orden de
+ * lectura. Las rutas anteriores (/alertas, /costo, /proyeccion) redirigen a su sección.
+ */
+export const SECCIONES_INTELIGENCIA: SeccionInteligencia[] = [
+  {
+    id: 'alertas',
+    href: '/inteligencia?seccion=alertas',
+    label: 'Sistema de Alertas',
+    icon: 'warning',
+    universo: 'entidad-shcp',
+    pregunta: '¿Qué relación guardan la deuda, sus pagos y los compromisos de corto plazo con los ingresos de Campeche?',
+  },
+  {
+    id: 'comparativo',
+    href: '/inteligencia?seccion=comparativo',
+    label: 'Comparativo interestatal',
+    icon: 'compare_arrows',
+    universo: 'entidad-shcp',
+    pregunta: '¿Dónde se sitúa Campeche frente a otras entidades bajo la misma definición y medición?',
+  },
+  {
+    id: 'costo',
+    href: '/inteligencia?seccion=costo',
+    label: 'Costo financiero',
+    icon: 'percent',
+    universo: 'estatal',
+    pregunta: '¿Cuánto se ha pagado y cómo se relacionan las tasas al cierre con el costo del periodo?',
+  },
+  {
+    id: 'proyeccion',
+    href: '/inteligencia?seccion=proyeccion',
+    label: 'Proyección · simulación',
+    icon: 'trending_up',
+    universo: 'estatal',
+    pregunta: '¿Cómo cambiarían los pagos bajo un supuesto distinto de TIIE y un horizonte elegido?',
+  },
+]
+
+/** Sección de la página única a la que equivale una ruta anterior (para redirigir sin romper enlaces). */
+export function seccionDeRutaAnterior(pathname: string, search = ''): string | undefined {
+  if (/^\/alertas\/?$/.test(pathname)) return new URLSearchParams(search).get('vista') === 'comparativo' ? 'comparativo' : 'alertas'
+  if (/^\/costo\/?$/.test(pathname)) return 'costo'
+  if (/^\/proyeccion\/?$/.test(pathname)) return 'proyeccion'
+  return undefined
+}
+
 /** Una ruta de la app: patrón, título de página, destino del menú y cómo usa el periodo. */
 interface RutaDef {
   patron: RegExp
@@ -107,9 +156,10 @@ export const RUTAS: RutaDef[] = [
   { patron: /^\/reportes\/formato-02\/?$/, titulo: 'Formato 02 · Estado de la deuda pública', nav: 'formato-02', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/formato-01\/?$/, titulo: 'Formato 01 · Registro de deuda (preliminar)', nav: 'formato-01', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/reportes\/[^/]+\/?$/, titulo: 'Detalle de reporte', nav: 'reportes', periodo: 'compartido', universo: 'estatal' },
-  { patron: /^\/alertas\/?$/, titulo: 'Sistema de Alertas', nav: 'alertas', periodo: 'Mediciones oficiales de SHCP: se elige la medición publicada (por defecto, la que corresponde al periodo consultado)', universo: 'entidad-shcp' },
-  { patron: /^\/costo\/?$/, titulo: 'Costo financiero', nav: 'costo', periodo: 'compartido', universo: 'estatal' },
-  { patron: /^\/proyeccion\/?$/, titulo: 'Proyección de pagos · simulación', nav: 'proyeccion', periodo: 'Simulación: parte siempre del último corte cargado, no del periodo consultado', universo: 'estatal' },
+  { patron: /^\/inteligencia\/?$/, titulo: 'Inteligencia financiera para deuda', nav: 'inteligencia', periodo: 'compartido', universo: 'ninguno' },
+  { patron: /^\/alertas\/?$/, titulo: 'Sistema de Alertas', nav: 'inteligencia', periodo: 'Mediciones oficiales de SHCP: se elige la medición publicada (por defecto, la que corresponde al periodo consultado)', universo: 'entidad-shcp' },
+  { patron: /^\/costo\/?$/, titulo: 'Costo financiero', nav: 'inteligencia', periodo: 'compartido', universo: 'estatal' },
+  { patron: /^\/proyeccion\/?$/, titulo: 'Proyección de pagos · simulación', nav: 'inteligencia', periodo: 'Simulación: parte siempre del último corte cargado, no del periodo consultado', universo: 'estatal' },
   { patron: /^\/municipal\/?$/, titulo: 'Captura municipal · flujo conceptual', nav: 'municipal', periodo: 'Captura municipal: usa los meses que abre SAFIN, no el periodo consultado', universo: 'municipal' },
   { patron: /^\/historico\/?$/, titulo: 'Histórico', nav: 'historico', periodo: 'compartido', universo: 'estatal' },
   { patron: /^\/cargas\/?$/, titulo: 'Cargas', nav: 'cargas', periodo: 'Cargas: incorpora el siguiente corte; no depende del periodo consultado', universo: 'estatal' },
@@ -130,11 +180,23 @@ export function tituloDeRuta(pathname: string): string {
   return rutaDe(pathname)?.titulo ?? 'Deuda Pública'
 }
 
-/** Destino del menú activo. El comparativo interestatal es una vista de Sistema de Alertas (?vista=comparativo). */
+/**
+ * Subsección activa dentro de "Alertas, comparativos y proyecciones" (alertas, comparativo, costo o
+ * proyección). El comparativo interestatal es una vista de Sistema de Alertas (?vista=comparativo).
+ */
+export function subseccionInteligencia(pathname: string, search = ''): string | undefined {
+  if (rutaDe(pathname)?.nav !== 'inteligencia') return undefined
+  if (/^\/inteligencia/.test(pathname)) {
+    const s = new URLSearchParams(search).get('seccion')
+    return SECCIONES_INTELIGENCIA.some((x) => x.id === s) ? s! : 'alertas'
+  }
+  return seccionDeRutaAnterior(pathname, search)
+}
+
+/** Destino del menú activo. */
 export function destinoActivo(pathname: string, search = ''): string | undefined {
   const ruta = rutaDe(pathname)
   const q = new URLSearchParams(search)
-  if (ruta?.nav === 'alertas' && q.get('vista') === 'comparativo') return 'comparativo'
   if (ruta?.nav === 'municipal') return q.get('rol') === 'enlace' ? 'municipal-enlace' : q.get('vista') === 'consolidado' ? 'municipal-consolidado' : 'municipal'
   return ruta?.nav
 }
@@ -191,7 +253,10 @@ export function migas(pathname: string, search: string, nombres: ResolutorNombre
   if (nav === 'municipal-consolidado' || nav === 'municipal-enlace')
     return [...base, { label: 'Captura municipal', href: '/municipal' }, { label: destino(nav).label }]
 
-  if (nav === 'comparativo') return [...base, { label: destino('alertas').label, href: '/alertas' }, { label: destino('comparativo').label }]
+  if (nav === 'inteligencia') {
+    const sub = SECCIONES_INTELIGENCIA.find((x) => x.id === subseccionInteligencia(pathname, search))
+    return [...base, { label: sub?.label ?? tituloDeRuta(pathname) }]
+  }
 
   return [...base, { label: nav ? destino(nav).label : tituloDeRuta(pathname) }]
 }

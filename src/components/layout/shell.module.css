@@ -85,6 +85,28 @@
 .contenido { max-width: 1400px; }
 .encabezado { display: flex; flex-direction: column; gap: var(--ds-space-1); margin-bottom: var(--ds-space-6); }
 .migas { margin-bottom: var(--ds-space-2); }
+
+/* Entrada por bloques: sus controles, tablas y gráficas se mueven como una unidad.
+ * Solo durante la entrada; sin transformar el contenido al terminar ni afectar impresión.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .encabezado {
+    animation: entradaPagina var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+  }
+  .pagina > * > :not(dialog) {
+    animation: entradaPagina var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+    animation-delay: 35ms;
+  }
+  .pagina > * > :nth-child(2) { animation-delay: 70ms; }
+  .pagina > * > :nth-child(3) { animation-delay: 105ms; }
+  .pagina > * > :nth-child(4) { animation-delay: 140ms; }
+  .pagina > * > :nth-child(n + 5) { animation-delay: 175ms; }
+}
+@keyframes entradaPagina {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .reportesTexto { display: inline-flex; align-items: center; gap: var(--ds-space-2); }
 .reportesIcono { display: none; }
 .drawerHead {

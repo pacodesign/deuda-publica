@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import app from '../App.tsx?raw'
-import { GRUPOS_NAV, RUTAS, destinoActivo, grupoDeDestino, migas, tituloDeRuta, universoDeRuta, type ResolutorNombres } from './mapa'
+import { GRUPOS_NAV, RUTAS, SECCIONES_INTELIGENCIA, destinoActivo, grupoDeDestino, migas, seccionDeRutaAnterior, subseccionInteligencia, tituloDeRuta, type ResolutorNombres, universoDeRuta } from './mapa'
 
 const NOMBRES: ResolutorNombres = {
   credito: (id) => (id === 'bbva-806' ? { nombre: 'BBVA 806', acreedor: 'BBVA' } : undefined),
@@ -18,7 +18,7 @@ function rutasDeLaApp(): string[] {
 describe('mapa de navegación', () => {
   it('cada ruta de la app tiene título y destino de menú (ninguna queda fuera de la arquitectura)', () => {
     const rutas = rutasDeLaApp()
-    expect(rutas.length).toBe(17)
+    expect(rutas.length).toBe(18)
     for (const r of rutas) {
       expect(tituloDeRuta(r), r).not.toBe('Deuda Pública')
       expect(grupoDeDestino(destinoActivo(r)), r).toBeDefined()
@@ -40,7 +40,7 @@ describe('mapa de navegación', () => {
       'Consulta y análisis',
       'Deuda y expedientes',
       'Reportes',
-      'Inteligencia',
+      'Inteligencia financiera para deuda',
       'Municipios · flujo conceptual',
       'Funciones auxiliares',
     ])
@@ -56,10 +56,23 @@ describe('mapa de navegación', () => {
     expect(migas('/municipal', '?rol=enlace', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Municipios · flujo conceptual', 'Captura municipal', 'Vista del enlace municipal'])
   })
 
-  it('el comparativo interestatal es la vista ?vista=comparativo de Sistema de Alertas', () => {
-    expect(destinoActivo('/alertas')).toBe('alertas')
-    expect(destinoActivo('/alertas', '?vista=comparativo')).toBe('comparativo')
-    expect(grupoDeDestino('comparativo')?.label).toBe('Inteligencia')
+  it('Alertas, comparativos y proyecciones es una sola entrada del menú con cuatro subsecciones internas', () => {
+    for (const [ruta, q] of [['/alertas', ''], ['/alertas', '?vista=comparativo'], ['/costo', ''], ['/proyeccion', '']]) expect(destinoActivo(ruta, q)).toBe('inteligencia')
+    expect(GRUPOS_NAV.find((g) => g.id === 'inteligencia')!.items.map((i) => i.label)).toEqual(['Alertas, comparativos y proyecciones'])
+    expect(subseccionInteligencia('/alertas')).toBe('alertas')
+    expect(subseccionInteligencia('/alertas', '?vista=comparativo')).toBe('comparativo')
+    expect(subseccionInteligencia('/costo')).toBe('costo')
+    expect(subseccionInteligencia('/proyeccion')).toBe('proyeccion')
+    expect(subseccionInteligencia('/deuda')).toBeUndefined()
+    expect(SECCIONES_INTELIGENCIA.map((s) => s.id)).toEqual(['alertas', 'comparativo', 'costo', 'proyeccion'])
+    expect(SECCIONES_INTELIGENCIA.every((s) => s.href === `/inteligencia?seccion=${s.id}`)).toBe(true)
+    expect(subseccionInteligencia('/inteligencia', '?seccion=costo')).toBe('costo')
+    expect(subseccionInteligencia('/inteligencia')).toBe('alertas')
+    expect(destinoActivo('/inteligencia', '?seccion=proyeccion')).toBe('inteligencia')
+    // Las rutas anteriores redirigen a su sección
+    expect(seccionDeRutaAnterior('/alertas', '?vista=comparativo')).toBe('comparativo')
+    expect(seccionDeRutaAnterior('/costo')).toBe('costo')
+    expect(seccionDeRutaAnterior('/proyeccion')).toBe('proyeccion')
   })
 
   it('migas de deuda siguen banco → crédito → disposición', () => {
@@ -81,8 +94,8 @@ describe('mapa de navegación', () => {
     expect(destinoActivo('/reportes/formato-01')).toBe('formato-01')
     expect(destinoActivo('/reportes/otro')).toBe('reportes')
     expect(migas('/reportes/ejecutivo', '', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Reportes', 'Reporte ejecutivo'])
-    expect(migas('/costo', '', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Inteligencia', 'Costo financiero'])
-    expect(migas('/alertas', '?vista=comparativo', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Inteligencia', 'Sistema de Alertas', 'Comparativo interestatal'])
+    expect(migas('/costo', '', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Inteligencia financiera para deuda', 'Costo financiero'])
+    expect(migas('/alertas', '?vista=comparativo', NOMBRES).map((m) => m.label)).toEqual(['Inicio', 'Inteligencia financiera para deuda', 'Comparativo interestatal'])
     // La página actual nunca es enlace.
     expect(migas('/historico', '', NOMBRES).at(-1)?.href).toBeUndefined()
   })
